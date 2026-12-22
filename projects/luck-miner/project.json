@@ -1,0 +1,368 @@
+{
+  "slug": "luck-miner",
+  "order": 17,
+  "name": "Luck Miner",
+  "line": "Mines Bitcoin on its own, as a lottery ticket that costs a few taka of electricity a year. It shows its true odds, which are close to zero.",
+  "version": "0.1",
+  "topics": [
+    "Bitcoin",
+    "Mining",
+    "ESP32",
+    "Learning"
+  ],
+  "noSolder": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "Any phone charger. It runs day and night",
+    "internet": "Home Wi-Fi with internet"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "A small ESP32 board on a short USB cable that runs to a white phone charger. Its light is on. A phone next to it shows a page called Luck Miner that says 41,280 tries a second, and below it: shares taken 1, best try 2.4, and one block takes about 444,000 million years.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "Bitcoin gives a prize to whoever finds a number that makes a block's hash small enough. Big farms make millions of millions of tries a second. A small board makes some tens of thousands. Still, every try has the same chance, so a board can win. It is a lottery ticket that never runs out.",
+    "It is also the clearest way to see how mining works. The whole job is here in one file you can read: get the work from a pool, build the 80 bytes of a block header, hash them twice, look at the result, try the next number.",
+    "Small miners like this are sold ready-made, and the best known program for them, NerdMiner, is free. Ours is a plain Arduino sketch with no library to add, and its rules are checked on a computer against real blocks."
+  ],
+  "does": [
+    "Joins a solo pool: one that pays the whole prize of a block to the address of whoever finds it.",
+    "Tries numbers on both halves of the chip, day and night.",
+    "Shows on its page how many tries it makes a second, and how long one block would take on average at that speed.",
+    "Shows the best try so far, and counts the shares the pool took. A share is a try good enough to prove to the pool that the board works.",
+    "Takes a Bitcoin address over the USB cable and checks its built-in check digits, so a typing mistake is caught.",
+    "Comes back on its own after a power cut, or when the Wi-Fi or the pool was away.",
+    "Works with any pool that speaks the usual mining language, Stratum version 1. You change the pool over USB."
+  ],
+  "limits": [
+    "It will almost surely never win. On 23 December 2026 a block needed about 135 million million times more luck than the easiest block ever. At 40,000 tries a second, one block takes about 460 thousand million years on average.",
+    "The speed has not been measured on a real board. Nobody has run it on a real board yet.",
+    "A share pays nothing. Only a whole block pays, and then the pool keeps a small part. Read the pool's own page for its terms.",
+    "The two pools we tried both set a share at difficulty 1. At that level a board finds one about once a day, so the count stays at zero for a long time. The best try so far moves sooner.",
+    "It uses the chip's processor only. Programs that use the chip's built-in hashing hardware are faster.",
+    "It does not check that the work the pool hands out is honest. A dishonest pool could let you mine for it. Use a pool that many people know.",
+    "It needs the internet all the time. With none, it waits and tries again.",
+    "The page is in English only so far."
+  ],
+  "safety": [
+    "Give it an address only. Never type a private key or seed words into this board, the Serial Monitor, or any page. Nothing here needs them.",
+    "The pool sees your Bitcoin address and your internet address, and pools show the miners of an address to anyone who looks it up. Use an address you do not mind showing.",
+    "Rules about cryptocurrency differ from country to country. Check the rules where you live before you run it.",
+    "The chip works all the time and gets warm. Keep the board in the open air, not under paper or cloth, and not in a closed box in the sun.",
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone to open the page"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/luck_miner/luck_miner.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\" and \"now: waiting for Wi-Fi\". The small light on the board blinks slowly.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page. Then it says \"now: no Bitcoin address yet\".",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Give it a Bitcoin address",
+      "minutes": 5,
+      "do": [
+        "Open your own Bitcoin wallet and choose Receive. Copy the address it shows. It starts with 1, 3 or bc1.",
+        "In the Serial Monitor type: address, a space, and the address. For example: address bc1q…",
+        "Read the address the board shows against the one in your wallet, letter by letter.",
+        "Wait ten seconds and type: status"
+      ],
+      "check": "It says \"Saved\", and status says \"now: mining\" with a speed that is not zero.",
+      "wrong": "\"Not saved\": a letter is wrong or missing. Copy the address again. \"The pool refused the address\": that pool does not take this kind of address. Try an address that starts with bc1q."
+    },
+    {
+      "title": "Watch it work",
+      "minutes": 3,
+      "image": "hero",
+      "do": [
+        "On a phone on the same Wi-Fi, open http://luckminer.local or the number that status showed.",
+        "Plug the board into a charger near your router and leave it."
+      ],
+      "check": "The page shows tries a second, and how many years one block would take. The best try so far goes up now and then.",
+      "wrong": "It says \"No answer from the pool\": the Wi-Fi has no internet, or the pool is down. The board tries again on its own, at most two minutes apart."
+    }
+  ],
+  "problems": [
+    {
+      "see": "luckminer.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    },
+    {
+      "see": "Shares the pool took stays at 0",
+      "fix": "That is normal for the first day. At difficulty 1 a share comes about once a day, sometimes after three. Look at \"Best try so far\": if it grows, the board is working."
+    },
+    {
+      "see": "Shares it refused goes up",
+      "fix": "A share that arrives just after the pool handed out new work is refused. One now and then is normal. If every share is refused, tell us in an issue with the name of the pool."
+    },
+    {
+      "see": "The speed is half of what you expected",
+      "fix": "Set HASH_ON_BOTH_CORES to 1 in config.h. A weak charger or a long thin cable can also slow the chip down or restart it."
+    },
+    {
+      "see": "The board restarts every few minutes",
+      "fix": "The power dips. Use another charger and a short cable."
+    },
+    {
+      "see": "The page opens slowly",
+      "fix": "The chip is busy on purpose. A page can take a second or two."
+    },
+    {
+      "see": "You want to stop",
+      "fix": "Type address with nothing after it. The board forgets the address and stops mining."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The hash, the block header and the address check",
+      "how": "196 checks on a computer: the examples of the SHA-256 standard, the first block of Bitcoin and block 125,552 give their known hashes, the example job in the description of Stratum gives a good share, 300,000 tries the quick way match the slow way, and one wrong letter in an address is always caught",
+      "state": "pass"
+    },
+    {
+      "what": "Lines from a pool, whole and damaged",
+      "how": "In the same checks: 200,000 damaged copies of a job and 200,000 lines of noise are read or refused, and never crash the reader",
+      "state": "pass"
+    },
+    {
+      "what": "A share made by these rules, given to a real pool",
+      "how": "On a computer on 23 December 2026: the same rules made a share of difficulty 2.4 from live work of public-pool.io, and the pool took it",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: mining, no address yet, and no answer from the pool",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board: tries a second, and a share the pool takes",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "A week without stopping",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Bitcoin wiki, Stratum mining protocol",
+      "url": "https://en.bitcoin.it/wiki/Stratum_mining_protocol",
+      "used": "The messages between a miner and a pool, and the example job our checks use"
+    },
+    {
+      "title": "Bitcoin wiki, block hashing algorithm",
+      "url": "https://en.bitcoin.it/wiki/Block_hashing_algorithm",
+      "used": "The 80 bytes of a block header, and block 125,552 as an example"
+    },
+    {
+      "title": "Bitcoin wiki, difficulty",
+      "url": "https://en.bitcoin.it/wiki/Difficulty",
+      "used": "How difficulty is worked out from a hash and from the bits of a block"
+    },
+    {
+      "title": "NIST, Secure Hash Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "used": "SHA-256"
+    },
+    {
+      "title": "BIP 173 and BIP 350, Bitcoin addresses that start with bc1",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki",
+      "used": "The check digits of an address"
+    },
+    {
+      "title": "NerdMiner",
+      "url": "https://github.com/BitMaker-hub/NerdMiner_v2",
+      "used": "The idea: a small board that mines alone, for the luck of it. No code was taken from it"
+    },
+    {
+      "title": "Public Pool",
+      "url": "https://github.com/benjamin-wilson/public-pool",
+      "used": "The open solo pool the board uses unless you change it"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "The commands over USB",
+      "text": [
+        "status shows the Wi-Fi, the pool, the address, the speed and the shares.",
+        "address and a Bitcoin address saves where a prize would go. address alone removes it and stops the mining.",
+        "pool, a name and a port changes the pool. For example: pool solo.ckpool.org 3333",
+        "wifi asks for the name and password of your Wi-Fi. restart starts the board again.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "How the odds are worked out",
+      "text": [
+        "A block at difficulty 1 needs about 4,295 million tries on average. Today's difficulty multiplies that. The page divides the result by the board's own measured speed.",
+        "On 23 December 2026 the difficulty was 134.7 million million. All the miners in the world together find one block every ten minutes.",
+        "Running for longer does not add up to a win. Every try is a fresh draw with the same tiny chance."
+      ]
+    },
+    {
+      "title": "What it costs to run",
+      "text": [
+        "We expect the board to take about one watt. That is about 9 units of electricity in a year. It has not been measured."
+      ]
+    },
+    {
+      "title": "The pools we tried",
+      "text": [
+        "On 23 December 2026, public-pool.io on port 21496 and solo.ckpool.org on port 3333 both let this program in. Both set a share at difficulty 1, though the board asks for an easier one.",
+        "A third pool made for small miners lets in only the programs it knows by name. It refused ours, and we did not make ours pretend to be another program.",
+        "We run none of these pools and cannot promise that they stay up or stay honest."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick luck-miner. It shows a board that has mined for ten hours."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/luck_miner/luck_miner.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/luck_miner/config.h",
+      "what": "The pool, the name of the board, and one or both halves of the chip"
+    },
+    {
+      "path": "firmware/luck_miner/miner_logic.h",
+      "what": "The rules: the hash, the pool's messages, the block header, the address check"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page, before it is packed into the program"
+    },
+    {
+      "path": "test/test_miner.cpp",
+      "what": "196 checks of the rules"
+    }
+  ]
+}

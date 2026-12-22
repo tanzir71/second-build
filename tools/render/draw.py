@@ -687,10 +687,50 @@ def clip_box(ex):
     return s.render(eye=(10, -640, 500), target=(0, 56, 58), fov=30)
 
 
+def luck_miner(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, xy=(-58, -26), turn=160, light="#35c46a")
+    phone(s, (56, -6), -10, phone_page("Luck Miner", ["41,280", "tries a second"], "#14191b",
+          ("rows", "So far", [("Shares taken", "1"), ("Best try", "2.4"), ("A share needs", "1")]),
+          ("rows", "One block takes about", [("444,000 million years", "")])))
+    return s.render(eye=(60, -430, 330), target=(24, 14, 10), fov=25)
+
+
+def find_image():
+    """A laptop screen with a plain map: a few streets, one pin, and when the tag was heard."""
+    im = Image.new("RGB", (944, 608), "#e9eef0")
+    d = ImageDraw.Draw(im)
+    for x0, y0, x1, y1, w in ((0, 150, 944, 230, 34), (0, 470, 944, 400, 26), (210, 0, 300, 608, 30), (640, 0, 600, 608, 22), (300, 230, 640, 420, 18)):
+        d.line((x0, y0, x1, y1), fill="#ffffff", width=w)
+    d.rounded_rectangle((36, 30, 470, 118), 14, fill="#ffffff", outline=LINE, width=3)
+    d.text((60, 44), "Find Tag: my bike", font=font(34, True), fill="#14191b")
+    d.text((60, 86), "heard 14:02, within 30 m", font=font(22), fill=MUTED)
+    d.ellipse((470, 250, 600, 380), fill="#cfe0f5", outline="#2f6fd0", width=4)
+    d.ellipse((519, 299, 551, 331), fill="#0b5cab")
+    return im
+
+
+def find_tag(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    laptop(s, (70, 104, 0), -8, find_image())
+    m = place((-112, -30, 8.5), (0, 0, 120))
+    esp32(s, m, light=rgb("#35c46a"))
+    usb_cable(s, m, power_bank(s, (-160, 80, 0), 20))
+    arcs(s, (-104, -40), (34, 50, 66), 300, 360, rgb("#2f6fd0"))
+    phone(s, (30, -84), 14, phone_page("Any iPhone near it", ["shows", "nothing"], "#14191b",
+          ("rows", "Out of sight, it", [("hears the tag", ""), ("reports where, sealed", "")])))
+    return s.render(eye=(10, -640, 500), target=(0, 50, 58), fov=30)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
-          "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box}
+          "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,
+          "luck-miner": luck_miner, "find-tag": find_tag}
 
 
 def main():

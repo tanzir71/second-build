@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-15 projects. None of them needs a soldering iron.
+17 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,8 @@ The guides are written for places where parts are hard to get, money is short an
 | [Tag Scan](projects/tag-scan) | Lists the Bluetooth trackers near you, and flags one that stays with you. For your bag, your car, or a flat you just moved into. | 1 board | $4 to $7 | Tested on a computer |
 | [Push Key](projects/push-key) | Press the button and a message lands on your phone, or a web address is called. One press, two presses and a long hold each do their own thing. | 1 board | $4 to $7 | Tested on a computer |
 | [Clip Box](projects/clip-box) | Carries a link or a note from your phone to your computer and back. Paste it on one, copy it on the other. No account and no cloud. | 1 board | $4 to $7 | Tested on a computer |
+| [Luck Miner](projects/luck-miner) | Mines Bitcoin on its own, as a lottery ticket that costs a few taka of electricity a year. It shows its true odds, which are close to zero. | 1 board | $4 to $7 | Tested on a computer |
+| [Find Tag](projects/find-tag) | A tracker for your own bag, bike or car. iPhones that pass by report where it is, and only your key can read the answer. | 1 board | $4 to $7 | Tested on a computer |
 <!-- /projects -->
 
 The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. That list is `site/elsewhere.json`.

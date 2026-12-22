@@ -945,13 +945,152 @@ def room_tell(ex):
     return s.render(eye=(10, -600, 470), target=(0, 56, 22), fov=29)
 
 
+# ---------------------------------------------------------------- the two bench tools
+def side_pins(s, m, n, colours):
+    """A row of n pins sticking out of the -x edge of a board at `m`, with a plug pushed on each. Returns the wire ends."""
+    ends = []
+    for i in range(n):
+        y = 2.54 * (i - (n - 1) / 2)
+        s.add(trimesh.creation.box(extents=(7, 0.64, 0.64)), rgb("#c9a94a"), at(m, (-3.5, y, 3.2)), shadow=False)
+        if colours[i] is not None:
+            s.add(trimesh.creation.box(extents=(14, 2.5, 2.5)), DARK, at(m, (-9, y, 3.2)), shadow=False)
+        ends.append(pt(m, (-16, y, 3.2)))
+    return ends
+
+
+def small_module(s, m, n=4):
+    """A small sensor board, the thing under test: a purple board with a chip and a row of pins on one edge."""
+    s.add(trimesh.creation.box(extents=(30, 22, 1.6)), rgb("#5a3f8f"), at(m, (15, 0, 3.2)))
+    s.add(trimesh.creation.box(extents=(9, 9, 1.6)), DARK, at(m, (18, 0, 4.8)), shadow=False)
+    s.add(trimesh.creation.box(extents=(4, 6, 1.2)), STEEL, at(m, (7, 5, 4.6)), shadow=False)
+    return side_pins(s, m, n, [1] * n)
+
+
+def small_computer(s, m):
+    """A single-board computer, the other device: a green board with sockets and a double row of pins along one edge."""
+    s.add(trimesh.creation.box(extents=(85, 56, 1.6)), rgb("#1f7a4c"), at(m, (0, 0, 3.2)))
+    for y in (-16, 4):
+        s.add(trimesh.creation.box(extents=(17, 14, 15)), STEEL, at(m, (35, y, 11.5)))
+    s.add(trimesh.creation.box(extents=(14, 14, 2.4)), DARK, at(m, (-8, 2, 5.2)), shadow=False)
+    s.add(trimesh.creation.box(extents=(11, 11, 1.6)), STEEL, at(m, (-8, 2, 7.2)), shadow=False)
+    s.add(trimesh.creation.box(extents=(51, 5, 2.5)), DARK, at(m, (-8, 24, 5.25)), shadow=False)
+    ends = []
+    for k in range(20):
+        for row in (22.7, 25.3):
+            s.add(trimesh.creation.box(extents=(0.64, 0.64, 6)), rgb("#c9a94a"), at(m, (-32.1 + 2.54 * k, row, 9.5)), shadow=False)
+    for k in (2, 3, 4):                                               # three plugs, pushed on from above
+        s.add(trimesh.creation.box(extents=(2.5, 2.5, 14)), DARK, at(m, (-32.1 + 2.54 * k, 25.3, 14)), shadow=False)
+        ends.append(pt(m, (-32.1 + 2.54 * k, 25.3, 21)))
+    return ends
+
+
+def scope_page():
+    im = Image.new("RGB", (640, 1380), "#f6f8f8")
+    d = ImageDraw.Draw(im)
+    d.text((40, 70), "Wire Scope", font=font(60, True), fill="#14191b")
+    d.rounded_rectangle((32, 180, 608, 800), 18, fill="#ffffff", outline=LINE, width=4)
+    d.text((62, 206), "100 ms, 338 changes", font=font(40), fill="#556064")
+    for row, name in enumerate(("1", "2", "3")):
+        top = 300 + 160 * row
+        d.text((62, top + 28), name, font=font(48, True), fill="#556064")
+        hi, lo, x0, x1 = top + 10, top + 100, 120, 580
+        pts = [(x0, lo)]
+        if row == 0:                                                  # a clock
+            for i in range(12):
+                a = x0 + (x1 - x0) * i / 12
+                pts += [(a, lo), (a, hi), (a + 10, hi), (a + 10, lo)]
+        elif row == 1:                                                # a text: two bursts on a wire that rests high
+            pts = [(x0, hi)]
+            for start in (150, 380):
+                for i, w in enumerate((10, 6, 14, 8, 6, 12, 8, 10, 6, 14, 8)):
+                    a = start + sum((10, 6, 14, 8, 6, 12, 8, 10, 6, 14, 8)[:i])
+                    pts += [(a, lo if i % 2 == 0 else hi), (a + w, lo if i % 2 == 0 else hi)] if i else [(a, hi), (a, lo), (a + w, lo)]
+                pts += [(pts[-1][0], hi)]
+        else:                                                         # one step
+            pts += [(410, lo), (410, hi)]
+        pts.append((x1, pts[-1][1]))
+        d.line(pts, fill="#14191b", width=5, joint="curve")
+    d.text((40, 850), "Channel 2 as text", font=font(44, True), fill="#14191b")
+    d.rounded_rectangle((32, 920, 608, 1090), 18, fill="#ffffff", outline=LINE, width=4)
+    d.text((62, 960), "Wire Scope", font=font(64, True), fill="#14191b")
+    d.rounded_rectangle((32, 1150, 608, 1250), 18, fill="#14191b")
+    d.text((320, 1200), "Capture", font=font(48, True), fill="#ffffff", anchor="mm")
+    return im
+
+
+def terminal_page():
+    im = Image.new("RGB", (640, 1380), "#f6f8f8")
+    d = ImageDraw.Draw(im)
+    d.text((40, 70), "Air Serial", font=font(60, True), fill="#14191b")
+    d.rounded_rectangle((32, 180, 608, 980), 18, fill="#14191b")
+    for i, line in enumerate(("boot: version 2.1", "sensor: found", "net: joined", "ready", "> status", "temp 23.4 C", "fan 40 %", "> ")):
+        d.text((60, 214 + 84 * i), line, font=font(46), fill="#e9eef0")
+    d.rectangle((108, 214 + 84 * 7 + 4, 134, 214 + 84 * 7 + 54), fill="#e9eef0")
+    d.rounded_rectangle((32, 1040, 608, 1140), 18, fill="#ffffff", outline=LINE, width=4)
+    d.text((62, 1066), "status", font=font(46), fill="#14191b")
+    d.rounded_rectangle((32, 1190, 240, 1290), 18, fill="#14191b")
+    d.text((136, 1240), "Send", font=font(48, True), fill="#ffffff", anchor="mm")
+    return im
+
+
+def loose_wires(s, x0, colours, y=(-25, 43)):
+    for i, colour in enumerate(colours):
+        x = x0 + 10 * i
+        for end in (y[0] - 7, y[1] + 7):
+            s.add(trimesh.creation.box(extents=(2.5, 14, 2.5)), DARK, place((x, end, 1.25)), shadow=False)
+        s.wire([(x, y[0], 1.25), (x, y[1], 1.25)], colour, 1.5)
+
+
+WIRE = {"red": "#c8372d", "black": "#2b2f31", "yellow": "#e0b21c", "green": "#2f9a4c", "blue": "#2f6fd0", "orange": "#e07a1c"}
+
+
+def wire_scope(ex):
+    s = Scene()
+    c = {k: rgb(v) for k, v in WIRE.items()}
+    if ex:                                                   # the two things to buy
+        esp32(s, place((-52, 4, 8.5), (0, 0, 90)))
+        loose_wires(s, 8, (c["black"], c["yellow"], c["green"], c["blue"], c["orange"], c["red"]))
+        return s.render(eye=(0, -400, 340), target=(6, 6, 8), fov=20)
+    m = place((-104, -30, 19), (0, 0, 6))
+    esp32(s, m, light=rgb("#4f9dff"))
+    usb_cable(s, m, charger(s, (-200, 60, 0), 20))
+    ends = small_module(s, place((-2, 96, 0), (0, 0, -90)))
+    jumper_leg(s, m, 13, 12.7, c["black"], ends[0], (4, 8))                           # GND
+    jumper_leg(s, m, 9, 12.7, c["yellow"], ends[1], (4, 8))
+    jumper_leg(s, m, 7, 12.7, c["green"], ends[2], (4, 8))
+    jumper_leg(s, m, 5, 12.7, c["blue"], ends[3], (4, 8))
+    phone(s, (124, -40), -12, scope_page())
+    return s.render(eye=(30, -600, 460), target=(10, 22, 26), fov=28)
+
+
+def air_serial(ex):
+    s = Scene()
+    c = {k: rgb(v) for k, v in WIRE.items()}
+    if ex:
+        esp32(s, place((-52, 4, 8.5), (0, 0, 90)))
+        loose_wires(s, 22, (c["black"], c["yellow"], c["green"]))
+        return s.render(eye=(0, -400, 340), target=(-6, 6, 8), fov=20)
+    m = place((-112, -44, 19), (0, 0, 6))
+    esp32(s, m, light=rgb("#35c46a"))
+    usb_cable(s, m, charger(s, (-206, 44, 0), 20))
+    ends = small_computer(s, place((-36, 108, 0), (0, 0, 180)))
+    for k, colour, end in ((13, "black", ends[0]), (9, "yellow", ends[1]), (10, "green", ends[2])):
+        a = pt(m, (pin_x(k), 12.7, -16.5))
+        s.add(trimesh.creation.box(extents=(2.5, 2.5, 14)), DARK, at(m, (pin_x(k), 12.7, -9.5)), shadow=False)
+        s.wire(curve(a, (a[0], a[1] + 6, 1.0), (a[0] + 4, a[1] + 26, 1.2), (a[0] + 6, a[1] + 34, 1.4), 8)[:-1]
+               + curve((a[0] + 6, a[1] + 34, 1.4), (a[0] + 12, a[1] + 60, 2), (end[0], end[1] - 4, end[2] + 34), end, 16), c[colour], 1.5)
+    phone(s, (126, -46), -12, terminal_page())
+    return s.render(eye=(30, -620, 480), target=(8, 24, 28), fov=28)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,
           "luck-miner": luck_miner, "find-tag": find_tag,
           "plant-water": plant_water, "time-switch": time_switch,
-          "blue-bridge": blue_bridge, "room-tell": room_tell}
+          "blue-bridge": blue_bridge, "room-tell": room_tell,
+          "wire-scope": wire_scope, "air-serial": air_serial}
 
 
 def main():

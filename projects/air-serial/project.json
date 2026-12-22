@@ -1,0 +1,422 @@
+{
+  "slug": "air-serial",
+  "order": 24,
+  "name": "Air Serial",
+  "line": "Read and type on another device's serial port from your phone, over Wi-Fi. For a Raspberry Pi with no screen, or a board that sits where no laptop can.",
+  "version": "0.1",
+  "topics": [
+    "Tools",
+    "Serial port",
+    "ESP32",
+    "Raspberry Pi"
+  ],
+  "noSolder": true,
+  "offline": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering. Three push-on wires",
+    "power": "Any phone charger",
+    "internet": "Home Wi-Fi. It needs no internet"
+  },
+  "costNote": "for the board and one pack of jumper wires. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "An ESP32 board on a USB cable to a white charger. Three jumper wires run from its pins to the row of pins on a green single-board computer. A phone shows a page called Air Serial: a dark box with the lines the computer printed, ending in \"temp 23.4 C, fan 40 %\", and below it a box to type in and a Send button.",
+    "exploded": "The things to buy, side by side: an ESP32 board and three jumper wires."
+  },
+  "why": [
+    "Many devices have a serial port: two pins on which the device says what it is doing, and takes commands. It is how you find out why a Raspberry Pi does not start, or what your own board prints while it runs in the garden.",
+    "The usual tool is a USB adapter and a laptop next to the device. This puts the port on your Wi-Fi. The device stays on its shelf and you read it from where you sit.",
+    "It also remembers. The board keeps the last 16,000 letters, so you can open the page after something went wrong and read what the device said before."
+  ],
+  "does": [
+    "Shows what the other device says, as text or as numbers.",
+    "Sends what you type, with the line ending you pick. It also sends bytes you write as hex.",
+    "Keeps the newest 16,384 bytes, also while no page is open.",
+    "Works at thirteen speeds from 300 to 921,600 baud. You change the speed on the page.",
+    "Saves what it heard as a file.",
+    "Can open a plain port for programs such as PuTTY or nc. That is off until you turn it on over USB.",
+    "Sending and changing the speed need a key of six digits."
+  ],
+  "limits": [
+    "Only for devices whose serial pins work at 3.3 volts. 5 volts on one of these pins damages the board for good. The chip's own data sheet allows 3.6 volts at most.",
+    "The usual kind of serial only: 8 bits, no parity, one stop bit, and no extra wires that say \"wait\".",
+    "If the other device sends a lot at high speed, bytes can get lost while the board is busy, and nothing tells you.",
+    "The page asks for new text every 0.7 seconds. It is fine for reading and for sending a line. It is slow for a program that redraws the whole screen.",
+    "It cannot put a new program on the other board. That needs two more wires that this does not have.",
+    "Reading needs no key, and nothing is encrypted.",
+    "Nobody has run it on a real board yet.",
+    "The page is in English only so far."
+  ],
+  "safety": [
+    "Join it only to devices that work at 3.3 volts: ESP boards, a Raspberry Pi or Pico, most home routers. Not to a 5 volt Arduino Uno, Nano or Mega.",
+    "Join ground and the two signal wires only. Never join the 3V3 or 5V pins of the two devices. Each keeps its own power.",
+    "A serial port is often a way in with full rights and no password. Anyone on your Wi-Fi with the key can type on it. Use it on a Wi-Fi you trust.",
+    "What a device prints can hold secrets, such as a Wi-Fi password in its start-up lines. The board keeps those lines, and anyone on your Wi-Fi can read them on the page.",
+    "The plain port for programs has no key at all. Leave it off unless you need it, and turn it off again after.",
+    "The key is six digits and the page is not encrypted. It stops family and guests from typing by mistake. It is not a lock against someone who attacks your Wi-Fi.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins, with its pins fitted",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "Ask the shop if the pins are already soldered on. Most are sold that way.",
+      "instead": [
+        "a 38 pin ESP32 board. Find the pins by the names printed next to them."
+      ]
+    },
+    {
+      "id": "jss",
+      "group": "core",
+      "name": "Jumper wires, socket to socket, 20 cm",
+      "qty": "1 pack, 3 used",
+      "usd": [
+        0.5,
+        1.5
+      ],
+      "find": "Also sold as \"female to female\". A socket on both ends. They fit the pins of the board, and the pins of most small modules.",
+      "instead": []
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone or a computer to open the page"
+  ],
+  "wiring": [
+    {
+      "board": "ESP32 board",
+      "modules": [
+        {
+          "name": "The other device",
+          "pins": [
+            [
+              "GND",
+              "GND",
+              "black",
+              "first"
+            ],
+            [
+              "GPIO 16",
+              "TX, the pin it sends on",
+              "yellow",
+              "printed as RX2. It listens. 3.3 volts only"
+            ],
+            [
+              "GPIO 17",
+              "RX, the pin it listens on",
+              "green",
+              "printed as TX2. It talks"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "board": "ESP32 board",
+      "modules": [
+        {
+          "name": "The same board, for a first try",
+          "pins": [
+            [
+              "GPIO 17",
+              "GPIO 16 of the same board",
+              "yellow",
+              "from the pin printed TX2 to the pin printed RX2"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/air_serial/air_serial.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\", a key of six digits, and \"speed: 115200 baud\".",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Let it hear itself",
+      "minutes": 5,
+      "wiring": [
+        1
+      ],
+      "do": [
+        "Take one socket-to-socket wire. Push one end onto the pin marked TX2 and the other onto the pin next to it, marked RX2.",
+        "On a phone on the same Wi-Fi, open http://airserial.local or the number that status showed.",
+        "Type the key at the bottom of the page. Status shows it.",
+        "Under Send type hello and tap Send."
+      ],
+      "check": "It says \"Sent 6 bytes\", and hello appears in the dark box within a second.",
+      "wrong": "\"Sent\" but nothing in the box: the wire is not on TX2 and RX2. \"Wrong key\": read the key again from status."
+    },
+    {
+      "title": "Join it to the other device",
+      "minutes": 10,
+      "wiring": [
+        0
+      ],
+      "image": "hero",
+      "do": [
+        "Take the wire off. Unplug both devices from their power.",
+        "Check the voltage of the other device. Its serial pins have to work at 3.3 volts.",
+        "Join three wires: GND to GND, the board's RX2 to the device's TX, the board's TX2 to the device's RX.",
+        "Plug both in. On the page pick the speed of the other device and tap \"Set the speed\". Many devices use 115,200. Older ones use 9,600.",
+        "Start the other device again, so that it prints its first lines."
+      ],
+      "check": "Lines from the device appear in the dark box. Send a command the device knows and its answer appears.",
+      "wrong": "Odd signs: the speed is wrong. Nothing at all: swap the yellow and the green wire at the device. TX of one has to meet RX of the other."
+    }
+  ],
+  "problems": [
+    {
+      "see": "airserial.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    },
+    {
+      "see": "It says \"Wrong key\"",
+      "fix": "The key is the six digits that status shows over USB. It is made once, on the first start, and does not change."
+    },
+    {
+      "see": "Odd signs, or dots",
+      "fix": "The speed does not match. Try 115,200, then 9,600, then 57,600 and 38,400. Pick \"Show as numbers\" to see the bytes as they came."
+    },
+    {
+      "see": "What you send does not appear in the box",
+      "fix": "The box shows what the other device says. Most devices repeat what they get. Some do not, and then you only see the answer."
+    },
+    {
+      "see": "Your command arrives but the device does nothing",
+      "fix": "It waits for another line ending. Under \"After it\" try \"Return and new line\", then \"Return\"."
+    },
+    {
+      "see": "It says some bytes came too fast and are not shown",
+      "fix": "The device sent more than 16,384 bytes between two looks of the page. Tap \"Save what was heard\" for the newest 16,384."
+    },
+    {
+      "see": "Lines are missing in the middle of a long text",
+      "fix": "The device sends faster than the board can take. Pick a lower speed on both sides, if the device lets you."
+    },
+    {
+      "see": "The device starts again when you join the wires",
+      "fix": "A wire touched a power pin, or the two grounds were joined last. Unplug both, join GND first, then the other two."
+    },
+    {
+      "see": "PuTTY or nc cannot connect",
+      "fix": "The plain port is off until you send tcp on over USB. Only one program at a time can use it."
+    }
+  ],
+  "tests": [
+    {
+      "what": "Keeping what was heard, and passing it to the page",
+      "how": "30 checks on a computer: after 300 pieces of random data the newest 16,384 bytes are there in order, a page that reads in steps gets every byte once, all 256 byte values pass to the page and come back as themselves, and hex that is not hex is refused",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: the lines of a pretend device, shown as text and as numbers. New text is added once, text that names a web tag is shown as plain letters, a gap and a restart are said. Send, hex and the speed send the right request, and none is sent without the key",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board: TX2 joined to RX2, at every speed",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With a real device, for a day",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Pico UART bridge",
+      "url": "https://github.com/Noltari/pico-uart-bridge",
+      "used": "The idea: a cheap board as a serial adapter. No code was taken from it"
+    },
+    {
+      "title": "ESP-IDF, UART",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/peripherals/uart.html",
+      "used": "The second serial port of the board, and its pins"
+    },
+    {
+      "title": "Espressif, ESP32 data sheet",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
+      "used": "The most a pin may get: 3.6 volts"
+    },
+    {
+      "title": "Raspberry Pi pinout, UART",
+      "url": "https://pinout.xyz/pinout/uart",
+      "used": "Where the serial pins of a Raspberry Pi are"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    },
+    {
+      "item": "Jumper wires, socket to socket, 40 pieces",
+      "price": "Tk 160",
+      "shop": "Othoba, Bangladesh",
+      "url": "https://othoba.com/20-pcs-male-to-male-male-to-female-female-to-female-jumper-wire-connection-wire-for-breadboard-20-cm-254mm-40pcs-female-female-robotronicsbd-970583"
+    }
+  ],
+  "notes": [
+    {
+      "title": "A Raspberry Pi with no screen",
+      "text": [
+        "On the Pi's long row of pins, count from the corner of the board: pin 6 is GND, pin 8 is TX and pin 10 is RX. They are the third, fourth and fifth pin of the outer row.",
+        "Join the board's GND to pin 6, RX2 to pin 8 and TX2 to pin 10. The Pi's pins work at 3.3 volts.",
+        "The first two pins of that row, 2 and 4, carry 5 volts. Keep every wire off them.",
+        "The serial console of the Pi has to be switched on: in raspi-config under Interface Options, or with the line enable_uart=1 in config.txt on its card. The speed is 115,200.",
+        "We have not tried this with a real Pi yet."
+      ]
+    },
+    {
+      "title": "Use it from a program",
+      "text": [
+        "Send a line with curl: curl -d \"text=status&end=lf&key=123456\" http://airserial.local/api/send",
+        "end is lf, crlf, cr or none. hex=1b5b41 in place of text sends bytes.",
+        "http://airserial.local/log.txt gives the newest 16,384 bytes. http://airserial.local/api/state?from=0 gives them as JSON, with the number of the first byte.",
+        "For a program that wants the port itself, send tcp on over USB. Then connect to port 23: nc airserial.local 23. That port has no key."
+      ]
+    },
+    {
+      "title": "The commands over USB",
+      "text": [
+        "status shows the Wi-Fi, the key, the speed and how much was heard and sent.",
+        "speed and a number sets the speed, such as speed 9600. tcp on and tcp off open and close the plain port for programs.",
+        "wifi asks for the name and password of your Wi-Fi. restart starts the board again.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick air-serial. It shows the lines of a pretend device."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/air_serial/air_serial.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/air_serial/config.h",
+      "what": "The two pins, the first speed, and the port for programs"
+    },
+    {
+      "path": "firmware/air_serial/serial_logic.h",
+      "what": "The rules: keeping the newest bytes, and passing them to the page"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page, before it is packed into the program"
+    },
+    {
+      "path": "test/test_serial.cpp",
+      "what": "30 checks of the rules"
+    }
+  ]
+}

@@ -1,0 +1,519 @@
+{
+  "slug": "wire-scope",
+  "order": 23,
+  "name": "Wire Scope",
+  "line": "Shows what up to eight signal wires do, up to a million times a second, on a page on your phone. It reads serial text out of them too.",
+  "version": "0.1",
+  "topics": [
+    "Tools",
+    "Electronics",
+    "ESP32",
+    "Learning"
+  ],
+  "noSolder": true,
+  "offline": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering. You push jumper wires onto pins",
+    "power": "Any phone charger, or a USB socket of a computer",
+    "internet": "Home Wi-Fi. It needs no internet"
+  },
+  "costNote": "for the board and two packs of jumper wires. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "An ESP32 board on a USB cable to a white charger. Four jumper wires run from its pins to a small purple sensor board. A phone shows a page called Wire Scope with three lines: an even row of pulses, two bursts of narrow pulses, and one step. Below them it says: channel 2 as text, Wire Scope.",
+    "exploded": "The things to buy, side by side: an ESP32 board and six jumper wires in different colours."
+  },
+  "why": [
+    "When two chips do not talk, you want to see the wires between them. Is there a signal at all? How fast is it? What does it say? The tool for that is a logic analyser.",
+    "A small USB logic analyser is the better tool, if you have one: it is faster and it takes 5 volts. This is for the day you have none, and a spare ESP32 board in the drawer. It needs no program on your computer: the picture is on a web page, so a phone is enough.",
+    "It is also a good way to learn what a signal is. The board makes a test signal itself, so the first picture needs one wire and nothing else."
+  ],
+  "does": [
+    "Watches up to eight wires at once, from 1,000 up to 1,000,000 looks a second.",
+    "Draws them under each other. You zoom, move along, and tap two places to read the time between them.",
+    "Says for each wire whether it stays high or low, how often it changes, and for an even signal how many times a second it comes and what part of the time it is high.",
+    "Can wait for one wire to go high or low, and start at that moment.",
+    "Reads a wire as serial text at the speed you pick, and shows the text and the bytes as numbers.",
+    "Makes its own test signal on pin D26: a square wave, or a short text.",
+    "Saves a capture as a VCD file, which PulseView, GTKWave and other programs open."
+  ],
+  "limits": [
+    "Only for signals of 3.3 volts or less. 5 volts on one of these pins damages the board for good. The chip's own data sheet allows 3.6 volts at most.",
+    "We have not measured how even the looks are, or whether the fastest rate holds on a real board. Nobody has run it on a real board yet.",
+    "It keeps the moments when a wire changed, at most 12,000 of them. Busy wires fill that quickly. Then the capture stops early and the page says so.",
+    "A capture at 200,000 looks a second or more is at most a fifth of a second long, because the board stops all its other work for that time. A slower capture can be ten seconds long.",
+    "It keeps nothing from before the start. With \"start when a channel changes\", the picture begins at that change.",
+    "A pulse shorter than the time between two looks can be missed. For serial text, look at least four times as often as the baud.",
+    "It reads serial text of the usual kind only: 8 bits, no parity, one stop bit. It does not read I2C or SPI yet. For those, save the file and open it in PulseView.",
+    "The page has no key. Anyone on your Wi-Fi can start a capture and see it.",
+    "The page is in English only so far."
+  ],
+  "safety": [
+    "Never join a channel to more than 3.3 volts: not to a 5 volt Arduino, not to 12 volts, not to a motor or a relay coil, and never to mains power. Mains can kill.",
+    "Measure only things that run from USB, a battery or a small low-voltage adapter.",
+    "Join GND to GND first, before any channel wire, and take it off last.",
+    "The channel pins only listen while this program runs. Take all wires off before you put another program on the board: another program may send power out of these pins.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name.",
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins, with its pins fitted",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "Ask the shop if the pins are already soldered on. Most are sold that way.",
+      "instead": [
+        "a 38 pin ESP32 board. Find the pins by the names printed next to them."
+      ]
+    },
+    {
+      "id": "jss",
+      "group": "core",
+      "name": "Jumper wires, socket to socket, 20 cm",
+      "qty": "1 pack",
+      "usd": [
+        0.5,
+        1.5
+      ],
+      "find": "Also sold as \"female to female\". A socket on both ends. They fit the pins of the board, and the pins of most small modules.",
+      "instead": []
+    },
+    {
+      "id": "jsp",
+      "group": "core",
+      "name": "Jumper wires, socket to pin, 20 cm",
+      "qty": "1 pack",
+      "usd": [
+        0.3,
+        1
+      ],
+      "find": "Also sold as \"male to female\". The pin end goes into a breadboard, or into a device that has sockets and no pins.",
+      "instead": [
+        "leaving them out, if everything you measure has pins."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone or a computer to open the page"
+  ],
+  "wiring": [
+    {
+      "board": "ESP32 board",
+      "modules": [
+        {
+          "name": "The thing you measure",
+          "pins": [
+            [
+              "GND",
+              "its GND, also marked G or minus",
+              "black",
+              "always, and first"
+            ],
+            [
+              "GPIO 16",
+              "the first wire to watch",
+              "yellow",
+              "channel 1. Printed as RX2"
+            ],
+            [
+              "GPIO 17",
+              "a second wire",
+              "green",
+              "channel 2. Printed as TX2"
+            ],
+            [
+              "GPIO 18",
+              "a third wire",
+              "blue",
+              "channel 3. Printed as D18"
+            ],
+            [
+              "GPIO 19",
+              "a fourth wire",
+              "orange",
+              "channel 4. Printed as D19"
+            ],
+            [
+              "GPIO 21",
+              "a fifth wire",
+              "purple",
+              "channel 5. Printed as D21"
+            ],
+            [
+              "GPIO 22",
+              "a sixth wire",
+              "white",
+              "channel 6. Printed as D22"
+            ],
+            [
+              "GPIO 23",
+              "a seventh wire",
+              "yellow",
+              "channel 7. Printed as D23"
+            ],
+            [
+              "GPIO 4",
+              "an eighth wire",
+              "green",
+              "channel 8. Printed as D4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "board": "ESP32 board",
+      "modules": [
+        {
+          "name": "The same board, for a first try",
+          "pins": [
+            [
+              "GPIO 26",
+              "the pin RX2 of the same board",
+              "yellow",
+              "printed as D26. It carries the test signal"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/wire_scope/wire_scope.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\", and a row of eight digits: what the eight channels are right now.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "See the test signal",
+      "minutes": 5,
+      "wiring": [
+        1
+      ],
+      "do": [
+        "Take one socket-to-socket wire. Push one end onto the pin marked D26 and the other onto the pin marked RX2. They are on opposite sides of the board.",
+        "On a phone on the same Wi-Fi, open http://wirescope.local or the number that status showed.",
+        "Under \"A signal to try it with\" pick the square wave and tap Set.",
+        "Under Capture pick 100,000 times a second, 100 thousandths of a second, and \"1 only\". Tap Capture.",
+        "Tap Zoom in three times. Tap one rising edge and then the next one."
+      ],
+      "check": "The picture shows an even row of pulses. The list says 1,000 a second, 25 % high. Between two edges it says 1 ms.",
+      "wrong": "A flat line, or a few changes with no order: the wire is not on D26 and RX2, or the test signal is off. Tap Set again."
+    },
+    {
+      "title": "Read text from the wire",
+      "minutes": 5,
+      "do": [
+        "Leave the wire where it is. Under \"A signal to try it with\" pick the text and tap Set.",
+        "Capture again, with 200 thousandths of a second.",
+        "Under \"Read a channel as serial text\" pick channel 1 and 9,600. Tap Read."
+      ],
+      "check": "It shows the words Wire Scope a few times, and the bytes as numbers below.",
+      "wrong": "Odd signs and \"a bad end\": the speed is not 9,600. No text: the capture was the square wave. Set the text and capture again."
+    },
+    {
+      "title": "Measure a real thing",
+      "minutes": 10,
+      "wiring": [
+        0
+      ],
+      "image": "hero",
+      "do": [
+        "Check the voltage first. The thing has to work at 3.3 volts. If it says 5 V next to its power pin, stop here.",
+        "Take the wire off D26. Join the board's GND to the GND of the thing.",
+        "Join RX2 to the first wire you want to see, TX2 to the second, and so on down the list.",
+        "On the page pick as many channels as you joined. A channel with no wire on it shows noise.",
+        "Tap Capture while the thing is doing its work. If it works in short bursts, pick \"When channel 1 goes low\" or \"goes high\" under Start. The board then waits up to ten seconds for it."
+      ],
+      "check": "The lines move where the thing sends. Zoom in until you see single pulses.",
+      "wrong": "All lines are flat: GND is not joined, or the thing was idle. \"It stopped early\": look less often, or at fewer channels."
+    }
+  ],
+  "problems": [
+    {
+      "see": "wirescope.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    },
+    {
+      "see": "A channel with nothing on it shows random changes",
+      "fix": "A pin with no wire picks up noise from the air and from the wires next to it. Pick fewer channels, so the empty ones are left out."
+    },
+    {
+      "see": "The page says the channel did not change in 10 seconds",
+      "fix": "The start you picked never came. Check which wire is on that channel, and whether it rests high or low. Try the other direction."
+    },
+    {
+      "see": "The pulses look uneven where they should be even",
+      "fix": "The signal is close to the rate you look at. Look at least ten times as often as the signal changes."
+    },
+    {
+      "see": "The text is wrong only at the start",
+      "fix": "The capture began in the middle of a text. The page leaves that part out when it can tell. Start the capture with \"When channel goes low\"."
+    },
+    {
+      "see": "The page takes long after Capture",
+      "fix": "A capture of ten seconds takes ten seconds, and waiting for a start can add ten more. The page answers when it is done."
+    },
+    {
+      "see": "The board starts again during a fast capture",
+      "fix": "That should not happen. Tell us in an issue with the rate and the length you picked."
+    },
+    {
+      "see": "PulseView shows nothing after opening the file",
+      "fix": "Use the small arrow next to Open and \"Import Value Change Dump data\", not Open itself. Then zoom to fit."
+    }
+  ],
+  "tests": [
+    {
+      "what": "Captures, measuring, serial text and the file",
+      "how": "144 checks on a computer: the eight pins are picked out of the chip's word correctly, a capture kept as changes gives back every sample of 20 random signals, a 1,000 a second square wave is measured as 1,000 a second and a quarter high, text is read back at seven speeds from 300 to 115,200 baud and with a sender that is 2 percent off, a capture that begins in the middle of a text loses only the broken part, and the file has the layout the VCD format asks for",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: three channels with a square wave, a text and a step. Zoom, the two marks, no capture yet, a capture that stopped early, a wrong speed and no text. Capture, Read and Set send the right request",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board: is the test signal measured as 1,000 a second?",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "How even the looks are at a million a second",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "The saved file, opened in PulseView",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "sigrok-pico",
+      "url": "https://github.com/pico-coder/sigrok-pico",
+      "used": "The idea: a cheap board as a logic analyser. No code was taken from it"
+    },
+    {
+      "title": "Value change dump, the VCD file format",
+      "url": "https://en.wikipedia.org/wiki/Value_change_dump",
+      "used": "The layout of the file the board saves"
+    },
+    {
+      "title": "sigrok, the file formats PulseView reads",
+      "url": "https://sigrok.org/wiki/Input_output_formats",
+      "used": "That PulseView opens VCD files"
+    },
+    {
+      "title": "GTKWave",
+      "url": "https://gtkwave.github.io/gtkwave/",
+      "used": "Another free program that opens VCD files"
+    },
+    {
+      "title": "Espressif, ESP32 data sheet",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
+      "used": "The most a pin may get: 3.6 volts"
+    },
+    {
+      "title": "ESP-IDF, watchdogs",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/wdts.html",
+      "used": "Why a capture with everything else stopped has to be short"
+    },
+    {
+      "title": "ESP-IDF, GPIO",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/peripherals/gpio.html",
+      "used": "Which pins are free to listen on, and reading them all at once"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    },
+    {
+      "item": "Jumper wires, socket to socket, 40 pieces",
+      "price": "Tk 160",
+      "shop": "Othoba, Bangladesh",
+      "url": "https://othoba.com/20-pcs-male-to-male-male-to-female-female-to-female-jumper-wire-connection-wire-for-breadboard-20-cm-254mm-40pcs-female-female-robotronicsbd-970583"
+    },
+    {
+      "item": "Jumper wires, socket to pin, 20 pieces",
+      "price": "Tk 55",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/cables-wire/2640-male-to-female-jumper-wires-20-pcs-20cm-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "Which rate and which length",
+      "text": [
+        "Look at least four times as often as the signal changes, and ten times if you want to measure its timing.",
+        "Serial text at 9,600 baud: 50,000 or 100,000 a second. At 115,200 baud: 500,000 or a million.",
+        "A button, a relay or a motion sensor: 1,000 a second, for ten seconds.",
+        "I2C at its usual speed changes 200,000 times a second, so look a million times a second. You get a fifth of a second of it, or about 500 bytes, whichever ends first.",
+        "The time between two looks: 1,000,000 a second is 1 µs, 100,000 is 10 µs, 1,000 is 1 ms."
+      ]
+    },
+    {
+      "title": "Signals of 5 volts",
+      "text": [
+        "Shops sell a small board called a logic level converter, with four or eight channels. It goes between a 5 volt thing and a 3.3 volt board.",
+        "We have not tried one with Wire Scope. Many are sold without their pins fitted, so ask the shop for one with pins."
+      ]
+    },
+    {
+      "title": "Open the capture on a computer",
+      "text": [
+        "Tap \"Save as a file\" under the list. The file is called capture.vcd.",
+        "In PulseView, press the small arrow next to Open and choose \"Import Value Change Dump data\". PulseView can read I2C, SPI and many other signals out of it.",
+        "Times in the file are in millionths of a second."
+      ]
+    },
+    {
+      "title": "Use it from a program",
+      "text": [
+        "A capture is one request. With curl: curl -d \"rate=100000&ms=100&mask=3&trig=0\" http://wirescope.local/api/capture",
+        "mask says which channels: 1 for channel 1, 2 for channel 2, 4 for channel 3 and so on, added up. trig is the channel that starts it, or 0. edge is rise or fall.",
+        "http://wirescope.local/api/state gives the capture as JSON. http://wirescope.local/capture.vcd gives the file."
+      ]
+    },
+    {
+      "title": "The commands over USB",
+      "text": [
+        "status shows the Wi-Fi, the test signal and what the eight channels are right now.",
+        "test square, test text and test off set the test signal on pin D26.",
+        "wifi asks for the name and password of your Wi-Fi. restart starts the board again.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick wire-scope. It shows a capture of three channels: a square wave, a text and a step."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/wire_scope/wire_scope.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/wire_scope/config.h",
+      "what": "The pins, and how long it waits for a start"
+    },
+    {
+      "path": "firmware/wire_scope/scope_logic.h",
+      "what": "The rules: what a capture is, measuring it, reading text, and the file"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page, before it is packed into the program"
+    },
+    {
+      "path": "test/test_scope.cpp",
+      "what": "144 checks of the rules"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-21 projects. None of them needs a soldering iron.
+23 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -32,6 +32,8 @@ The guides are written for places where parts are hard to get, money is short an
 | [Time Switch](projects/time-switch) | Switches a low-voltage lamp, fan or pump on and off at the times you set. No app, no account, no cloud. | 3 parts | $5 to $11 | Tested on a computer |
 | [Blue Bridge](projects/blue-bridge) | Hears your Bluetooth thermometers and door sensors and puts every reading on one page. No app, no account, no home server. | 2 parts | $8 to $15 | Tested on a computer |
 | [Room Tell](projects/room-tell) | Tells you which room your keys or your bag are in. One small board in each room, and no server. | 2 parts | $10 to $18 | Tested on a computer |
+| [Wire Scope](projects/wire-scope) | Shows what up to eight signal wires do, up to a million times a second, on a page on your phone. It reads serial text out of them too. | 3 parts | $5 to $10 | Tested on a computer |
+| [Air Serial](projects/air-serial) | Read and type on another device's serial port from your phone, over Wi-Fi. For a Raspberry Pi with no screen, or a board that sits where no laptop can. | 2 parts | $5 to $9 | Tested on a computer |
 <!-- /projects -->
 
 The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. That list is `site/elsewhere.json`.

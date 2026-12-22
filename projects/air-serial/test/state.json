@@ -1,0 +1,1 @@
+{"speed": 115200, "total": 113, "start": 0, "sent": 8, "tcp": 0, "port": 23, "up": 3600, "text": "\r\nboot: version 2.1\r\nsensor: found\r\nnet: joined, address 192.168.0.44\r\nready\r\n> status\r\ntemp 23.4 C  fan 40 %\r\n> "}

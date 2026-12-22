@@ -392,6 +392,14 @@ files.set(".nojekyll", "");
 
 const wanted = new Map([...files].map(([f, d]) => [`docs/${f}`, Buffer.from(d)]));
 for (const p of projects) wanted.set(`${p.dir}/README.md`, Buffer.from(projectReadme(p)));
+// The list of projects in the main README sits between two marks and is written from the project files too.
+{
+  const rows = projects.map((p) => `| [${p.name}](${p.dir}) | ${p.line.replace(/\|/g, "\\|")} | ${p.needs[0].toUpperCase() + p.needs.slice(1)} | ${range(p.cost)} | ${STAGES[p.stage - 1]} |`);
+  const table = ["<!-- projects -->", `${projects.length} projects. None of them needs a soldering iron.`, "", "| Project | What it does | You need | Parts, estimate | Build status |", "| --- | --- | --- | --- | --- |", ...rows, "<!-- /projects -->"].join("\n");
+  const readme = read("README.md").toString();
+  if (!/<!-- projects -->[^]*<!-- \/projects -->/.test(readme)) throw new Error("README.md: the marks <!-- projects --> and <!-- /projects --> are missing");
+  wanted.set("README.md", Buffer.from(readme.replace(/<!-- projects -->[^]*<!-- \/projects -->/, () => table)));
+}
 
 // The build never deletes anything. It names files in docs/ that it no longer makes, so that you can.
 const left = existsSync(join(ROOT, "docs")) ? list("docs").filter((f) => !wanted.has(f)) : [];

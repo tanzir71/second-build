@@ -405,7 +405,147 @@ def call_bell(ex):
     return s.render(eye=(16, -400, 300), target=(2, -8, 10), fov=20.5)
 
 
-SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell}
+# ---------------------------------------------------------------- projects that are one board and a page
+OK_GREEN, BAD_RED, LINE, MUTED = "#1f6b52", "#a4322a", "#c3ccce", "#556064"
+
+
+def phone_page(title, big, colour, *sections):
+    """A phone page like the ones the boards serve: a title, one large line, then cards.
+    A section is ("bars", heading, values 0..1, colours), ("rows", heading, [(left, right)]) or ("buttons", heading, [(left, label)])."""
+    im = Image.new("RGB", (640, 1380), "#f6f8f8")
+    d = ImageDraw.Draw(im)
+    d.text((40, 70), title, font=font(60, True), fill="#14191b")
+    y = 180
+    d.rounded_rectangle((32, y, 608, y + 70 + 104 * len(big)), 18, fill="#ffffff", outline=LINE, width=4)
+    for i, line in enumerate(big):
+        d.text((62, y + 26 + 104 * i), line, font=font(84, True), fill=colour)
+    y += 70 + 104 * len(big) + 50
+    for kind, heading, rows, *more in sections:
+        if y > 1250:
+            break
+        d.text((40, y), heading, font=font(44, True), fill="#14191b")
+        y += 70
+        if kind == "bars":
+            d.rounded_rectangle((32, y, 608, y + 330), 18, fill="#ffffff", outline=LINE, width=4)
+            step = 516 / len(rows)
+            for i, v in enumerate(rows):
+                x = 62 + step * i
+                d.rectangle((x, y + 290 - max(v * 250, 5), x + step * 0.74, y + 290), fill=more[0][i] if more else BAD_RED)
+            y += 330 + 50
+            continue
+        h = 76 * len(rows) + 30
+        d.rounded_rectangle((32, y, 608, y + h), 18, fill="#ffffff", outline=LINE, width=4)
+        for i, (left, right) in enumerate(rows):
+            ry = y + 20 + 76 * i
+            d.text((60, ry), left, font=font(44), fill="#14191b")
+            if kind == "buttons":
+                wide = d.textlength(right, font=font(38, True)) + 44
+                d.rounded_rectangle((584 - wide, ry + 2, 584, ry + 60), 12, fill="#14191b")
+                d.text((584 - wide / 2, ry + 31), right, font=font(38, True), fill="#ffffff", anchor="mm")
+            else:
+                d.text((580, ry), right, font=font(44, True), fill=BAD_RED if right.startswith("down") else OK_GREEN if right == "up" else "#14191b", anchor="ra")
+        y += h + 50
+    return im
+
+
+def phone(s, xy, turn, image):
+    s.slab(74, 154, 8.5, 10, (xy[0], xy[1], 4.25), DARK, rot=(0, 0, turn))
+    s.screen(66, 142, (xy[0], xy[1], 8.6), image, rot=(0, 0, turn))
+
+
+def three_things():
+    return power_log(1)          # a charger, a cable and a board: the same three things for every one-board project
+
+
+def board_on_charger(s, xy=(-52, -34), turn=152, plug=(-82, 96), plug_turn=12, light="#4f9dff"):
+    m = place((xy[0], xy[1], 8.5), (0, 0, turn))
+    esp32(s, m, light=rgb(light) if light else None)
+    usb_cable(s, m, charger(s, (plug[0], plug[1], 0), plug_turn))
+    return m
+
+
+def router(s, xyz, turn=0, lights=("#35c46a", "#35c46a", "#35c46a")):
+    """A home router: a flat white box with two aerials and a row of small lights on its front edge."""
+    m = place(xyz, (0, 0, turn))
+    s.add(extrude(rect(-62, -40, 62, 40).buffer(8, 10), 22), WHITE, m)
+    for x in (-52, 52):
+        s.add(trimesh.creation.cylinder(radius=4, height=86, sections=20), DARK, at(m, (x, 42, 50)))
+        s.add(trimesh.creation.cylinder(radius=5.5, height=12, sections=20), DARK, at(m, (x, 42, 8)), shadow=False)
+    for i, c in enumerate(lights):
+        s.add(trimesh.creation.box(extents=(7, 3, 1.2)), rgb(c), at(m, (-30 + 14 * i, -40, 22.4)), shadow=False)
+    return m
+
+
+def tower(s, xyz, turn=0, on=True):
+    """A desktop computer: a dark box with a power button that glows when it is on."""
+    m = place(xyz, (0, 0, turn))
+    s.add(trimesh.creation.box(extents=(74, 168, 158)), rgb("#2c3236"), at(m, (0, 0, 81)))
+    for x in (-26, 26):
+        s.add(trimesh.creation.box(extents=(12, 150, 3)), DARK, at(m, (x, 0, 1.5)), shadow=False)
+    s.add(trimesh.creation.box(extents=(60, 1.2, 96)), rgb("#3a4146"), at(m, (0, -84.6, 62)), shadow=False)      # front grille
+    s.add(trimesh.creation.cylinder(radius=7, height=1.6, sections=28), rgb("#35c46a") if on else rgb("#555c61"), at(m, (0, -84.8, 138), (90, 0, 0)), shadow=False)
+    return m
+
+
+def arcs(s, centre, radii, a0, a1, colour=None, z=1.3):
+    for r in radii:
+        s.wire([(centre[0] + r * math.cos(a), centre[1] + r * math.sin(a), z) for a in np.radians(np.linspace(a0, a1, 14))], MADE if colour is None else colour, 2.6)
+
+
+def net_log(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, light="#e0483c")
+    router(s, (104, 150, 0), -10, lights=("#35c46a", "#35c46a", "#e0483c"))
+    phone(s, (62, -22), -14, phone_page("Net Log", ["No internet", "for 12 min"], BAD_RED,
+          ("bars", "The last 7 days", (0.1, 0, 0.55, 0.2, 0, 0.95, 0.3)), ("rows", "Every outage", [("Tue 21:33", "48 min"), ("Tue 14:02", "6 min"), ("Mon 09:15", "2 h 10")])))
+    return s.render(eye=(40, -450, 350), target=(12, 34, 12), fov=27)
+
+
+def site_watch(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, xy=(-58, -26), turn=160, light="#e0483c")
+    phone(s, (52, -6), -10, phone_page("Site Watch", ["1 of 3", "is down"], BAD_RED,
+          ("rows", "Addresses", [("My shop", "up"), ("Booking", "down 14 min"), ("Blog", "up")]), ("rows", "Outages", [("Booking  Sun", "22 min"), ("My shop  Fri", "4 min"), ("Blog  Wed", "1 h 05")])))
+    for x, y, c in ((150, 60, "#35c46a"), (176, 4, "#e0483c"), (158, -52, "#35c46a")):      # the three addresses it asks
+        s.cyl(26, 5, (x, y, 2.5), WHITE)
+        s.cyl(13, 5.6, (x, y, 2.8), rgb(c), shadow=False)
+    return s.render(eye=(60, -430, 330), target=(30, 14, 10), fov=25)
+
+
+def wake_key(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, xy=(-66, -40), turn=150, plug=(-112, 84), plug_turn=18)
+    tower(s, (150, 210, 0), -16)
+    arcs(s, (-66, -40), (56, 72, 88), 22, 58)
+    phone(s, (50, -38), -12, phone_page("Wake Key", ["Sent to", "Desk PC"], OK_GREEN,
+          ("buttons", "Computers", [("Desk PC", "Wake"), ("NAS", "Wake"), ("Media box", "Wake")]), ("rows", "Add a computer", [("Name", ""), ("Address", "")])))
+    return s.render(eye=(30, -540, 430), target=(26, 62, 44), fov=28)
+
+
+def air_map(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, xy=(-56, -40), turn=150, plug=(-128, 60), plug_turn=30)
+    router(s, (-34, 176, 0), 8)
+    router(s, (146, 150, 0), -20)
+    arcs(s, (-34, 130), (20, 34, 48), 232, 300, rgb("#8fa3a8"))
+    arcs(s, (132, 106), (20, 34, 48), 215, 285, rgb("#8fa3a8"))
+    grey, red, green = "#c3ccce", BAD_RED, OK_GREEN
+    phone(s, (58, -34), -12, phone_page("Air Map", ["Move from", "6 to 11"], BAD_RED,
+          ("bars", "Each channel", (0.5, 0.42, 0.34, 0.62, 0.86, 1.0, 0.84, 0.6, 0.3, 0.14, 0.06, 0.1, 0.12), [grey] * 5 + [red] + [grey] * 4 + [green] + [grey] * 2),
+          ("rows", "Networks here", [("Flat 4B", "ch 6"), ("TP-Link_52", "ch 6"), ("Home", "ch 1")])))
+    return s.render(eye=(40, -500, 390), target=(22, 46, 16), fov=28)
+
+
+SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
+          "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map}
 
 
 def main():

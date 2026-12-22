@@ -1,0 +1,326 @@
+{
+  "slug": "site-watch",
+  "order": 10,
+  "name": "Site Watch",
+  "line": "Tries your web addresses every minute and writes down when one stops answering.",
+  "version": "0.1",
+  "topics": [
+    "Websites",
+    "ESP32",
+    "Web page",
+    "Home network"
+  ],
+  "noSolder": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "Any phone charger",
+    "internet": "Needed, over home Wi-Fi"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "A small ESP32 board on a short USB cable that runs to a white phone charger. A phone shows a page that says: 1 of 3 is down, with three addresses marked up, down and up. Next to the phone lie three round markers: green, red and green.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "If you run a small shop site, a booking page or a server at home, you want to know that it is down before a customer tells you.",
+    "Services that check a site for you exist. The free ones check every five minutes at best, and they can stop being free. A board on your own Wi-Fi checks every minute, costs one board, and keeps the list in your home.",
+    "The hard part is not to cry wolf. When your own internet is down, every site looks dead. Site Watch tests its own line first and blames nobody while it is cut off."
+  ],
+  "does": [
+    "Watches up to six web addresses, http or https. Addresses inside your home work too, such as a camera or a printer.",
+    "Tries each one every minute. Two misses in a row count as down.",
+    "Writes down each outage: which address, start, end and length. It keeps the last 200.",
+    "Shows the last answer of each address and how long it took.",
+    "Tests its own internet first. While that is down, nothing is counted against your addresses.",
+    "Adding and removing an address needs a six-digit key that the board shows only over USB.",
+    "Lights its small light while an address is down."
+  ],
+  "limits": [
+    "It does not tell your phone. You look at the page or at the light. Sending a message is for a later version.",
+    "It sees your site from your home only. A site can be up for you and down in another country.",
+    "\"Up\" means the server answered with a number below 400. A page that loads but shows the wrong thing counts as up.",
+    "For https it does not check the certificate. It wants to know that someone answers, not who.",
+    "In a power cut it is off and writes nothing.",
+    "Each try waits up to seven seconds, and the page is slow during a try.",
+    "Anyone on your Wi-Fi can read the list. Only someone with the key can change it. Addresses with a user name and password inside are refused for that reason.",
+    "The page is in English only so far.",
+    "Nobody has run it on a real board yet."
+  ],
+  "safety": [
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name.",
+    "The key is six digits and the page is not encrypted. It stops family and guests from changing the list by mistake. It is not a lock against someone who attacks your Wi-Fi.",
+    "Watch only addresses that are yours or public. One try a minute is gentle, but it is still traffic on someone's server."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone to open the page"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/site_watch/site_watch.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\" and shows \"key for changes\" with six digits. Write the key down. The small light blinks.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Add your first address",
+      "minutes": 5,
+      "image": "hero",
+      "do": [
+        "On a phone on the same Wi-Fi, open the address that status shows.",
+        "Under \"Add an address\" type a name, the address with https:// in front, and the key. Press Add.",
+        "Wait a minute."
+      ],
+      "check": "The address shows \"up\", with \"answer 200\" and a time in milliseconds.",
+      "wrong": "It shows \"no answer\": open the same address in the phone's browser and check the spelling. If it shows \"answer 403\" or \"answer 405\", the server refuses robots: watch another page of that site."
+    },
+    {
+      "title": "Make it fail once",
+      "minutes": 5,
+      "do": [
+        "Add a second address that does not exist, such as https://example.invalid",
+        "Wait three minutes and look at the page and at the board.",
+        "Then press Remove next to it."
+      ],
+      "check": "Before you remove it, it shows \"down\" with a growing time, and the light on the board is on. Your first address still shows \"up\".",
+      "wrong": "Both show down: the board has lost its internet. The top of the page says so."
+    },
+    {
+      "title": "Put it where it stays",
+      "minutes": 2,
+      "do": [
+        "Plug the board into a charger anywhere your Wi-Fi reaches, in a small plastic box, so its pins touch nothing. A place where you see its light is best.",
+        "Save the page to your phone's home screen."
+      ],
+      "check": "A week later the page still answers, and the list of outages is short."
+    }
+  ],
+  "problems": [
+    {
+      "see": "Every address is down at once",
+      "fix": "Then it is your own line, and the page says \"The board has no internet\". Nothing is written down for that time."
+    },
+    {
+      "see": "It says \"answer 301\" or \"answer 302\"",
+      "fix": "The address has moved and the server points to the new place. That counts as up. Add the new address if you want to watch that one."
+    },
+    {
+      "see": "It says \"answer 403\", \"429\" or \"503\" for a site that works in a browser",
+      "fix": "The site keeps robots out. Watch a simpler page of it, or its status address if it has one."
+    },
+    {
+      "see": "A short outage is missing",
+      "fix": "It was shorter than two tries, about two minutes."
+    },
+    {
+      "see": "The page is slow",
+      "fix": "The board is waiting for an address that does not answer. It waits up to seven seconds for each."
+    },
+    {
+      "see": "It says \"Wrong key\"",
+      "fix": "The key is the six digits that status shows over USB. It is made once, on the first start, and does not change."
+    },
+    {
+      "see": "sitewatch.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The address list and the outage rules",
+      "how": "43 checks on a computer of what is a good address, a good name and a good answer, and of the list saved and read back. The outage rules are the 296 checks of Net Log",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: three addresses with one down, their answers, the list of outages, and no sideways scrolling",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board, against a real site",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "A week on a real board",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "MDN, HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status",
+      "used": "Answers below 400 mean the server is there. 400 and above are errors"
+    },
+    {
+      "title": "Cloudflare, 1.1.1.1",
+      "url": "https://developers.cloudflare.com/1.1.1.1/",
+      "used": "One of the two servers the board uses to test its own internet"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "How a try works",
+      "text": [
+        "First the board opens a connection to 1.1.1.1 or 8.8.8.8. If neither answers, its own internet is down and this round is skipped.",
+        "Then it asks each address for its page and reads the number of the answer. It does not read the page.",
+        "200 to 399 is up. Anything else is a miss, and so is no answer within seven seconds.",
+        "Two misses in a row start an outage, counted from the first miss. One good answer ends it.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick site-watch. It shows three made-up addresses, one of them down."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/site_watch/site_watch.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/site_watch/config.h",
+      "what": "How often it tries, and how long it waits"
+    },
+    {
+      "path": "firmware/site_watch/site_logic.h",
+      "what": "The list of addresses, and what counts as an answer"
+    },
+    {
+      "path": "firmware/site_watch/down_logic.h",
+      "what": "The outage rules. The same file as in Net Log"
+    },
+    {
+      "path": "firmware/site_watch/page.h",
+      "what": "The page, packed into the program. Made from page/index.html"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page a phone sees"
+    },
+    {
+      "path": "test/test_sites.cpp",
+      "what": "43 checks of the list"
+    },
+    {
+      "path": "test/state.json",
+      "what": "What the pretend board answers"
+    }
+  ]
+}

@@ -6,13 +6,21 @@ The guides are written for places where parts are hard to get, money is short an
 
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
-| Project | What it does | Parts, estimate | Build status |
-| --- | --- | --- | --- |
-| [Pond Watch](projects/pond-watch) | Runs a fish pond's air pump through the night, and warns about hot water, low water and a low battery | $19 to $41, pump and battery extra | Tested on a computer |
-| [Door Hand](projects/door-hand) | Slides the bolt you already have on the inside of your door, from a button or your phone. Your hand still works it | $31 to $67 | Tested on a computer |
-| [Ask Box](projects/ask-box) | A child holds a button and asks. A program on a computer at home answers, and nothing leaves the house | $17 to $46, computer extra | Tested on a computer |
-| [Power Log](projects/power-log) | Writes down every power cut: when the power went and for how long. One board on a phone charger. No soldering | $4 to $7 | Tested on a computer |
-| [Call Bell](projects/call-bell) | Press a button at the gate or by a bed, and a bell rings in another room. Two boards that talk by radio. No soldering | $9 to $18, chargers extra | Tested on a computer |
+<!-- projects -->
+9 projects. None of them needs a soldering iron.
+
+| Project | What it does | You need | Parts, estimate | Build status |
+| --- | --- | --- | --- | --- |
+| [Pond Watch](projects/pond-watch) | Runs the air pump through the night and warns you before the fish are in trouble. | 16 parts | $25 to $54 | Tested on a computer |
+| [Door Hand](projects/door-hand) | Slides the bolt you already have on the inside of your door, from a button or from your phone. Your hand still works it. | 14 parts | $31 to $67 | Tested on a computer |
+| [Ask Box](projects/ask-box) | A child holds the button and asks. A computer at home answers, and nothing leaves the house. | 11 parts | $18 to $49 | Tested on a computer |
+| [Power Log](projects/power-log) | Writes down every power cut: when the power went and for how long. One board on a phone charger. | 1 board | $4 to $7 | Tested on a computer |
+| [Call Bell](projects/call-bell) | Press a button at the gate or by a bed, and a bell rings in another room. Two boards that talk by radio, with no Wi-Fi and no wire between them. | 3 parts | $9 to $18 | Tested on a computer |
+| [Net Log](projects/net-log) | Writes down every time your internet stops: when, for how long, and whether the Wi-Fi or the line was at fault. | 1 board | $4 to $7 | Tested on a computer |
+| [Wake Key](projects/wake-key) | Switches your computer on from your phone. One board on your home Wi-Fi sends the wake-up message. | 1 board | $4 to $7 | Tested on a computer |
+| [Air Map](projects/air-map) | Shows which Wi-Fi channels around you are crowded and tells you which one your router should use. | 1 board | $4 to $7 | Tested on a computer |
+| [Site Watch](projects/site-watch) | Tries your web addresses every minute and writes down when one stops answering. | 1 board | $4 to $7 | Tested on a computer |
+<!-- /projects -->
 
 ## Read this first
 
@@ -35,7 +43,7 @@ A project page is about 90 to 170 KB with pictures and fonts. Pages that were op
 To change something, edit `projects/*/project.json` or `site/`, then:
 
 ```sh
-node site/build.mjs      # writes docs/ and the README of each project. Needs Node 18, no packages
+node site/build.mjs      # writes docs/, the README of each project and the list above. Needs Node 18, no packages
 node tools/check.mjs     # finds missing files, wrong pins and dead links
 node tools/embed.mjs     # after a change to a page that a board serves: packs it into the firmware
 ```
@@ -52,6 +60,16 @@ cd projects/ask-box/test    && g++ -std=c++17 test_wav.cpp -o /tmp/t && /tmp/t &
 cd projects/power-log/test  && g++ -std=c++17 test_cuts.cpp -o /tmp/t && /tmp/t
 cd projects/call-bell/test  && g++ -std=c++17 test_bell.cpp -o /tmp/t && /tmp/t
 ```
+
+Every newer project has one test file, and they all run the same way:
+
+```sh
+for t in projects/*/test/test_*.cpp; do g++ -std=c++17 "$t" -o /tmp/t && /tmp/t; done
+```
+
+On a computer with OpenSSL that loop also builds `test_protocol.cpp` when you add `-lcrypto`.
+
+To try a project's phone page with no board, run `node tools/mock.mjs` and open `http://localhost:8047`.
 
 `test_protocol.cpp` needs the OpenSSL headers. The part of `test_remote.mjs` that talks to a real server runs only when Mosquitto is installed. `check_linkage.py` says at its top which packages it needs. `node projects/power-log/test/mock_board.mjs` starts a pretend Power Log board, to try its page in a browser.
 

@@ -1,0 +1,316 @@
+{
+  "slug": "net-log",
+  "order": 7,
+  "featured": true,
+  "name": "Net Log",
+  "line": "Writes down every time your internet stops: when, for how long, and whether the Wi-Fi or the line was at fault.",
+  "version": "0.1",
+  "topics": [
+    "Internet",
+    "ESP32",
+    "Web page",
+    "Home network"
+  ],
+  "noSolder": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "Any phone charger",
+    "internet": "Home Wi-Fi. That is what it watches"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "A small ESP32 board on a short USB cable that runs to a white phone charger. Behind it a home router with one red light. A phone shows a page that says: No internet for 12 min, with a bar for each of the last seven days and a list of outages.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "When the internet is bad, the provider asks: when, and for how long? Without numbers you lose that talk. A list with dates wins it.",
+    "A phone cannot keep that list. It sleeps, it leaves the house, and it switches to mobile data without telling you. A board that sits near the router and tries the internet every 30 seconds can.",
+    "It also separates two faults that feel the same. Either the Wi-Fi in your home is gone, or the Wi-Fi is fine and the line behind the router is dead. The first is yours to fix. The second is the provider's."
+  ],
+  "does": [
+    "Tries two well-known servers every 30 seconds. One answer is enough.",
+    "Writes down each outage: start, end, length, and whether the Wi-Fi or the line was gone. It keeps the last 200.",
+    "Shows the time without internet for each of the last 7 days, the total and the longest outage.",
+    "Its page opens on any phone or computer on your Wi-Fi. No app and no account.",
+    "Saves the list as a file that a spreadsheet can open. Send that to your provider.",
+    "Leaves out blips shorter than a minute.",
+    "Lights its small light while the internet is down."
+  ],
+  "limits": [
+    "It needs power. In a power cut it is off, and so is your router. Those hours are not in the list. Power Log keeps that list.",
+    "Times are right to about 30 seconds.",
+    "It tests one thing: can it reach 1.1.1.1 or 8.8.8.8. A slow line that still answers counts as working.",
+    "While the internet is down you can still read its page, because the page comes from the board. While the Wi-Fi itself is down, you cannot.",
+    "An outage that ends before the board has ever learned the time has to wait for the clock. Eight of them can wait.",
+    "Anyone on your Wi-Fi can read the list. Nobody can change it from the page.",
+    "The page is in English only so far.",
+    "Nobody has run it on a real board yet."
+  ],
+  "safety": [
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone to open the page"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/net_log/net_log.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\". The small light on the board blinks slowly.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page. The small light stops blinking.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Open its page",
+      "minutes": 2,
+      "image": "hero",
+      "do": [
+        "On a phone on the same Wi-Fi, open the address that status shows. On many phones http://netlog.local works too."
+      ],
+      "check": "The page says \"The internet is working\".",
+      "wrong": "The page does not open: the phone is on mobile data or on a guest Wi-Fi. Join the same Wi-Fi as the board."
+    },
+    {
+      "title": "Make an outage of your own",
+      "minutes": 6,
+      "do": [
+        "Pull the cable that brings the internet into your router: the one in the socket marked WAN or Internet. Leave the router switched on.",
+        "Wait three minutes. The light on the board comes on after about a minute.",
+        "Open the page. It says \"No internet\" and counts the minutes.",
+        "Put the cable back and wait a minute."
+      ],
+      "check": "The list shows one outage of about three minutes, marked \"No internet. The Wi-Fi was fine\".",
+      "wrong": "Nothing in the list: the cable was out for under a minute. Or your router gets its internet another way, such as a SIM card: switch that off for the test."
+    },
+    {
+      "title": "Put it where it stays",
+      "minutes": 2,
+      "do": [
+        "Plug the board into a charger near the router. Put it in a small plastic box, so its pins touch nothing.",
+        "Press \"Save the list as a file\" before you call your provider."
+      ],
+      "check": "After the next real outage, the page shows it.",
+      "wrong": "The list fills with outages marked \"The Wi-Fi was gone\": the board is too far from the router. Move it closer."
+    }
+  ],
+  "problems": [
+    {
+      "see": "The light blinks and never stops",
+      "fix": "The board has no Wi-Fi name yet, or it has never joined. Send status over USB to see which."
+    },
+    {
+      "see": "It shows outages that you did not notice",
+      "fix": "Short ones at night are common. If they all say \"The Wi-Fi was gone\", the board sits too far from the router."
+    },
+    {
+      "see": "An outage is missing",
+      "fix": "It was shorter than a minute, or the power was off as well."
+    },
+    {
+      "see": "The times are off by hours",
+      "fix": "The page shows your phone's own time zone. Check the phone's clock."
+    },
+    {
+      "see": "It says the internet works, but pages load slowly",
+      "fix": "Net Log only asks whether the line answers. It does not measure speed."
+    },
+    {
+      "see": "netlog.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The outage rules",
+      "how": "296 checks on a computer: one failed try is not an outage and two are, outages that end before the board knows the time, a full list, and a month on a pretend board with random outages",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: a bar for each of seven days, the totals, the list of outages, and no sideways scrolling",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board, with the router's cable pulled",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "A month next to a real router",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Cloudflare, 1.1.1.1",
+      "url": "https://developers.cloudflare.com/1.1.1.1/",
+      "used": "One of the two servers the board tries"
+    },
+    {
+      "title": "Google Public DNS",
+      "url": "https://developers.google.com/speed/public-dns",
+      "used": "The other server, 8.8.8.8"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "How an outage is counted",
+      "text": [
+        "Every 30 seconds the board opens a connection to 1.1.1.1 on port 53. If that fails it tries 8.8.8.8. Both are public and answer day and night.",
+        "Two failed tries in a row start an outage. It began at the first of them. One good try ends it.",
+        "If the board was off the Wi-Fi at that first try, the outage is marked \"The Wi-Fi was gone\". Otherwise it is marked \"No internet. The Wi-Fi was fine\".",
+        "The board keeps world time, which it gets from the internet. The page shows it in your phone's own time zone.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick net-log. It shows made-up outages."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/net_log/net_log.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/net_log/config.h",
+      "what": "How often it tries"
+    },
+    {
+      "path": "firmware/net_log/down_logic.h",
+      "what": "The rules: when a failed try is an outage"
+    },
+    {
+      "path": "firmware/net_log/page.h",
+      "what": "The page, packed into the program. Made from page/index.html"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page a phone sees"
+    },
+    {
+      "path": "test/test_down.cpp",
+      "what": "296 checks of the rules"
+    },
+    {
+      "path": "test/state.json",
+      "what": "What the pretend board answers"
+    }
+  ]
+}

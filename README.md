@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-12 projects. None of them needs a soldering iron.
+15 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -23,6 +23,9 @@ The guides are written for places where parts are hard to get, money is short an
 | [Slide Key](projects/slide-key) | A clicker for your slides. Press the button on the board: next slide. No receiver to plug in and to lose. | 1 board | $4 to $7 | Tested on a computer |
 | [Type Key](projects/type-key) | Types a text you saved when you press the button: your email address, a greeting, a long command. Up to four texts. | 1 board | $4 to $7 | Tested on a computer |
 | [Stay Awake](projects/stay-awake) | Keeps a computer from going to sleep while a long copy, download or render runs. It switches itself off after eight hours. | 1 board | $4 to $7 | Tested on a computer |
+| [Tag Scan](projects/tag-scan) | Lists the Bluetooth trackers near you, and flags one that stays with you. For your bag, your car, or a flat you just moved into. | 1 board | $4 to $7 | Tested on a computer |
+| [Push Key](projects/push-key) | Press the button and a message lands on your phone, or a web address is called. One press, two presses and a long hold each do their own thing. | 1 board | $4 to $7 | Tested on a computer |
+| [Clip Box](projects/clip-box) | Carries a link or a note from your phone to your computer and back. Paste it on one, copy it on the other. No account and no cloud. | 1 board | $4 to $7 | Tested on a computer |
 <!-- /projects -->
 
 ## Read this first

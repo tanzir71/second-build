@@ -623,9 +623,74 @@ def stay_awake(ex):
     return three_things() if ex else key_scene("awake", "#35c46a", bank=False)
 
 
+# ---------------------------------------------------------------- Tag Scan, Push Key, Clip Box
+def tracker_tag(s, xy, colour=None):
+    """A small round tracker, the size of a large coin."""
+    s.cyl(32, 7, (xy[0], xy[1], 3.5), WHITE if colour is None else colour)
+    s.cyl(20, 0.8, (xy[0], xy[1], 7.3), STEEL, shadow=False)
+
+
+def tag_scan(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    m = place((-70, -52, 8.5), (0, 0, 150))
+    esp32(s, m, light=rgb("#ff5a4f"))
+    usb_cable(s, m, power_bank(s, (-118, 62, 0), 14))
+    tracker_tag(s, (10, 150))
+    arcs(s, (10, 150), (30, 44, 58), 205, 265, rgb("#2f6fd0"))
+    tracker_tag(s, (150, 128), rgb("#3a4146"))
+    phone(s, (64, -30), -12, phone_page("Tag Scan", ["1 tracker", "has stayed"], BAD_RED,
+          ("rows", "Near you now", [("AirTag", "42 min"), ("Tile", "12 min")]),
+          ("rows", "Heard earlier", [("SmartTag", "3 min")])))
+    return s.render(eye=(40, -500, 390), target=(22, 40, 14), fov=28)
+
+
+def push_key(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, xy=(-56, -40), turn=150, plug=(-128, 60), plug_turn=30, light="#35c46a")
+    arcs(s, (-56, -40), (46, 62, 78), 20, 70, rgb("#2f6fd0"))
+    phone(s, (70, 2), -12, phone_page("Messages", ["Dinner", "is ready"], "#14191b",
+          ("rows", "Earlier today", [("At the gate", "14:02"), ("Come down", "09:30")])))
+    return s.render(eye=(40, -500, 390), target=(22, 30, 14), fov=27)
+
+
+def clip_image():
+    im = Image.new("RGB", (944, 608), "#f6f8f8")
+    d = ImageDraw.Draw(im)
+    d.text((60, 44), "Clip Box", font=font(46, True), fill="#14191b")
+    d.rounded_rectangle((50, 130, 894, 330), 16, fill="#ffffff", outline=LINE, width=3)
+    d.text((80, 156), "example.org/tickets?id=48213", font=font(36), fill="#14191b")
+    d.text((80, 212), "just now", font=font(26), fill=MUTED)
+    d.rounded_rectangle((80, 256, 220, 310), 10, fill="#14191b")
+    d.text((150, 283), "Copy", font=font(28, True), fill="#ffffff", anchor="mm")
+    d.rounded_rectangle((50, 350, 894, 500), 16, fill="#ffffff", outline=LINE, width=3)
+    d.text((80, 376), "Meeting moved to 4 pm.", font=font(36), fill="#14191b")
+    d.text((80, 432), "15 min ago", font=font(26), fill=MUTED)
+    return im
+
+
+def clip_box(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    laptop(s, (66, 104, 0), -8, clip_image())
+    m = place((-118, -6, 8.5), (0, 0, 100))
+    esp32(s, m, light=rgb("#4f9dff"))
+    usb_cable(s, m, charger(s, (-150, 104, 0), 24))
+    phone(s, (10, -78), 10, phone_page("Clip Box", ["In the box"], "#14191b",
+          ("rows", "Newest first", [("example.org/tick…", "Copy"), ("Meeting moved…", "Copy")])))
+    arcs(s, (-104, -20), (34, 48), 310, 360, rgb("#2f6fd0"))
+    arcs(s, (-104, 0), (34, 48), 10, 60, rgb("#2f6fd0"))
+    return s.render(eye=(10, -640, 500), target=(0, 56, 58), fov=30)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
-          "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake}
+          "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
+          "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box}
 
 
 def main():

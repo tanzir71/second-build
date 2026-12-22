@@ -1,0 +1,319 @@
+{
+  "slug": "clip-box",
+  "order": 16,
+  "name": "Clip Box",
+  "line": "Carries a link or a note from your phone to your computer and back. Paste it on one, copy it on the other. No account and no cloud.",
+  "version": "0.1",
+  "topics": [
+    "Clipboard",
+    "ESP32",
+    "Web page",
+    "Home network"
+  ],
+  "noSolder": true,
+  "offline": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "Any phone charger",
+    "internet": "Home Wi-Fi only. No internet needed"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "An open laptop whose screen shows a page called Clip Box with a web address and a Copy button. In front of it a phone shows the same page. To the left a small ESP32 board on a short USB cable to a white phone charger, with blue arcs towards the phone and the laptop.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "You have a link on the phone and need it on the computer. Or an address on the computer that the phone should call. People mail it to themselves, or send it to a friend and say sorry.",
+    "The phones and computers of one maker can share a clipboard. Mix two makers and it stops. A web page works on all of them. This board serves one page, and everything pasted into it shows on every device in your home that opens it."
+  ],
+  "does": [
+    "One page with a box to type or paste into, and a list of the last six texts.",
+    "A text put in on one device shows on all the others within four seconds.",
+    "Each text has a Copy button. A web address also has an Open link.",
+    "Takes texts of up to 2,000 bytes, in any language. Line breaks stay as they are.",
+    "Keeps the texts in memory only. Unplug the board and they are gone. A text is also thrown away after 24 hours.",
+    "Works with no internet. The texts never leave your home.",
+    "The same text put in twice is kept once, and moves to the top."
+  ],
+  "limits": [
+    "Everyone on your Wi-Fi can read the box and change it. There is no password on the page. Do not put passwords or bank details in it.",
+    "The page is not encrypted. That matters little on a home Wi-Fi with a password, and a lot on a shared one.",
+    "Text only. No pictures and no files.",
+    "Six texts. The seventh pushes the oldest out.",
+    "It works at home only, where the board and the device are on the same Wi-Fi.",
+    "On a few old browsers the Copy button cannot copy. Then select the text by hand.",
+    "The page is in English only so far.",
+    "Nobody has run it on a real board yet."
+  ],
+  "safety": [
+    "Do not put passwords, card numbers or one-time codes for a bank in it. Anyone on the Wi-Fi can read the box, guests included.",
+    "Do not use it on the Wi-Fi of an office, a hostel or a café. Everyone there could read the box.",
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name. The texts need no clearing: they are gone when the power goes."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone to open the page"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/clip_box/clip_box.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\". The small light on the board blinks slowly.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page. The small light stops blinking.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Open the page on two devices",
+      "minutes": 3,
+      "do": [
+        "On a phone on the same Wi-Fi, open the address that status shows. On many devices http://clipbox.local works too.",
+        "Open the same address on a computer.",
+        "Save the page as a bookmark on both, or put it on the phone's home screen."
+      ],
+      "check": "Both show \"Nothing yet.\" under \"In the box\".",
+      "wrong": "The page does not open: the device is on mobile data or on a guest Wi-Fi. Join the same Wi-Fi as the board."
+    },
+    {
+      "title": "Send a text across",
+      "minutes": 2,
+      "image": "hero",
+      "do": [
+        "On the phone, paste a web address into the box and press \"Put it in the box\".",
+        "Look at the computer. Press Copy there, then paste somewhere."
+      ],
+      "check": "The address shows on the computer within four seconds, and what you paste is the same address, letter for letter.",
+      "wrong": "Copy says \"Select it by hand\": this browser does not let the page copy. Mark the text and copy it yourself."
+    },
+    {
+      "title": "Put it where it stays",
+      "minutes": 1,
+      "do": [
+        "Plug the board into a charger anywhere in reach of your Wi-Fi, in a small plastic box so that its pins touch nothing."
+      ],
+      "check": "The page still opens from both devices.",
+      "wrong": "The light blinks: the board is too far from the router."
+    }
+  ],
+  "problems": [
+    {
+      "see": "The light blinks and never stops",
+      "fix": "The board has no Wi-Fi name yet, or it has never joined. Send status over USB to see which."
+    },
+    {
+      "see": "The box is empty in the morning",
+      "fix": "Texts are thrown away after 24 hours, and all of them in a power cut. Change FORGET_AFTER_HOURS in config.h. 0 keeps them until the power goes."
+    },
+    {
+      "see": "A long text is cut off",
+      "fix": "One text holds 2,000 bytes: about a page of English, or 650 Bangla letters. Split it in two."
+    },
+    {
+      "see": "Question marks in a text",
+      "fix": "The text held bytes that are not proper letters, often from a broken copy. Copy it again from where it came."
+    },
+    {
+      "see": "A guest could read the box",
+      "fix": "Yes, anyone on the Wi-Fi can. Put guests on the router's guest Wi-Fi: most routers keep that apart from your own devices."
+    },
+    {
+      "see": "clipbox.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    }
+  ],
+  "tests": [
+    {
+      "what": "What the box keeps and how it is written out",
+      "how": "38 checks on a computer: Bangla and smileys, broken letters, texts that are too long, 20,000 texts of random bytes that all come out as proper text, 5,000 texts that come back from the page exactly as they went in, and HTML that stays text",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: four texts, one of them Bangla and one with HTML in it that shows as plain text, an Open link on the web address, and no sideways scrolling",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board, between a phone and a computer",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "The Copy button on an iPhone and on an old Android phone",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "MDN, Clipboard API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API",
+      "used": "Why a page without https needs the older way to copy"
+    },
+    {
+      "title": "RFC 3629, UTF-8",
+      "url": "https://www.rfc-editor.org/rfc/rfc3629",
+      "used": "What counts as a proper letter, so that a long text is cut between two letters"
+    },
+    {
+      "title": "RFC 8259, JSON",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259",
+      "used": "How a text is written out so that the page reads it back exactly"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "Why a text cannot harm the page",
+      "text": [
+        "Someone could paste a piece of a web page into the box, with a script in it. The board treats every text as letters and nothing else.",
+        "On its way out, the signs < > and & are written as numbers. On the page, a text is placed as text, never as HTML. The check with made-up texts includes one that tries this.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick clip-box. It shows four made-up texts."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/clip_box/clip_box.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/clip_box/config.h",
+      "what": "After how many hours a text is thrown away"
+    },
+    {
+      "path": "firmware/clip_box/clip_logic.h",
+      "what": "The rules: what a text may hold and how it is written out"
+    },
+    {
+      "path": "firmware/clip_box/page.h",
+      "what": "The page, packed into the program. Made from page/index.html"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page every device sees"
+    },
+    {
+      "path": "test/test_clip.cpp",
+      "what": "38 checks of the rules"
+    },
+    {
+      "path": "test/state.json",
+      "what": "What the pretend board answers"
+    }
+  ]
+}

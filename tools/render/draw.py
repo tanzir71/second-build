@@ -875,12 +875,83 @@ def time_switch(ex):
     return s.render(eye=(30, -620, 480), target=(10, 20, 30), fov=28)
 
 
+# ---------------------------------------------------------------- the two projects that listen to Bluetooth
+def lcd(big, small):
+    im = Image.new("RGB", (480, 300), "#cfd8c8")
+    d = ImageDraw.Draw(im)
+    d.text((240, 122), big, font=font(150, True), fill="#20262a", anchor="mm")
+    d.text((240, 244), small, font=font(58, True), fill="#20262a", anchor="mm")
+    return im
+
+
+def thermometer(s, xy, turn, big="23.5", small="55 %"):
+    """A small square Bluetooth thermometer with a screen, lying on its back."""
+    s.slab(43, 43, 12, 9, (xy[0], xy[1], 6), WHITE, rot=(0, 0, turn))
+    s.screen(33, 21, (xy[0], xy[1], 12.1), lcd(big, small), rot=(0, 0, turn))
+
+
+def key_tag(s, xy, turn=0, colour=None):
+    """A cheap Bluetooth key tag: a flat drop with a button, on a key ring."""
+    c = rgb("#2f6fd0") if colour is None else colour
+    s.slab(30, 40, 7, 14, (xy[0], xy[1], 3.5), c, rot=(0, 0, turn))
+    s.cyl(11, 0.8, (xy[0], xy[1], 7.3), WHITE, shadow=False)
+    a = math.radians(turn + 90)
+    cx, cy = xy[0] + 30 * math.cos(a), xy[1] + 30 * math.sin(a)
+    s.wire([(cx + 12 * math.cos(t), cy + 12 * math.sin(t), 1.2) for t in np.radians(np.linspace(0, 360, 28))], STEEL, 2.2)
+
+
+def things_plus(extra):
+    """The charger, the cable and the board, with one more thing to their right."""
+    s = Scene()
+    dx = -42
+    esp32(s, place((95 + dx, -10, 8.5), (0, 0, 90)))
+    charger(s, (-104 + dx, -34, 0), -38)
+    s.add(trimesh.creation.box(extents=(17, 10.5, 6.5)), DARK, place((-8 + dx, 42, 3.25), (0, 0, 90)))
+    s.add(trimesh.creation.box(extents=(4, 6.6, 2.0)), STEEL, place((-8 + dx, 52.5, 3.25), (0, 0, 90)), shadow=False)
+    s.add(trimesh.creation.box(extents=(30, 16, 8)), DARK, place((-8 + dx, -62, 4), (0, 0, 90)))
+    s.add(trimesh.creation.box(extents=(12, 12, 4.5)), STEEL, place((-8 + dx, -83, 4), (0, 0, 90)), shadow=False)
+    s.wire(curve((-8 + dx, 33, 2.2), (-8 + dx, -10, 2.2), (30 + dx, 10, 2.2), (26 + dx, -20, 2.2)) + curve((26 + dx, -20, 2.2), (22 + dx, -50, 2.2), (-8 + dx, -20, 2.2), (-8 + dx, -47, 2.2))[1:], DARK, 3.6)
+    extra(s, (136, -10))
+    return s.render(eye=(0, -520, 470), target=(-4, -6, 8), fov=20.5)
+
+
+def blue_bridge(ex):
+    if ex:
+        return things_plus(lambda s, xy: thermometer(s, xy, 0))
+    s = Scene()
+    board_on_charger(s, xy=(-62, -34), turn=155, plug=(-130, 60), plug_turn=28, light="#35c46a")
+    thermometer(s, (-14, 128), 10)
+    arcs(s, (-14, 128), (40, 54, 68), 225, 275, rgb("#2f6fd0"))
+    thermometer(s, (120, 140), -12, "31.1", "71 %")
+    arcs(s, (120, 140), (40, 54, 68), 195, 235, rgb("#2f6fd0"))
+    phone(s, (70, -22), -10, phone_page("Blue Bridge", ["23.5 °C"], "#14191b",
+          ("rows", "Bedroom", [("Humidity", "55 %"), ("Battery", "90 %")]),
+          ("rows", "Balcony", [("31.1 °C", "71 %")])))
+    return s.render(eye=(40, -500, 390), target=(22, 40, 14), fov=28)
+
+
+def room_tell(ex):
+    if ex:
+        return things_plus(lambda s, xy: key_tag(s, (xy[0], xy[1] - 12)))
+    s = Scene()
+    s.add(trimesh.creation.box(extents=(7, 150, 62)), WHITE, place((6, 150, 31), (0, 0, 0)))           # the wall between two rooms
+    board_on_charger(s, xy=(-112, 96), turn=170, plug=(-168, 176), plug_turn=20, light=None)           # the kitchen board hears it faintly
+    board_on_charger(s, xy=(112, 110), turn=10, plug=(176, 186), plug_turn=-20, light="#35c46a")       # the bedroom board hears it loud
+    key_tag(s, (86, 26), 24)
+    arcs(s, (86, 26), (36, 50, 64), 50, 110, rgb("#2f6fd0"))
+    phone(s, (-34, -60), 8, phone_page("Room Tell", ["Bedroom"], "#14191b",
+          ("rows", "Keys are heard by", [("Bedroom", "loud"), ("Kitchen", "faint")]),
+          ("rows", "Also", [("School bag", "Kitchen"), ("Bike", "not heard")])))
+    return s.render(eye=(10, -600, 470), target=(0, 56, 22), fov=29)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,
           "luck-miner": luck_miner, "find-tag": find_tag,
-          "plant-water": plant_water, "time-switch": time_switch}
+          "plant-water": plant_water, "time-switch": time_switch,
+          "blue-bridge": blue_bridge, "room-tell": room_tell}
 
 
 def main():

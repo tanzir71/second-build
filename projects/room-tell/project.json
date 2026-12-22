@@ -1,0 +1,403 @@
+{
+  "slug": "room-tell",
+  "order": 22,
+  "name": "Room Tell",
+  "line": "Tells you which room your keys or your bag are in. One small board in each room, and no server.",
+  "version": "0.1",
+  "topics": [
+    "Bluetooth",
+    "Finding things",
+    "Home",
+    "ESP32"
+  ],
+  "noSolder": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour for the first board, ten minutes for each more",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "A phone charger in each room",
+    "internet": "Home Wi-Fi. No internet needed"
+  },
+  "costNote": "for two boards and one key tag. The cables and chargers are in a drawer.",
+  "alt": {
+    "hero": "Two small ESP32 boards, each on a USB cable to a white phone charger, with a low white wall between them that stands for two rooms. A blue key tag on a ring lies near the right board, and blue arcs run from the tag to that board, whose light is on. A phone in front shows a page called Room Tell: Bedroom, then Keys are heard by Bedroom loud and Kitchen faint, School bag in the Kitchen, Bike not heard.",
+    "exploded": "The four things you need, side by side: a phone charger, a short USB cable, an ESP32 board and a blue key tag on a ring. You need the first three once for each room."
+  },
+  "why": [
+    "Where are my keys? Most of the time the true question is: in which room. The bag, the remote and the cat's collar are the same.",
+    "A cheap Bluetooth key tag shouts its name a few times a second. A board in each room hears it at a different loudness. The room that hears it loudest most likely has it.",
+    "ESPresense does this well. It needs an MQTT broker, and most people run it with a home server. Ours needs only the boards. They tell each other over your Wi-Fi, and every board shows the whole home on its own page."
+  ],
+  "does": [
+    "Follows up to 8 things you name, by their Bluetooth address.",
+    "Shows for each thing the room it is in, for how long, and how loud each room hears it.",
+    "Says \"No board hears it\" when a thing was silent for three minutes: it left the home, or its battery is flat.",
+    "Adds a thing when you hold it against any board and tap \"Follow it\".",
+    "Shares the list between the boards on its own. Name a thing on one board and all know it in a few seconds.",
+    "Does not flip between two rooms. A room has to hear a thing clearly louder before the thing counts as moved.",
+    "Works with one board, as a plain here or not here.",
+    "Gives the same answer as JSON, for your own programs."
+  ],
+  "limits": [
+    "Nobody has run it on a real board yet. Choosing the room was tried on a computer with made-up signals. How well it tells real rooms apart is not known yet.",
+    "Loudness is a rough guide. A thing near an open door, or close to the wall of the next room, can show in the wrong room.",
+    "It cannot follow phones, and it cannot follow AirTags or the other trackers of the big brands. Those change their address every few minutes, so that nobody can follow them. The page tells you so when you hold one against a board.",
+    "It tells the room, not the place in the room.",
+    "The boards believe every message on your home network. Anyone on your Wi-Fi could change the list of things. The key protects only the page.",
+    "Up to 8 things and 8 rooms.",
+    "A board that loses power is dropped after a minute and a half. A thing that only this board could hear then shows as not heard.",
+    "We have not tried a real key tag. Some may stop sending while a phone is connected to them.",
+    "It needs the larger program layout, Huge APP, because Wi-Fi and Bluetooth together are big. The guide shows where to set it.",
+    "The page is in English only so far."
+  ],
+  "safety": [
+    "Follow your own things only. Tell the people you live with what the boards do: a tag on someone's keys shows when that person is home, and in which room.",
+    "It is made to find things. Do not let it lock or unlock anything, and do not use it as an alarm. A Bluetooth address is easy to copy.",
+    "A thing that is not yours and not held against a board is not looked at.",
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name.",
+    "The key is six digits and the page is not encrypted. It stops family and guests from changing the list by mistake. It is not a lock against someone who attacks your Wi-Fi."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "2, one for each room",
+      "usd": [
+        8,
+        14
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them. Add one for every further room.",
+      "instead": [
+        "one board alone. It then tells you only: here, or not here."
+      ]
+    },
+    {
+      "id": "tag",
+      "group": "core",
+      "name": "Bluetooth key tag with a coin cell",
+      "qty": "1 for each thing",
+      "usd": [
+        1.5,
+        4
+      ],
+      "find": "Sold as \"iTag\" or \"anti-lost key finder\": a small plastic drop with one button and a key ring. The cheap ones keep one address for ever, which is what this project needs.",
+      "instead": [
+        "a fitness band or a Bluetooth thermometer.",
+        "our own Find Tag. Anything that sends Bluetooth and keeps its address."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1 for each board",
+      "usd": [
+        0,
+        4
+      ],
+      "find": "Most of these boards take micro USB. One cable has to carry data, to put the program on. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1 for each board",
+      "usd": [
+        0,
+        6
+      ],
+      "find": "Any old ones. A board takes very little.",
+      "instead": [
+        "a USB socket on a power strip, a television or a router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone to open the page"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/room_tell/room_tell.ino and pick \"ESP32 Dev Module\".",
+        "In the Tools menu, set Partition Scheme to \"Huge APP (3MB No OTA/1MB SPIFFS)\". Then press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"room: Room (not named yet\" and \"Wi-Fi: not set\". The small light on the board blinks.",
+      "wrong": "\"Sketch too big\": the Partition Scheme is still on its first setting. Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page. The small light stops blinking.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Name the room",
+      "minutes": 2,
+      "do": [
+        "In the Serial Monitor type: room, a space, and the name of the room this board will be in. For example: room Kitchen",
+        "The board starts again. Type: status"
+      ],
+      "check": "status says \"room: Kitchen\", and the address of its page now ends in roomtell-kitchen.local.",
+      "wrong": "\"Not saved\": a name is 1 to 15 plain letters, with no accents."
+    },
+    {
+      "title": "Add a thing",
+      "minutes": 5,
+      "image": "hero",
+      "do": [
+        "Put the battery in the key tag. Most beep once.",
+        "On a phone on the same Wi-Fi, open the page address that status showed. Type the key that status showed into the field at the bottom.",
+        "Hold the tag against the board. Within ten seconds it shows under \"Near this board now\".",
+        "Tap \"Follow it\" and give the thing a name, such as Keys."
+      ],
+      "check": "The thing appears at the top of the page, with the room of this board in large letters.",
+      "wrong": "Nothing shows under \"Near this board now\": press the button on the tag to wake it. If a phone is paired with the tag, remove the tag from the phone. \"Changes its address, cannot be followed\": this is a phone or a tracker of a big brand. Use a plain key tag."
+    },
+    {
+      "title": "Make the board for the next room",
+      "minutes": 10,
+      "do": [
+        "Do steps 1 to 3 again with the next board. Give it the name of its own room.",
+        "Plug each board into a charger in its room. The middle of the room is better than the wall it shares with the next room.",
+        "Open the page of any one board."
+      ],
+      "check": "The page says \"Other boards:\" with the name of the other room. The thing you added is on the page of every board.",
+      "wrong": "\"No other board heard yet\": both boards have to be on the same Wi-Fi, and not on a guest Wi-Fi that keeps devices apart. \"Another board has the same room name\": give each board its own name."
+    },
+    {
+      "title": "Carry the thing to another room",
+      "minutes": 5,
+      "do": [
+        "Put the tag down in the other room and wait half a minute.",
+        "Look at the page."
+      ],
+      "check": "The page shows the other room. Under it, both rooms are listed with their signal, and the new room has the number closer to zero.",
+      "wrong": "It stays in the old room: the two boards hear it almost equally loud. Move the boards further apart, away from the wall between the rooms."
+    }
+  ],
+  "problems": [
+    {
+      "see": "roomtell-kitchen.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    },
+    {
+      "see": "It says \"Wrong key\"",
+      "fix": "The key is the six digits that status shows over USB. It is made once, on the first start, and does not change."
+    },
+    {
+      "see": "A thing shows in the wrong room",
+      "fix": "Look at the signal numbers on its card. If two rooms are within 6 of each other, the thing lies between the boards. Move one board, or accept that this spot is a toss-up."
+    },
+    {
+      "see": "\"No board hears it\", but the thing is here",
+      "fix": "Press the button on the tag. If that helps for a while only, change its coin cell."
+    },
+    {
+      "see": "The thing shows \"Not heard yet\" for ever",
+      "fix": "The address is wrong, or the tag changed its address. Forget it, hold the tag against a board and follow it again."
+    },
+    {
+      "see": "You named the room again and the page is gone",
+      "fix": "The address follows the name of the room. A board named Study answers at roomtell-study.local. status shows it."
+    },
+    {
+      "see": "A thing you forgot comes back",
+      "fix": "A board that was switched off still had it. Forget it again while all boards are on."
+    },
+    {
+      "see": "You want to start again",
+      "fix": "Type clear on every board, one after the other, while the others are off."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The list of things, and choosing the room",
+      "how": "83 checks on a computer: two and three pretend boards agree on the list whoever hears whom first, the loudest room wins, a little louder is not enough to move a thing, a room that falls silent loses it, a thing nobody hears shows as not heard after three minutes, and two boards with one name are told so",
+      "state": "pass"
+    },
+    {
+      "what": "Messages between boards, whole and damaged",
+      "how": "In the same checks: what one board sends another reads back the same, and 200,000 damaged messages never break the list",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: three things in two rooms, a new board with no name, two boards with one name, a thing never heard, and no answer",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module with the Huge APP layout, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "On two real boards, with a real key tag",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "Which rooms of a real flat it can tell apart",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "A week without stopping",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "ESPresense",
+      "url": "https://espresense.com/",
+      "used": "The idea: a board in each room that listens for Bluetooth. No code was taken from it"
+    },
+    {
+      "title": "Novel Bits, Bluetooth addresses and privacy",
+      "url": "https://novelbits.io/bluetooth-address-privacy-ble/",
+      "used": "Which Bluetooth addresses stay the same and which change"
+    },
+    {
+      "title": "Espressif, Bluetooth definitions",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/bluetooth/esp_bt_defs.html",
+      "used": "How the board tells the kinds of address apart"
+    },
+    {
+      "title": "Arduino core for the ESP32, Bluetooth Low Energy",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ble.html",
+      "used": "Listening for Bluetooth messages without connecting"
+    },
+    {
+      "title": "Espressif, RF coexistence",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/coexist.html",
+      "used": "How Wi-Fi and Bluetooth share the one radio of the board"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "The commands over USB",
+      "text": [
+        "status shows the room, the Wi-Fi, the address of the page, the key, and how many other boards are heard.",
+        "list shows the things and where they are. near shows what is held against this board right now.",
+        "add, an address and a name follows a thing. forget and an address stops following it, on every board.",
+        "room and a name names the room. wifi asks for the name and password of your Wi-Fi.",
+        "clear empties the list on this board. restart starts the board again."
+      ]
+    },
+    {
+      "title": "Where to put the boards",
+      "text": [
+        "One board in the middle of each room, about table height, not behind metal and not inside a cupboard.",
+        "Two boards on the two sides of one wall hear nearly the same. Move them apart.",
+        "A board in a hall between rooms helps: a thing in the hall then has a room of its own."
+      ]
+    },
+    {
+      "title": "What can be followed",
+      "text": [
+        "Cheap key tags, fitness bands, Bluetooth thermometers, and our own Find Tag: they keep one address.",
+        "Not phones, not AirTags, not the tags of the big phone makers: they change their address on purpose.",
+        "We did not look up what a key tag costs in a shop in Bangladesh. The price in the parts list is what they cost online. Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "For your own programs",
+      "text": [
+        "The page address with /api/state at the end gives everything as JSON: each thing with its room, how long it has been there, and the signal in every room.",
+        "The boards talk to each other in plain text on UDP port 47126 of your home network. A message starts with RT1 and the name of the room. You can change the port in config.h, the same on every board."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick room-tell. It shows the board in the kitchen of a home with three boards."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/room_tell/room_tell.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/room_tell/config.h",
+      "what": "How close a new thing has to be, and the port the boards talk on"
+    },
+    {
+      "path": "firmware/room_tell/room_logic.h",
+      "what": "The rules: the list of things, the messages between boards, choosing the room"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page, before it is packed into the program"
+    },
+    {
+      "path": "test/test_room.cpp",
+      "what": "83 checks of the rules"
+    }
+  ]
+}

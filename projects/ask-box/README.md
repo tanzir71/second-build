@@ -8,7 +8,7 @@ Picture from the 3D files, not a photo. Green parts are the ones you make.
 
 **Build status: tested on a computer.** Nobody has built it on real hardware yet.
 
-Cost: $17 to $46 for the box. The computer is one you already have. Time: one weekend. Version 0.1.
+Cost: $18 to $49 for the box. The computer is one you already have. Time: one weekend. Version 0.2. No soldering.
 
 ## Why
 
@@ -43,14 +43,17 @@ The box itself is a microphone, a speaker and an ESP32-S3. It is not strong enou
 
 | Part | Qty | Estimate | What to look for | Use instead |
 | --- | --- | --- | --- | --- |
-| ESP32-S3-DevKitC-1 board, N16R8 | 1 | $7 to $13 | N16R8 means 16 MB flash and 8 MB PSRAM. The program needs the PSRAM to hold the question. An S3 board without PSRAM does not work. | N8R8 works if you choose an 8 MB partition scheme with FATFS. |
-| INMP441 microphone module | 1 | $2 to $8 | Round or square, 6 pins, says I2S. | ICS-43434 module: same wires. |
-| MAX98357A amplifier module | 1 | $3 to $9 | 7 pins, says I2S. |  |
-| Loudspeaker, 50 mm, 4 or 8 ohm, 3 W | 1 | $1 to $3 | Two bare wires. 50 mm fits the printed front. | From an old radio, TV or toy. Measure it: 4 to 8 ohm is right. |
-| Big push button, 28 mm | 1 | $0.50 to $2 | The kind that springs back. Easy to press for a small hand. | An arcade button, or a doorbell button. |
-| Red LED, 1k resistor, 10k resistor | 1 each | $0.20 to $0.50 | A plain 5 mm red LED. Quarter watt resistors. |  |
+| ESP32-S3-DevKitC-1 board, N16R8 | 1 | $7 to $13 | N16R8 means 16 MB flash and 8 MB PSRAM. The program needs the PSRAM to hold the question. An S3 board without PSRAM does not work. It is sold with its pins on. | N8R8 works if you choose an 8 MB partition scheme with FATFS. |
+| INMP441 microphone module, with its pins fitted | 1 | $2 to $8 | Round or square, 6 pins, says I2S. Buy the kind sold with the pins already on it. Online, sellers call that option soldered or welded. If a shop only has loose pins, ask them to fit the pins: most shops do it while you wait. | ICS-43434 module: same wires. |
+| MAX98357A amplifier module, with its pins and its screw block fitted | 1 | $3 to $9 | 7 pins, says I2S, and a small green block with two screws for the loudspeaker. Buy it with both already on it. |  |
+| Loudspeaker, 50 mm, 4 or 8 ohm, 3 W | 1 | $1 to $3 | With two wires already on it. 50 mm fits the printed front. | From an old radio, TV or toy, if its two wires are still on it. Measure it: 4 to 8 ohm is right. |
+| Big push button, 28 mm | 1 | $0.50 to $2 | The kind that springs back. Easy to press for a small hand. Most have two flat tabs at the back. | A button that is sold with wires on it.<br>A doorbell button with two screws. It needs a bigger hole. |
+| Red LED 5 mm, 1k resistor, 10k resistor | 1 each | $0.20 to $0.50 | A plain 5 mm red LED. Quarter watt resistors. Their legs are clamped in lever connectors. |  |
 | Printed box, front and back | about 140 g | $2 to $7 | PLA or PETG, 3 walls. | A lunch box or a wooden box. Drill holes for the speaker, button, light and microphone. |
-| Circuit board with holes, wire, 4 screws 3 x 10 | 1 set | $1 to $3 | Any size that fits. Thin wire bends more easily inside the box. |  |
+| Push-on terminals for the button's tabs, with 15 cm of wire each | 2 | $0.20 to $1 | Flat sockets that slide onto the two tabs, 4.8 mm wide on most buttons. Sold with wire on them, or bare: then squeeze each one onto a stripped wire with pliers. | Two jumper wires with a crocodile clip. Wrap the clips in tape so they cannot touch. |
+| Lever connectors with 5 holes | 4 | $0.80 to $2 | Small blocks with orange levers. Lift a lever, push the wire or the leg in, close it, then pull gently. | A screw terminal strip from an electrical shop. |
+| Jumper wires, 20 cm: one pack socket to socket, one pack socket to pin | 2 packs, 15 used | $1 to $2.50 | Socket to socket goes from the board's pins to a module's pins. Socket to pin goes from a pin into a lever connector. |  |
+| Screws 3 x 10 mm, and tape | 4 | $0.20 to $0.50 | The screws close the box. The tape covers the bare legs of the resistors. |  |
 
 ### What you may already have
 
@@ -61,7 +64,7 @@ We have not timed the helper on real computers yet. A small model needs about 2 
 | A computer that is on when the child is home | 1 | $0 | Windows, Mac or Linux with 8 GB of memory. | No computer: use the box only to keep questions for a parent. |
 | USB cable and phone charger, or power bank | 1 | $0 to $5 | 5 V, 1 A or more. |  |
 
-Tools: Soldering iron, multimeter, small screwdriver, computer with a USB cable that carries data, 3D printer or a print shop, if you print the box.
+Tools: Small screwdriver, pliers, multimeter, computer with a USB cable that carries data, 3D printer or a print shop, if you print the box.
 
 ## Wiring
 
@@ -69,15 +72,18 @@ Tools: Soldering iron, multimeter, small screwdriver, computer with a USB cable 
 
 | From | To | Wire | Note |
 | --- | --- | --- | --- |
-| 3V3 | Big button: one side | red |  |
-| GPIO 7 | Big button: other side | orange | this is MIC POWER. 10k resistor from here to GND |
-| MIC POWER | Microphone INMP441: VDD | orange | from the button, never from 3V3 |
+| 3V3 | Big button: first wire | red | join the two in lever block 1 |
+| GPIO 7 | Big button: second wire | orange | join the two in lever block 2. This point is MIC POWER |
+| MIC POWER | Microphone INMP441: VDD | orange | from lever block 2, never from 3V3 |
 | GPIO 4 | Microphone INMP441: SCK | blue |  |
 | GPIO 5 | Microphone INMP441: WS | green |  |
 | GPIO 6 | Microphone INMP441: SD | yellow |  |
-| GND | Microphone INMP441: GND and L/R | black |  |
-| MIC POWER | Red light: 1k resistor, then long leg | orange | lights when the microphone has power |
-| GND | Red light: short leg | black |  |
+| GND | Microphone INMP441: GND and L/R | black | two wires from lever block 4 |
+| MIC POWER | Red light: 1k resistor | orange | one leg in lever block 2, the other in block 3 |
+| 1k resistor | Red light: long leg of the LED | orange | both in lever block 3. It lights when the microphone has power |
+| GND | Red light: short leg of the LED | black | in lever block 4 |
+| MIC POWER | 10k resistor: one leg | orange | in lever block 2 |
+| GND | 10k resistor: other leg | black | in lever block 4. It pulls MIC POWER to zero when the button is up |
 | GPIO 15 | Amplifier MAX98357A: BCLK | blue |  |
 | GPIO 16 | Amplifier MAX98357A: LRC | green |  |
 | GPIO 17 | Amplifier MAX98357A: DIN | yellow |  |
@@ -89,8 +95,8 @@ Tools: Soldering iron, multimeter, small screwdriver, computer with a USB cable 
 
 | From | To | Wire | Note |
 | --- | --- | --- | --- |
-| + | Loudspeaker: either wire | red |  |
-| - | Loudspeaker: other wire | black | never to GND |
+| + | Loudspeaker: either wire | red | under a screw of the green block |
+| - | Loudspeaker: other wire | black | under the other screw. Never to GND |
 
 ## Build
 
@@ -145,12 +151,16 @@ About 30 minutes.
 
 ### 5. Wire it on the table
 
-About 90 minutes.
+About 60 minutes.
 
-1. Solder the wires as in the diagram.
-2. The microphone's plus wire comes from the button, not from 3V3. This is what makes the box private.
-3. Join L/R of the microphone to GND.
-4. Keep the loudspeaker's wires away from the microphone's wires.
+1. Nothing is soldered. Push the socket of a jumper wire onto a pin. To join wires, lift a lever of a lever block, push the pin or the bare leg in and close it. Pull gently to check.
+2. Slide the two push-on terminals onto the button's tabs.
+3. Block 1: a wire from 3V3 and the button's first wire.
+4. Block 2 is MIC POWER: the button's second wire, a wire to GPIO 7, a wire to the microphone's VDD, one leg of the 1k resistor and one leg of the 10k resistor.
+5. Block 3: the other leg of the 1k resistor and the long leg of the LED.
+6. Block 4 is GND: a wire to a GND pin of the board, the short leg of the LED, the other leg of the 10k resistor, and two wires to the microphone, for GND and L/R.
+7. The microphone's plus wire comes from the button, not from 3V3. This is what makes the box private.
+8. Wire the amplifier as in the table. Put the loudspeaker's two wires under the screws of its green block, and keep them away from the microphone's wires.
 
 **Check:** Type: volume 60. You hear three notes. Hold the button: the red light goes on. Let go: it goes off.
 
@@ -183,9 +193,10 @@ Three low notes: the box cannot reach the computer. Allow Python in the computer
 
 About 40 minutes.
 
-1. Glue the microphone behind its small hole, with the hole of the module facing out.
-2. Press the loudspeaker into its ring, and fix it with a few drops of hot glue.
-3. Push the button and the red light through the front. Screw on the back.
+1. Wrap the bare legs of the two resistors and of the LED with tape, so they cannot touch anything.
+2. Glue the microphone behind its small hole, with the hole of the module facing out.
+3. Press the loudspeaker into its ring, and fix it with a few drops of hot glue.
+4. Push the button and the red light through the front. Screw on the back.
 
 ![The box taken apart: button, green front with the speaker behind it, circuit board and green back.](images/exploded.webp)
 
@@ -232,6 +243,8 @@ Put a service key in the environment variable ASKBOX_LLM_KEY. Never write it int
 | It hears nothing | The Serial Monitor shows a loudness number after each question. Under 20 means the microphone is not connected: check SD, and L/R to GND. |
 | The sound crackles | Use a stronger USB charger, and lower the volume. |
 | Answers take very long | Use a smaller model, or close other programs. The box waits up to one minute. |
+| The shop only has the microphone or the amplifier with loose pins | Ask the shop to fit the pins. Most electronics shops do it while you wait. Online, pick the option called soldered or welded. |
+| The red light stays off when you hold the button | A leg is loose in a lever block, or the LED is the wrong way round. Its long leg goes to the 1k resistor. |
 
 ## Tests
 
@@ -272,6 +285,9 @@ Put a service key in the environment variable ASKBOX_LLM_KEY. Never write it int
 | [INMP441 microphone](https://store.nerokas.co.ke/index.php) | KSh 1,000 | Nerokas, Kenya |
 | [MAX98357A amplifier](https://store.roboticsbd.com/electronics-module/2919-max98357a-i2s-dac-class-d-mono-amplifier-module-robotics-bangladesh.html) | Tk 450 | RoboticsBD, Bangladesh |
 | [MAX98357A amplifier](https://store.nerokas.co.ke/index.php) | KSh 1,100 | Nerokas, Kenya |
+| [Lever connector](https://store.roboticsbd.com/home-automation-robotics-bangladesh/1775-224-wago-221-compatible-electrical-connectors-wire-block-clamp-terminal-robotics-bangladesh.html) | Tk 25 | RoboticsBD, Bangladesh |
+| [Jumper wires, socket to pin, 20 pieces](https://store.roboticsbd.com/cables-wire/2640-male-to-female-jumper-wires-20-pcs-20cm-robotics-bangladesh.html) | Tk 55 | RoboticsBD, Bangladesh |
+| [Jumper wires, socket to socket, 40 pieces](https://othoba.com/20-pcs-male-to-male-male-to-female-female-to-female-jumper-wire-connection-wire-for-breadboard-20-cm-254mm-40pcs-female-female-robotronicsbd-970583) | Tk 160 | Othoba, Bangladesh |
 
 ## Sources
 

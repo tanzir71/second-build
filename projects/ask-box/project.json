@@ -3,11 +3,17 @@
  "order": 3,
  "name": "Ask Box",
  "line": "A child holds the button and asks. A computer at home answers, and nothing leaves the house.",
- "version": "0.1",
- "topics": ["Children", "ESP32", "Voice", "Runs at home"],
+ "version": "0.2",
+ "topics": [
+  "Children",
+  "ESP32",
+  "Voice",
+  "Runs at home"
+ ],
+ "noSolder": true,
  "facts": {
   "time": "One weekend",
-  "skill": "Some soldering, some computer work",
+  "skill": "No soldering. Some computer work",
   "power": "5 V USB, power bank works",
   "internet": "Only to install"
  },
@@ -61,7 +67,7 @@
     7,
     13
    ],
-   "find": "N16R8 means 16 MB flash and 8 MB PSRAM. The program needs the PSRAM to hold the question. An S3 board without PSRAM does not work.",
+   "find": "N16R8 means 16 MB flash and 8 MB PSRAM. The program needs the PSRAM to hold the question. An S3 board without PSRAM does not work. It is sold with its pins on.",
    "instead": [
     "N8R8 works if you choose an 8 MB partition scheme with FATFS."
    ]
@@ -69,13 +75,13 @@
   {
    "id": "mic",
    "group": "core",
-   "name": "INMP441 microphone module",
+   "name": "INMP441 microphone module, with its pins fitted",
    "qty": "1",
    "usd": [
     2,
     8
    ],
-   "find": "Round or square, 6 pins, says I2S.",
+   "find": "Round or square, 6 pins, says I2S. Buy the kind sold with the pins already on it. Online, sellers call that option soldered or welded. If a shop only has loose pins, ask them to fit the pins: most shops do it while you wait.",
    "instead": [
     "ICS-43434 module: same wires."
    ]
@@ -83,13 +89,13 @@
   {
    "id": "amp",
    "group": "core",
-   "name": "MAX98357A amplifier module",
+   "name": "MAX98357A amplifier module, with its pins and its screw block fitted",
    "qty": "1",
    "usd": [
     3,
     9
    ],
-   "find": "7 pins, says I2S.",
+   "find": "7 pins, says I2S, and a small green block with two screws for the loudspeaker. Buy it with both already on it.",
    "instead": []
   },
   {
@@ -101,9 +107,9 @@
     1,
     3
    ],
-   "find": "Two bare wires. 50 mm fits the printed front.",
+   "find": "With two wires already on it. 50 mm fits the printed front.",
    "instead": [
-    "from an old radio, TV or toy. Measure it: 4 to 8 ohm is right."
+    "from an old radio, TV or toy, if its two wires are still on it. Measure it: 4 to 8 ohm is right."
    ]
   },
   {
@@ -115,21 +121,22 @@
     0.5,
     2
    ],
-   "find": "The kind that springs back. Easy to press for a small hand.",
+   "find": "The kind that springs back. Easy to press for a small hand. Most have two flat tabs at the back.",
    "instead": [
-    "an arcade button, or a doorbell button."
+    "a button that is sold with wires on it.",
+    "a doorbell button with two screws. It needs a bigger hole."
    ]
   },
   {
    "id": "led",
    "group": "core",
-   "name": "Red LED, 1k resistor, 10k resistor",
+   "name": "Red LED 5 mm, 1k resistor, 10k resistor",
    "qty": "1 each",
    "usd": [
     0.2,
     0.5
    ],
-   "find": "A plain 5 mm red LED. Quarter watt resistors.",
+   "find": "A plain 5 mm red LED. Quarter watt resistors. Their legs are clamped in lever connectors.",
    "instead": []
   },
   {
@@ -147,15 +154,55 @@
    ]
   },
   {
-   "id": "bits",
+   "id": "plugs",
    "group": "core",
-   "name": "Circuit board with holes, wire, 4 screws 3 x 10",
-   "qty": "1 set",
+   "name": "Push-on terminals for the button's tabs, with 15 cm of wire each",
+   "qty": "2",
+   "usd": [
+    0.2,
+    1
+   ],
+   "find": "Flat sockets that slide onto the two tabs, 4.8 mm wide on most buttons. Sold with wire on them, or bare: then squeeze each one onto a stripped wire with pliers.",
+   "instead": [
+    "two jumper wires with a crocodile clip. Wrap the clips in tape so they cannot touch."
+   ]
+  },
+  {
+   "id": "levers",
+   "group": "core",
+   "name": "Lever connectors with 5 holes",
+   "qty": "4",
+   "usd": [
+    0.8,
+    2
+   ],
+   "find": "Small blocks with orange levers. Lift a lever, push the wire or the leg in, close it, then pull gently.",
+   "instead": [
+    "a screw terminal strip from an electrical shop."
+   ]
+  },
+  {
+   "id": "jumpers",
+   "group": "core",
+   "name": "Jumper wires, 20 cm: one pack socket to socket, one pack socket to pin",
+   "qty": "2 packs, 15 used",
    "usd": [
     1,
-    3
+    2.5
    ],
-   "find": "Any size that fits. Thin wire bends more easily inside the box.",
+   "find": "Socket to socket goes from the board's pins to a module's pins. Socket to pin goes from a pin into a lever connector.",
+   "instead": []
+  },
+  {
+   "id": "screws",
+   "group": "core",
+   "name": "Screws 3 x 10 mm, and tape",
+   "qty": "4",
+   "usd": [
+    0.2,
+    0.5
+   ],
+   "find": "The screws close the box. The tape covers the bare legs of the resistors.",
    "instead": []
   },
   {
@@ -186,9 +233,9 @@
   }
  ],
  "tools": [
-  "Soldering iron",
-  "Multimeter",
   "Small screwdriver",
+  "Pliers",
+  "Multimeter",
   "Computer with a USB cable that carries data",
   "3D printer or a print shop, if you print the box"
  ],
@@ -201,15 +248,15 @@
      "pins": [
       [
        "3V3",
-       "one side",
+       "first wire",
        "red",
-       ""
+       "join the two in lever block 1"
       ],
       [
        "GPIO 7",
-       "other side",
+       "second wire",
        "orange",
-       "this is MIC POWER. 10k resistor from here to GND"
+       "join the two in lever block 2. This point is MIC POWER"
       ]
      ]
     },
@@ -220,7 +267,7 @@
        "MIC POWER",
        "VDD",
        "orange",
-       "from the button, never from 3V3"
+       "from lever block 2, never from 3V3"
       ],
       [
        "GPIO 4",
@@ -244,7 +291,7 @@
        "GND",
        "GND and L/R",
        "black",
-       ""
+       "two wires from lever block 4"
       ]
      ]
     },
@@ -253,15 +300,38 @@
      "pins": [
       [
        "MIC POWER",
-       "1k resistor, then long leg",
+       "1k resistor",
        "orange",
-       "lights when the microphone has power"
+       "one leg in lever block 2, the other in block 3"
+      ],
+      [
+       "1k resistor",
+       "long leg of the LED",
+       "orange",
+       "both in lever block 3. It lights when the microphone has power"
       ],
       [
        "GND",
-       "short leg",
+       "short leg of the LED",
        "black",
-       ""
+       "in lever block 4"
+      ]
+     ]
+    },
+    {
+     "name": "10k resistor",
+     "pins": [
+      [
+       "MIC POWER",
+       "one leg",
+       "orange",
+       "in lever block 2"
+      ],
+      [
+       "GND",
+       "other leg",
+       "black",
+       "in lever block 4. It pulls MIC POWER to zero when the button is up"
       ]
      ]
     },
@@ -318,13 +388,13 @@
        "+",
        "either wire",
        "red",
-       ""
+       "under a screw of the green block"
       ],
       [
        "-",
        "other wire",
        "black",
-       "never to GND"
+       "under the other screw. Never to GND"
       ]
      ]
     }
@@ -381,12 +451,16 @@
   },
   {
    "title": "Wire it on the table",
-   "minutes": 90,
+   "minutes": 60,
    "do": [
-    "Solder the wires as in the diagram.",
+    "Nothing is soldered. Push the socket of a jumper wire onto a pin. To join wires, lift a lever of a lever block, push the pin or the bare leg in and close it. Pull gently to check.",
+    "Slide the two push-on terminals onto the button's tabs.",
+    "Block 1: a wire from 3V3 and the button's first wire.",
+    "Block 2 is MIC POWER: the button's second wire, a wire to GPIO 7, a wire to the microphone's VDD, one leg of the 1k resistor and one leg of the 10k resistor.",
+    "Block 3: the other leg of the 1k resistor and the long leg of the LED.",
+    "Block 4 is GND: a wire to a GND pin of the board, the short leg of the LED, the other leg of the 10k resistor, and two wires to the microphone, for GND and L/R.",
     "The microphone's plus wire comes from the button, not from 3V3. This is what makes the box private.",
-    "Join L/R of the microphone to GND.",
-    "Keep the loudspeaker's wires away from the microphone's wires."
+    "Wire the amplifier as in the table. Put the loudspeaker's two wires under the screws of its green block, and keep them away from the microphone's wires."
    ],
    "check": "Type: volume 60. You hear three notes. Hold the button: the red light goes on. Let go: it goes off.",
    "wrong": "No sound: check that the amplifier's VIN has 5 V.",
@@ -421,6 +495,7 @@
    "minutes": 40,
    "image": "exploded",
    "do": [
+    "Wrap the bare legs of the two resistors and of the LED with tape, so they cannot touch anything.",
     "Glue the microphone behind its small hole, with the hole of the module facing out.",
     "Press the loudspeaker into its ring, and fix it with a few drops of hot glue.",
     "Push the button and the red light through the front. Screw on the back."
@@ -485,6 +560,14 @@
   {
    "see": "Answers take very long",
    "fix": "Use a smaller model, or close other programs. The box waits up to one minute."
+  },
+  {
+   "see": "The shop only has the microphone or the amplifier with loose pins",
+   "fix": "Ask the shop to fit the pins. Most electronics shops do it while you wait. Online, pick the option called soldered or welded."
+  },
+  {
+   "see": "The red light stays off when you hold the button",
+   "fix": "A leg is loose in a lever block, or the LED is the wrong way round. Its long leg goes to the 1k resistor."
   }
  ],
  "tests": [
@@ -520,6 +603,11 @@
   }
  ],
  "log": [
+  {
+   "version": "0.2",
+   "date": "2026-12-23",
+   "text": "No soldering any more: jumper wires and lever connectors hold every wire, and two modules are bought with their pins on. The program and the printed box did not change. Nobody has built it yet."
+  },
   {
    "version": "0.1",
    "date": "2026-12-22",
@@ -629,6 +717,24 @@
    "price": "KSh 1,100",
    "shop": "Nerokas, Kenya",
    "url": "https://store.nerokas.co.ke/index.php"
+  },
+  {
+   "item": "Lever connector",
+   "price": "Tk 25",
+   "shop": "RoboticsBD, Bangladesh",
+   "url": "https://store.roboticsbd.com/home-automation-robotics-bangladesh/1775-224-wago-221-compatible-electrical-connectors-wire-block-clamp-terminal-robotics-bangladesh.html"
+  },
+  {
+   "item": "Jumper wires, socket to pin, 20 pieces",
+   "price": "Tk 55",
+   "shop": "RoboticsBD, Bangladesh",
+   "url": "https://store.roboticsbd.com/cables-wire/2640-male-to-female-jumper-wires-20-pcs-20cm-robotics-bangladesh.html"
+  },
+  {
+   "item": "Jumper wires, socket to socket, 40 pieces",
+   "price": "Tk 160",
+   "shop": "Othoba, Bangladesh",
+   "url": "https://othoba.com/20-pcs-male-to-male-male-to-female-female-to-female-jumper-wire-connection-wire-for-breadboard-20-cm-254mm-40pcs-female-female-robotronicsbd-970583"
   }
  ],
  "code": [

@@ -18,6 +18,9 @@ for (const dir of readdirSync(at("projects"))) {
   const p = JSON.parse(text("projects", dir, "project.json")), say = (m) => `${dir}: ${m}`;
   for (const f of NEED) check(p[f] !== undefined, say(`"${f}" is missing`));
   check(p.slug === dir, say("slug and folder name differ"));
+  // nothing on this site may need a soldering iron
+  check(p.noSolder === true, say('set "noSolder": true. Every project has to work with no soldering'));
+  check(!p.tools.some((t) => /solder/i.test(t)), say("a soldering iron is in the tools"));
   const groups = new Set(p.partGroups.map((g) => g.id)), ids = p.parts.map((x) => x.id);
   check(new Set(ids).size === ids.length, say("two parts have the same id"));
   for (const x of p.parts) {

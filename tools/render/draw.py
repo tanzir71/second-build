@@ -1,7 +1,7 @@
 """Draws the project pictures without Blender.
 
     python tools/render/draw.py door-hand        hero and exploded view, large and small
-    python tools/render/draw.py all              door-hand, dry-jar, power-log, call-bell
+    python tools/render/draw.py all              door-hand, power-log, call-bell
     python tools/render/draw.py call-bell --to some/folder     previews as PNG, the project is not touched
 
 Needs: numpy, trimesh, shapely, Pillow.  (scene.py in this folder does the same job with Blender, for Pond Watch and Ask Box.)
@@ -242,69 +242,6 @@ def door_hand(ex):
     return s.render(eye=(285, 215, 365), target=(-48, -2, 30), up=(0, 1, 0), fov=30)
 
 
-def grains(s, n, spot, seed=4):
-    """Paddy grains: small long blobs scattered by `spot(i, rng)`, which gives a place and a tilt."""
-    rng = np.random.default_rng(seed)
-    blob = trimesh.creation.icosphere(1, 1.0)
-    blob.apply_scale((3.6, 1.35, 1.15))
-    for i in range(n):
-        at, rot = spot(i, rng)
-        shade = 0.88 + 0.2 * rng.random()
-        s.add(blob, np.clip(rgb("#c9a24c") * shade, 0, 1), place(at, rot), shadow=False)
-
-
-def lcd(humidity="63", temp="24.8"):
-    im = Image.new("RGB", (340, 280), "#cdd5cb")
-    d = ImageDraw.Draw(im)
-    d.text((24, 6), temp, font=font(150, True), fill="#20262a")
-    d.text((262, 26), "°C", font=font(40, True), fill="#20262a")
-    d.text((24, 176), humidity + " %", font=font(80, True), fill="#20262a")
-    return im
-
-
-def phone_page():
-    im = Image.new("RGB", (640, 1380), "#f6f8f8")
-    d = ImageDraw.Draw(im)
-    d.text((40, 80), "Dry Jar", font=font(84, True), fill="#14191b")
-    d.rounded_rectangle((32, 240, 608, 800), 18, fill="#e7f0ec", outline="#1f6b52", width=8)
-    for i, word in enumerate(("Dry", "enough", "to store")):
-        d.text((320, 350 + 124 * i), word, font=font(118, True), fill="#1f6b52", anchor="mm")
-    d.text((320, 720), "Air in the jar: 63 %", font=font(50), fill="#14191b", anchor="mm")
-    d.rounded_rectangle((32, 860, 608, 1010), 18, fill="#ffffff", outline="#c3ccce", width=4)
-    d.text((320, 935), "About 11.7 % water", font=font(52), fill="#14191b", anchor="mm")
-    d.rounded_rectangle((32, 1080, 608, 1230), 18, fill="#1f6b52")
-    d.text((320, 1155), "Add a reading", font=font(58, True), fill="#ffffff", anchor="mm")
-    return im
-
-
-def dry_jar(ex):
-    s = Scene()
-    glass, paddy, lid = rgb("#bfe1e8"), rgb("#c9a24c"), rgb("#c5cbce")
-    jx = -70 if ex else -40
-    s.cyl(92, 125, (jx, 0, 62.5), glass, alpha=0.24)
-    s.cyl(93, 5, (jx, 0, 124), rgb("#9fc6ce"), alpha=0.45)
-    s.cyl(96, 4, (jx, 0, 2), rgb("#a9cdd4"), shadow=True)
-    if ex:
-        s.cyl(98, 14, (jx + 96, -92, 7), lid)                              # lid lying next to the jar
-        s.slab(43, 43, 12.5, 7, (40, -10, 6.25), WHITE, rot=(0, 0, 14))
-        s.screen(33, 27, (40, -10, 12.6), lcd(), rot=(0, 0, 14))
-        s.cone(120, 34, (150, 30, 0), paddy)
-        grains(s, 260, lambda i, r: ((lambda a, q: (150 + 60 * q * math.cos(a), 30 + 60 * q * math.sin(a), 34 * (1 - q) + 0.8))(
-            r.random() * 6.283, math.sqrt(r.random())), (r.random() * 30, r.random() * 30, r.random() * 360)))
-        s.cyl(31, 12, (150, -105, 6), BLUE)                                 # bottle cap with wet salt
-        s.cyl(26, 12.6, (150, -105, 6.3), rgb("#f7f8f8"), shadow=False)
-        return s.render(eye=(95, -640, 430), target=(44, -28, 34), fov=21.5)
-    s.cyl(98, 14, (jx, 0, 131), lid)
-    s.cyl(89, 62, (jx, 0, 34), paddy, shadow=False)
-    grains(s, 170, lambda i, r: ((lambda a, q: (jx + 40 * q * math.cos(a), 40 * q * math.sin(a), 65.6))(
-        r.random() * 6.283, math.sqrt(r.random())), (r.random() * 14, r.random() * 14, r.random() * 360)))
-    s.slab(43, 43, 12.5, 7, (jx + 2, -6, 72.5), WHITE, rot=(4, -3, 18))
-    s.screen(33, 27, (jx + 2.4, -6.4, 78.9), lcd(), rot=(4, -3, 18))
-    s.slab(74, 154, 8.5, 10, (88, -36, 4.25), DARK, rot=(0, 0, -16))
-    s.screen(66, 142, (88, -36, 8.6), phone_page(), rot=(0, 0, -16))
-    return s.render(eye=(110, -560, 400), target=(30, -26, 44), fov=23.5)
-
-
 # ------------------------------------------------------------------ boards and wires
 def at(m, xyz=(0, 0, 0), rot=(0, 0, 0)):
     """A place inside a part that itself sits at `m`."""
@@ -468,7 +405,7 @@ def call_bell(ex):
     return s.render(eye=(16, -400, 300), target=(2, -8, 10), fov=20.5)
 
 
-SCENES = {"door-hand": door_hand, "dry-jar": dry_jar, "power-log": power_log, "call-bell": call_bell}
+SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell}
 
 
 def main():

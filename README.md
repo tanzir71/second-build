@@ -11,7 +11,6 @@ The guides are written for places where parts are hard to get, money is short an
 | [Pond Watch](projects/pond-watch) | Runs a fish pond's air pump through the night, and warns about hot water, low water and a low battery | $19 to $41, pump and battery extra | Tested on a computer |
 | [Door Hand](projects/door-hand) | Slides the bolt you already have on the inside of your door, from a button or your phone. Your hand still works it | $31 to $67 | Tested on a computer |
 | [Ask Box](projects/ask-box) | A child holds a button and asks. A program on a computer at home answers, and nothing leaves the house | $17 to $46, computer extra | Tested on a computer |
-| [Dry Jar](projects/dry-jar) | Tells you if paddy or seed is dry enough to store. One small thermometer, a jar and a web page. No soldering | $7 to $8 | Tested on a computer |
 | [Power Log](projects/power-log) | Writes down every power cut: when the power went and for how long. One board on a phone charger. No soldering | $4 to $7 | Tested on a computer |
 | [Call Bell](projects/call-bell) | Press a button at the gate or by a bed, and a bell rings in another room. Two boards that talk by radio. No soldering | $9 to $18, chargers extra | Tested on a computer |
 
@@ -50,7 +49,6 @@ cd projects/pond-watch/test && g++ -std=c++17 test_aerator.cpp -o /tmp/t && /tmp
 cd projects/door-hand/test  && g++ -std=c++17 test_bolt.cpp -o /tmp/t && /tmp/t && python3 check_linkage.py
 cd projects/door-hand/test  && g++ -std=c++17 test_protocol.cpp -lcrypto -o /tmp/tp && /tmp/tp && node test_remote.mjs /tmp/tp
 cd projects/ask-box/test    && g++ -std=c++17 test_wav.cpp -o /tmp/t && /tmp/t && python3 test_helper.py
-cd projects/dry-jar/test    && node test_dryjar.mjs
 cd projects/power-log/test  && g++ -std=c++17 test_cuts.cpp -o /tmp/t && /tmp/t
 cd projects/call-bell/test  && g++ -std=c++17 test_bell.cpp -o /tmp/t && /tmp/t
 ```

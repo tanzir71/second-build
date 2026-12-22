@@ -52,7 +52,7 @@
       if (q.value && $("#projects").getBoundingClientRect().top > innerHeight * 0.6) $("#projects").scrollIntoView();
     });
     search.addEventListener("submit", (e) => { e.preventDefault(); $("#projects").scrollIntoView(); });
-    const fromLink = () => { if (location.hash === "#no-soldering") pick("nosolder"); };
+    const fromLink = () => { if (location.hash === "#just-the-board") pick("bare"); };
     addEventListener("hashchange", fromLink);
     q.value = new URLSearchParams(location.search).get("q") || "";
     fromLink();

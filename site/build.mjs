@@ -49,7 +49,10 @@ for (const p of projects) {
   p.passed = p.tests.filter((t) => t.state === "pass").length;
   p.minutes = p.steps.reduce((s, x) => s + x.minutes, 0);
   p.dir = `projects/${p.slug}`;
-  p.tags = [p.noSolder && "nosolder", p.offline && "offline", p.cost[0] < 15 && "cheap"].filter(Boolean);
+  // "bare": every part you pay for is a board. No modules, no wires.
+  p.bare = p.core.every((x) => /^board/.test(x.id));
+  p.tags = [p.bare && "bare", p.offline && "offline", p.cost[1] <= 10 && "cheap"].filter(Boolean);
+  p.needs = p.bare ? (p.core.length === 1 && p.core[0].qty === "1" ? "1 board" : "Boards only") : `${p.core.length} parts`;
   const bytes = {};
   for (const c of p.code) {
     const lang = LANG[c.path.split(".").pop()];
@@ -140,7 +143,7 @@ ${notice}<main id="main">
 ${body}
 </main>
 <footer class="foot"><div class="wrap"><div class="about"><p class="brand">${MARK()}Second Build</p><p>Everything here is free to copy, change and sell, under the MIT licence.</p><p>This page is ${size}. Pages you open are kept for when you have no internet.</p></div>
-<nav aria-label="Projects"><h2>Projects</h2><a href="${home}#projects">All projects</a><a href="${home}#status">Who has built what</a><a href="${home}#no-soldering">No soldering</a></nav>
+<nav aria-label="Projects"><h2>Projects</h2><a href="${home}#projects">All projects</a><a href="${home}#status">Who has built what</a><a href="${home}#just-the-board">Just the board</a></nav>
 <nav aria-label="Take part"><h2>Take part</h2><a href="${report()}">Tell us about your build</a><a href="${home}#add">Add a project</a><a href="${REPO}/issues/new/choose">Ask a question</a></nav>
 <nav aria-label="Source"><h2>Source</h2><a href="${REPO}">GitHub</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Guide for contributors</a><a href="${REPO}/blob/main/LICENSE">MIT licence</a></nav></div></footer>
 <script src="${up}${js}" defer></script>
@@ -174,12 +177,11 @@ const pageHead = (p, name, text) => `<header class="pagehead"><h1>${name}<span c
 
 // ---------- home ----------
 const words = (p) => esc([p.name, p.line, ...(p.topics || [])].join(" ").toLowerCase());
-const card = (p, more = "") => `<a class="card" href="${p.slug}/" data-tags="${p.tags.join(" ")}" data-text="${words(p)}"${more}><span class="shot">${picture(p, "hero", "", "(min-width: 900px) 380px, 100vw")}${p.noSolder ? `<span class="pill onpic">${ic("plug", 12)}No soldering</span>` : ""}</span>
+const card = (p, more = "") => `<a class="card" href="${p.slug}/" data-tags="${p.tags.join(" ")}" data-text="${words(p)}"${more}><span class="shot">${picture(p, "hero", "", "(min-width: 1240px) 230px, (min-width: 1000px) 24vw, (min-width: 640px) 32vw, 48vw")}<span class="pill onpic">${esc(p.needs)}</span></span>
 <span class="body"><strong>${esc(p.name)}</strong><span class="line">${esc(p.line)}</span>
-<span class="stage">${bar(p.stage)}<span class="row"><b>${STAGES[p.stage - 1]}</b><span>Stage ${p.stage} of 4</span></span></span>
-<span class="trio"><span><b>${range(p.cost)}</b>for parts</span><span><b>${esc(p.facts.time.split(",")[0])}</b>to build</span><span><b>${p.builds}</b>${p.builds === 1 ? "build" : "builds"} so far</span></span></span></a>`;
+<span class="facts">${bar(p.stage)}<span class="hide">Stage ${p.stage} of 4: ${STAGES[p.stage - 1]}. </span><b>${range(p.cost)}</b><span class="when">${esc(p.facts.time.split(",")[0])}</span></span></span></a>`;
 const inGrid = [...projects].sort((a, b) => b.stage - a.stage || a.order - b.order);
-const tile = (projects.length - 1) % 3 ? `<a class="card tile" href="#add" data-tile><span>${ic("cube", 24)}<strong>Add a project</strong><span class="line">One folder with the parts, the steps, your code and four pictures.</span></span></a>` : "";
+const tile = `<a class="card tile" href="#add" data-tile><span>${ic("cube", 24)}<strong>Add a project</strong><span class="line">One folder with the parts, the steps, your code and four pictures.</span></span></a>`;
 const chip = (id, label, n, more = "") => (id !== "all" && (!n || n === projects.length) ? "" : `<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === "all"}"${more}>${label} <span>${n}</span></button>`);
 const tagged = (t) => projects.filter((p) => p.tags.includes(t)).length;
 
@@ -188,13 +190,13 @@ page("index.html", {
   description: "Hardware projects with a parts list, local substitutes, wiring, code and a guide that shows how to check every step.",
   notice: anyBuilt ? "" : `<p class="notice">${ic("warn")}<span>Nobody has built any of these on real hardware yet. Be the first, and tell us what happened. <a href="${report()}">How to report a build</a></span></p>\n`,
   body: `<section class="hero"><div class="wrap"><div class="pitch"><h1>Small machines for real problems, with plans anyone can follow.</h1>
-<p class="lead">Every project has its parts list, build steps, code and tests. Each one also shows how far it has really got, from a first design to a build that a second person repeated.</p>
+<p class="lead">Every project has its parts list, build steps, code and tests. None of them needs a soldering iron. Each one also shows how far it has really got, from a first design to a build that a second person repeated.</p>
 <p class="actions"><a class="button big" href="#projects">Browse the projects${ic("down")}</a><a class="button second big" href="#add">Add a project</a></p></div>
 <a class="feature" href="${featured.slug}/">${picture(featured, "hero", "", "(min-width: 900px) 560px, 100vw", true)}<span class="body"><span class="label">The project we most want built</span><strong>${esc(featured.name)}</strong><span class="line">${esc(featured.line)}</span>${bar(featured.stage)}
 <span class="meta"><span>${STAGES[featured.stage - 1]} · ${range(featured.cost)} · ${esc(featured.facts.time)}</span><span class="go">See the project${ic("right")}</span></span></span></a></div></section>
-<section class="stats" aria-label="In numbers"><dl class="wrap"><div><dt>${plural(projects.length, "project").split(" ")[1]}</dt><dd class="made">${projects.length}</dd></div><div><dt>need no soldering</dt><dd>${tagged("nosolder")}</dd></div><div><dt>for the cheapest build</dt><dd>${usd(Math.min(...projects.map((p) => p.cost[0])))}</dd></div><div><dt>built on real hardware so far</dt><dd>${projects.filter((p) => p.stage > 2).length}</dd></div></dl></section>
-<section class="band ground" id="projects"><div class="wrap"><div class="sechead"><div><h2>Projects</h2><p class="muted small">The ones closest to finished come first.</p></div>
-<div class="chips" role="group" aria-label="Show" hidden>${chip("all", "All", projects.length)}${chip("nosolder", "No soldering", tagged("nosolder"), ' id="no-soldering"')}${chip("offline", "Works with no internet", tagged("offline"))}${chip("cheap", "Under $15", tagged("cheap"))}</div></div>
+<section class="stats" aria-label="In numbers"><dl class="wrap"><div><dt>${plural(projects.length, "project").split(" ")[1]}</dt><dd class="made">${projects.length}</dd></div><div><dt>need only the board</dt><dd>${tagged("bare")}</dd></div><div><dt>for the cheapest build</dt><dd>${usd(Math.min(...projects.map((p) => p.cost[0])))}</dd></div><div><dt>built on real hardware so far</dt><dd>${projects.filter((p) => p.stage > 2).length}</dd></div></dl></section>
+<section class="band ground" id="projects"><div class="wrap"><div class="sechead"><div><h2>Projects</h2><p class="muted small">Nothing here needs soldering. The ones closest to finished come first.</p></div>
+<div class="chips" role="group" aria-label="Show" hidden>${chip("all", "All", projects.length)}${chip("bare", "Just the board", tagged("bare"), ' id="just-the-board"')}${chip("offline", "Works with no internet", tagged("offline"))}${chip("cheap", "$10 or less", tagged("cheap"))}</div></div>
 <div class="cards">
 ${inGrid.map((p) => card(p, p === featured ? " data-featured hidden" : "")).join("\n")}
 ${tile}</div><p class="none muted" hidden>No project matches. <button type="button" class="linkish" data-clear>Show all projects</button></p></div></section>
@@ -213,6 +215,7 @@ ${projects.map((p) => `<tr><th scope="row"><a href="${p.slug}/">${esc(p.name)}</
 });
 
 // ---------- project pages ----------
+const extra = (p) => { const g = p.partGroups.filter((x) => !x.counts && p.parts.some((y) => y.group === x.id)); return g.length ? ` Not in the price: ${g.map((x) => x.name.toLowerCase()).join("; ")}.` : ""; };
 const dashes = (a) => `<ul class="dash">${a.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
 const linkify = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const caution = (s) => `<div class="caution"><b>${ic("warn")}Caution</b><p>${esc(s)}</p></div>`;
@@ -248,9 +251,12 @@ for (const p of projects) {
 <p class="big made">${range(p.cost)}</p><p class="small muted">${esc(p.costNote)}</p>
 <p class="big">${p.builds}</p><p class="small muted">${p.builds === 1 ? "build" : "builds"} reported so far</p>
 <p class="big">${esc(p.facts.time)}</p><p class="small muted">to build it</p>
-<p class="stack">${p.app ? `<a class="button big" href="app/">${esc(p.app.label)}${ic("open")}</a><a class="button second big" href="build/">Read the steps</a>` : `<a class="button big" href="build/">Start building</a>`}<a class="button second big" href="${zipName}" download>${ic("download")}Download all files <span class="soft data">${kb(pack.length)}</span></a></p>
+<p class="stack">${p.app ? `<a class="button big" href="app/">${esc(p.app.label)}${ic("open")}</a><a class="button second big" href="build/">Read the steps</a>` : `<a class="button big" href="build/">Start building</a>`}<a class="button second big" href="parts/">${ic("list")}Parts list <span class="soft data">${plural(p.parts.length, "part")}</span></a><a class="button second big" href="${zipName}" download>${ic("download")}Download all files <span class="soft data">${kb(pack.length)}</span></a></p>
 <p class="note">${ic("clock")}<span>${stageNote}</span></p></div></div></div></section>
 <div class="band ground"><div class="wrap columns"><div class="main">
+<section class="box" id="need"><header class="boxhead">${ic("list")}<h2>What you need</h2><span class="aside">${plural(p.core.length, "part")}, ${range(p.cost)}</span></header>
+<ul class="rows needlist">${p.core.slice(0, 7).map((x) => `<li><span class="nq data">${esc(x.qty)}</span><span>${esc(x.name)}</span><span class="min">${range(x.usd)}</span></li>`).join("")}${p.core.length > 7 ? `<li><span class="nq data"></span><a href="parts/">and ${plural(p.core.length - 7, "more part")}</a><span></span></li>` : ""}</ul>
+<p class="boxfoot"><a class="button" href="parts/">${ic("list")}Open the parts list</a><span class="small muted">It is on its own page: where to find each part, what to use instead, and boxes to tick.${extra(p)}</span></p></section>
 <article class="box"><header class="boxhead">${ic("book")}<b>README</b><nav class="jump" aria-label="In this guide"><a href="#why">Why</a><a href="#does">What it does</a><a href="#limits">What it cannot do</a><a href="#safety">Safety</a></nav></header><div class="prose">
 <h2 id="why">Why</h2>${p.why.map((s) => `<p>${esc(s)}</p>`).join("")}
 <h2 id="does">What it does</h2><ul class="ticks">${p.does.map((s) => `<li>${ic("check")}${esc(s)}</li>`).join("")}</ul>

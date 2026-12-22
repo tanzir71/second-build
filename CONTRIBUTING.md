@@ -46,7 +46,7 @@ What we ask of a project:
 | `topics`, `caption` | Optional. A few words shown on the picture, and the line under it. Say there if the picture is drawn |
 | `noSolder`, `offline` | Optional. `true` when nothing has to be soldered, and when it works with no internet. Both become filters on the home page |
 | `featured` | Optional. `true` on one project puts it at the top of the home page |
-| `app` | Optional, for a project that is a web page itself: `{ "path": "app", "label": "Open Dry Jar" }`. The folder is copied to the site and gets a button |
+| `app` | Optional, for a project that is a web page itself: `{ "path": "app", "label": "Open the page" }`. The folder is copied to the site and gets a button |
 
 ## Writing
 

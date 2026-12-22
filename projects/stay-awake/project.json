@@ -1,0 +1,294 @@
+{
+  "slug": "stay-awake",
+  "order": 13,
+  "name": "Stay Awake",
+  "line": "Keeps a computer from going to sleep while a long copy, download or render runs. It switches itself off after eight hours.",
+  "version": "0.1",
+  "topics": [
+    "Bluetooth",
+    "ESP32",
+    "Mouse",
+    "Long jobs"
+  ],
+  "noSolder": true,
+  "offline": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "20 minutes",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "A USB socket on the computer, or any phone charger",
+    "internet": "None. It uses Bluetooth"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "An open laptop that shows a file copy at 41 percent with about 3 hours left. Beside it lies a small ESP32 board, its light on, on a short USB cable to a white phone charger. Blue arcs go from the board towards the laptop.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "A long copy, a big download or a video render stops when the computer goes to sleep. You can change the sleep setting, and then you forget to change it back and the battery is empty the next day.",
+    "This board is a Bluetooth mouse that moves the pointer by one dot and back, every 50 seconds. The computer thinks someone is there. Press the button and it stops. After eight hours it stops by itself."
+  ],
+  "does": [
+    "Moves the pointer one dot to the right and one dot back, every 50 seconds. You do not see it.",
+    "The BOOT button switches it on and off. The light on the board is on while it works.",
+    "Switches itself off after eight hours. You choose the hours in config.h.",
+    "Nothing is installed on the computer, and no setting on it is changed.",
+    "Works on Windows, macOS, Linux and ChromeOS, and on tablets that take a mouse."
+  ],
+  "limits": [
+    "A computer that does not sleep does not lock either. See the safety part.",
+    "It does not stop a laptop from sleeping when you close the lid.",
+    "It does not stop a computer that shuts down on an empty battery. Plug the laptop in.",
+    "A few programs count idle time their own way and are not fooled.",
+    "After a power cut it starts again by itself, with a fresh eight hours.",
+    "The program fills 86 % of the board's space. It fits with the setting the Arduino IDE starts with.",
+    "Nobody has run it on a real board yet."
+  ],
+  "safety": [
+    "While it runs, the screen does not lock by itself. Anyone who walks past can use the computer. Use it for a job you stay near, and lock the screen yourself when you leave: the job goes on.",
+    "If the computer belongs to your employer or your school, their rules for screen locks are theirs to set. This is not a way around them.",
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "It pairs with no number to type. While no computer is connected, anyone within a few metres can pair with it. It can only move the pointer by one dot.",
+    "Before you give the board away, remove it from the Bluetooth list of your computer."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger or power bank, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on the computer itself."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A computer, tablet or phone with Bluetooth"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/stay_awake/stay_awake.ino, pick \"ESP32 Dev Module\" and press Upload."
+      ],
+      "check": "The small light on the board blinks slowly: it is on and waits for a computer.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Pair it with your computer",
+      "minutes": 3,
+      "do": [
+        "On the computer, open the Bluetooth settings and choose to add a device.",
+        "Pick \"Stay Awake\". There is no number to type."
+      ],
+      "check": "The computer lists Stay Awake as a mouse. The small light on the board stops blinking.",
+      "wrong": "\"Stay Awake\" does not show up: move the board closer. If a phone or another computer paired with it before, switch Bluetooth off on that one."
+    },
+    {
+      "title": "See that it works",
+      "minutes": 6,
+      "image": "hero",
+      "do": [
+        "Set the computer to switch its screen off after 1 minute.",
+        "Take your hands off it for three minutes. The light on the board is on.",
+        "Press BOOT. The light goes off. Wait two minutes more.",
+        "Set the screen time back to what it was."
+      ],
+      "check": "The screen stayed on for the three minutes, and went dark about a minute after you pressed BOOT.",
+      "wrong": "The screen went dark although the light was on: the board is not connected. Look for Stay Awake in the Bluetooth list of the computer."
+    },
+    {
+      "title": "Use it",
+      "minutes": 1,
+      "do": [
+        "Start your long job. Plug the board in, or press BOOT so that its light is on.",
+        "Press BOOT again when the job is done."
+      ],
+      "check": "The job runs to its end.",
+      "wrong": "The laptop slept anyway: its lid was closed, or its battery ran out."
+    }
+  ],
+  "problems": [
+    {
+      "see": "\"Stay Awake\" is not in the Bluetooth list",
+      "fix": "The board has no power, or it is connected to another computer or phone that knows it. Switch Bluetooth off on that one."
+    },
+    {
+      "see": "The computer says \"paired\" but nothing happens",
+      "fix": "Remove the device from the Bluetooth list of the computer, then add it again."
+    },
+    {
+      "see": "It stops for a few seconds after a press",
+      "fix": "You pressed EN, the other button. That one restarts the board. BOOT is the one to press."
+    },
+    {
+      "see": "The light blinks instead of staying on",
+      "fix": "It is on, but no computer is connected. Check Bluetooth on the computer."
+    },
+    {
+      "see": "The pointer jumps where you can see it",
+      "fix": "It should move by one dot only. If your computer speeds up small moves, set NUDGE_EVERY higher, so that it happens less often."
+    },
+    {
+      "see": "It was off in the morning",
+      "fix": "The eight hours were over. Set STOP_AFTER_HOURS in config.h. 0 means never."
+    },
+    {
+      "see": "The computer still locks after some minutes",
+      "fix": "A rule set by whoever looks after the computer locks it whatever the mouse does. Stay Awake cannot change that, and should not."
+    }
+  ],
+  "tests": [
+    {
+      "what": "When it nudges and when it stops",
+      "how": "3,611 checks on a computer: nothing while it is off, the first nudge at once and then never more than 50 seconds apart, stopping after the hours are over, and the button",
+      "state": "pass"
+    },
+    {
+      "what": "How the button is read",
+      "how": "219 checks on a computer: short, long and very long presses, counted presses, a contact that chatters, and the clock running over",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "Pairing with Windows, macOS, Android and iOS, on a real board",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "USB.org, HID Usage Tables",
+      "url": "https://usb.org/document-library/hid-usage-tables-15",
+      "used": "The number of every key. Bluetooth keyboards use the same table"
+    },
+    {
+      "title": "Bluetooth SIG, HID over GATT Profile",
+      "url": "https://www.bluetooth.com/specifications/specs/hid-over-gatt-profile-1-0/",
+      "used": "How a keyboard or mouse talks over Bluetooth Low Energy"
+    },
+    {
+      "title": "Arduino core for the ESP32, Bluetooth Low Energy",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ble.html",
+      "used": "The Bluetooth library that comes with the board's software"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "What the computer sees",
+      "text": [
+        "The board says it is a mouse. Windows, macOS, Linux, Android, iOS and ChromeOS all have the driver for that already. Nothing is installed on the computer.",
+        "It pairs once. After that the two find each other again by themselves, also after a power cut.",
+        "One board talks to one computer at a time. To move it, switch Bluetooth off on the first computer, or remove the board from its list.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "Why one dot is enough",
+      "text": [
+        "A computer goes to sleep when nothing has come from the keyboard or the mouse for some minutes. Any report from a mouse sets that count back to zero.",
+        "One dot to the right and one dot back leaves the pointer where it was, so it does not get in the way of your work."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/stay_awake/stay_awake.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/stay_awake/config.h",
+      "what": "The name, how often it nudges, and after how many hours it stops"
+    },
+    {
+      "path": "firmware/stay_awake/awake_logic.h",
+      "what": "The rules: when it nudges and when it stops"
+    },
+    {
+      "path": "firmware/stay_awake/ble_keys.h",
+      "what": "The Bluetooth keyboard, media keys and mouse"
+    },
+    {
+      "path": "firmware/stay_awake/press_logic.h",
+      "what": "How the button is read"
+    },
+    {
+      "path": "test/test_awake.cpp",
+      "what": "3,611 checks of the rules"
+    }
+  ]
+}

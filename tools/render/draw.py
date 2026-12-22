@@ -544,8 +544,88 @@ def air_map(ex):
     return s.render(eye=(40, -500, 390), target=(22, 46, 16), fov=28)
 
 
+# ---------------------------------------------------------------- projects that are a Bluetooth keyboard
+def laptop(s, xyz, turn, image, tilt=68):
+    """An open laptop. `image` is what its screen shows. The hinge is at the back, +y."""
+    m = place(xyz, (0, 0, turn))
+    s.add(extrude(rect(-125, -85, 125, 85).buffer(6, 8), 9), SHELL, m)
+    s.add(trimesh.creation.box(extents=(214, 88, 0.8)), rgb("#3a4146"), at(m, (0, 22, 9.4)), shadow=False)        # keys
+    s.add(trimesh.creation.box(extents=(84, 46, 0.6)), rgb("#c3c9cb"), at(m, (0, -54, 9.3)), shadow=False)        # touchpad
+    c, sn = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    lid = extrude(rect(-125, -84, 125, 84).buffer(6, 8), 6)
+    lid.apply_translation((0, 0, -3))
+    s.add(lid, SHELL, at(m, (0, 91 + 90 * c, 9 + 90 * sn), (tilt, 0, 0)))
+    v = np.array([[-118, -76, 0], [118, -76, 0], [118, 76, 0], [-118, 76, 0]], float)
+    s.add(trimesh.Trimesh(v, [[0, 1, 2], [0, 2, 3]], process=False), WHITE, at(m, (0, 91 + 90 * c - 3.3 * sn, 9 + 90 * sn + 3.3 * c), (tilt, 0, 0)),
+          shadow=False, uv=np.array([[0, 1], [1, 1], [1, 0], [0, 0]], float), tex=np.asarray(image.convert("RGB"), float) / 255)
+
+
+def power_bank(s, xyz, turn=0):
+    """A power bank lying flat. Returns the point of its USB socket, for a cable."""
+    m = place(xyz, (0, 0, turn))
+    s.add(extrude(rect(-30, -58, 30, 58).buffer(6, 8), 15), WHITE, m)
+    for i in range(4):
+        s.add(trimesh.creation.box(extents=(4, 4, 0.8)), rgb("#4f9dff") if i < 3 else rgb("#c3ccce"), at(m, (-12 + 8 * i, 40, 15.3)), shadow=False)
+    s.add(trimesh.creation.box(extents=(13, 0.8, 5.5)), DARK, at(m, (0, -64.2, 8)), shadow=False)
+    return pt(m, (0, -66, 8))
+
+
+def screen_image(kind):
+    im = Image.new("RGB", (944, 608), "#ffffff")
+    d = ImageDraw.Draw(im)
+    if kind == "slide":
+        d.rectangle((0, 0, 944, 608), fill="#14191b")
+        d.rectangle((60, 60, 884, 548), fill="#ffffff")
+        d.text((110, 100), "Sales this year", font=font(64, True), fill="#14191b")
+        for i, h in enumerate((120, 170, 150, 230, 290)):
+            d.rectangle((130 + 140 * i, 500 - h, 230 + 140 * i, 500), fill=OK_GREEN if i == 4 else "#c3ccce")
+        d.text((820, 490), "3 / 12", font=font(30), fill=MUTED, anchor="ra")
+    elif kind == "type":
+        d.rectangle((0, 0, 944, 70), fill="#e7ebec")
+        d.text((40, 100), "New message", font=font(52, True), fill="#14191b")
+        for i, (label, value) in enumerate((("To", "office@example.org"), ("Subject", "Invoice for December"))):
+            d.text((40, 196 + 96 * i), label, font=font(30), fill=MUTED)
+            d.rounded_rectangle((200, 180 + 96 * i, 900, 252 + 96 * i), 10, outline=LINE, width=3)
+            d.text((222, 194 + 96 * i), value, font=font(34), fill="#14191b")
+        d.rounded_rectangle((40, 384, 900, 570), 10, outline=OK_GREEN, width=4)
+        d.text((62, 404), "Dear Sir or Madam,", font=font(34), fill="#14191b")
+        d.text((62, 456), "please find the invoice attached.", font=font(34), fill="#14191b")
+        d.rectangle((586, 458, 590, 500), fill="#14191b")
+    else:
+        d.rectangle((0, 0, 944, 70), fill="#e7ebec")
+        d.text((60, 130), "Copying 1,204 files", font=font(58, True), fill="#14191b")
+        d.text((60, 220), "About 3 hours left", font=font(36), fill=MUTED)
+        d.rounded_rectangle((60, 320, 884, 380), 30, fill="#dce2e3")
+        d.rounded_rectangle((60, 320, 420, 380), 30, fill=OK_GREEN)
+        d.text((60, 420), "41 %", font=font(48, True), fill="#14191b")
+    return im
+
+
+def key_scene(kind, light, bank=True):
+    s = Scene()
+    laptop(s, (58, 96, 0), -10, screen_image(kind))
+    m = place((-112, -52, 8.5), (0, 0, 118))
+    esp32(s, m, light=rgb(light) if light else None)
+    usb_cable(s, m, power_bank(s, (-150, 78, 0), 8) if bank else charger(s, (-150, 96, 0), 24))
+    arcs(s, (-112, -52), (40, 54, 68), 8, 52, rgb("#2f6fd0"))
+    return s.render(eye=(10, -560, 430), target=(0, 70, 46), fov=28)
+
+
+def slide_key(ex):
+    return three_things() if ex else key_scene("slide", "#4f9dff")
+
+
+def type_key(ex):
+    return three_things() if ex else key_scene("type", "#4f9dff", bank=False)
+
+
+def stay_awake(ex):
+    return three_things() if ex else key_scene("awake", "#35c46a", bank=False)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
-          "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map}
+          "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
+          "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake}
 
 
 def main():

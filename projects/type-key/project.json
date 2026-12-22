@@ -1,0 +1,319 @@
+{
+  "slug": "type-key",
+  "order": 12,
+  "name": "Type Key",
+  "line": "Types a text you saved when you press the button: your email address, a greeting, a long command. Up to four texts.",
+  "version": "0.1",
+  "topics": [
+    "Bluetooth",
+    "ESP32",
+    "Keyboard",
+    "Typing"
+  ],
+  "noSolder": true,
+  "offline": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "A USB socket on the computer, or any phone charger",
+    "internet": "None. It uses Bluetooth"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "An open laptop that shows a new message being written. Beside it lies a small ESP32 board on a short USB cable to a white phone charger. Blue arcs go from the board towards the laptop.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "Some lines you type twenty times a day: an email address, a phone number, \"Dear Sir or Madam\", a long command. Programs that type them for you have to be installed on every computer, and many work computers do not allow that.",
+    "A keyboard needs no permission. This board is a Bluetooth keyboard that knows four texts. Press its button once for the first, twice for the second."
+  ],
+  "does": [
+    "Keeps four texts of up to 160 letters each. They stay in the board without power.",
+    "One press of BOOT types text 1. Two presses type text 2, three text 3, four text 4.",
+    "A text can hold Enter and Tab, so it can fill a form with several boxes.",
+    "You set the texts over the USB cable, in the Serial Monitor. The command list shows them.",
+    "Works on any computer, tablet or phone with Bluetooth. Nothing is installed there.",
+    "Types up to 40 letters a second."
+  ],
+  "limits": [
+    "Do not keep a password in it. See the safety part.",
+    "It types the letters of a US keyboard. If the computer is set to another keyboard layout, some signs come out wrong. Letters and digits are right on most layouts.",
+    "It cannot type Bangla or letters with accents.",
+    "It types into whatever window is in front. Look before you press.",
+    "It waits 0.4 seconds after your last press, to see whether another one follows.",
+    "The program fills 86 % of the board's space. It fits with the setting the Arduino IDE starts with.",
+    "Nobody has run it on a real board yet."
+  ],
+  "safety": [
+    "Do not keep passwords, card numbers or PINs in it. The texts are not hidden inside the board: anyone who holds it can read them with a USB cable, and anyone who presses the button gets them typed.",
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "It pairs with no number to type. While no computer is connected, anyone within a few metres can pair with it. It can only type the four texts you saved.",
+    "Before you give the board away, remove it from the Bluetooth list of your computer. Clear the four texts too: clear 1 to clear 4."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger or power bank, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on the computer itself."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A computer, tablet or phone with Bluetooth"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/type_key/type_key.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: list"
+      ],
+      "check": "It shows four lines that say \"(empty)\".",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Save your texts",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: set 1 and then your text. For example: set 1 name@example.org",
+        "For Enter inside a text write \\n and for Tab write \\t. For example: set 2 Dear Sir or Madam,\\n",
+        "Type: list"
+      ],
+      "check": "list shows your texts next to \"1 press\" and \"2 presses\".",
+      "wrong": "It says \"Not saved\": the text is longer than 160 letters, or it has a letter that is not on a US keyboard."
+    },
+    {
+      "title": "Pair it with your computer",
+      "minutes": 3,
+      "do": [
+        "On the computer, open the Bluetooth settings and choose to add a device.",
+        "Pick \"Type Key\". There is no number to type."
+      ],
+      "check": "The computer lists Type Key as a keyboard. The small light on the board stops blinking.",
+      "wrong": "\"Type Key\" does not show up: move the board closer. If a phone or another computer paired with it before, switch Bluetooth off on that one."
+    },
+    {
+      "title": "Try it",
+      "minutes": 3,
+      "image": "hero",
+      "do": [
+        "Open a text editor and click into it.",
+        "Press BOOT once and wait.",
+        "Press BOOT twice, quickly."
+      ],
+      "check": "Text 1 appears, then text 2. Every letter is right.",
+      "wrong": "Some signs are wrong, such as @ or \": the computer is set to another keyboard layout. Add the US layout on the computer, or keep to texts whose signs come out right."
+    },
+    {
+      "title": "Put it where your hand finds it",
+      "minutes": 2,
+      "do": [
+        "Leave the board in a USB socket of the computer or on a charger, in a small plastic box with the button reachable."
+      ],
+      "check": "After the computer was asleep, one press still types.",
+      "wrong": "The first press after a long sleep does nothing: press again. The computer takes a second to connect."
+    }
+  ],
+  "problems": [
+    {
+      "see": "\"Type Key\" is not in the Bluetooth list",
+      "fix": "The board has no power, or it is connected to another computer or phone that knows it. Switch Bluetooth off on that one."
+    },
+    {
+      "see": "The computer says \"paired\" but nothing happens",
+      "fix": "Remove the device from the Bluetooth list of the computer, then add it again."
+    },
+    {
+      "see": "It stops for a few seconds after a press",
+      "fix": "You pressed EN, the other button. That one restarts the board. BOOT is the one to press."
+    },
+    {
+      "see": "It types the wrong text",
+      "fix": "The presses were too slow or too fast for it. Press at an even pace. In config.h, PRESS_GAP sets how long it waits."
+    },
+    {
+      "see": "Letters are missing in a long text",
+      "fix": "The computer was busy. In ble_keys.h, raise the delay of 12 to 20."
+    },
+    {
+      "see": "y and z are swapped, or @ is wrong",
+      "fix": "The computer uses another keyboard layout. See the try-it step."
+    },
+    {
+      "see": "Capital letters come out small",
+      "fix": "Caps Lock is on at the computer, which turns the letters round. Switch it off."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The key table and the texts",
+      "how": "473 checks on a computer: every sign on a US keyboard has exactly one key, nothing else has one, Enter and Tab, texts that are too long, and that what list shows can be typed back in",
+      "state": "pass"
+    },
+    {
+      "what": "How the button is read",
+      "how": "219 checks on a computer: short, long and very long presses, counted presses, a contact that chatters, and the clock running over",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "Pairing with Windows, macOS, Android and iOS, on a real board",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "USB.org, HID Usage Tables",
+      "url": "https://usb.org/document-library/hid-usage-tables-15",
+      "used": "The number of every key. Bluetooth keyboards use the same table"
+    },
+    {
+      "title": "Bluetooth SIG, HID over GATT Profile",
+      "url": "https://www.bluetooth.com/specifications/specs/hid-over-gatt-profile-1-0/",
+      "used": "How a keyboard or mouse talks over Bluetooth Low Energy"
+    },
+    {
+      "title": "Arduino core for the ESP32, Bluetooth Low Energy",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ble.html",
+      "used": "The Bluetooth library that comes with the board's software"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "What the computer sees",
+      "text": [
+        "The board says it is a keyboard. Windows, macOS, Linux, Android, iOS and ChromeOS all have the driver for that already. Nothing is installed on the computer.",
+        "It pairs once. After that the two find each other again by themselves, also after a power cut.",
+        "One board talks to one computer at a time. To move it, switch Bluetooth off on the first computer, or remove the board from its list.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "Why a keyboard layout matters",
+      "text": [
+        "A keyboard does not send letters. It sends the number of a key, and whether Shift is held. The computer turns that into a letter with the layout it is set to.",
+        "This program uses the numbers of a US keyboard. On a German layout the keys for y and z have swapped places, and on a UK layout the key for @ makes \".",
+        "Letters a to z, except y and z on a few layouts, and the digits are safe almost everywhere."
+      ]
+    },
+    {
+      "title": "The commands over USB",
+      "text": [
+        "list shows the four texts.",
+        "set 1 your text saves a text. Use 1 to 4.",
+        "clear 1 empties a text.",
+        "type 1 types a text after three seconds, without a press."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/type_key/type_key.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/type_key/config.h",
+      "what": "The name, and how long it waits for another press"
+    },
+    {
+      "path": "firmware/type_key/keys_logic.h",
+      "what": "The rules: which key makes which letter, and what a text may hold"
+    },
+    {
+      "path": "firmware/type_key/ble_keys.h",
+      "what": "The Bluetooth keyboard, media keys and mouse"
+    },
+    {
+      "path": "firmware/type_key/press_logic.h",
+      "what": "How the button is read"
+    },
+    {
+      "path": "test/test_keys.cpp",
+      "what": "473 checks of the rules"
+    }
+  ]
+}

@@ -1,16 +1,33 @@
-// Puts the phone page of Door Hand into the firmware, so there is one source for both.
-//   node tools/embed.mjs          writes page.h
-//   node tools/embed.mjs --check  fails when page.h is out of date
+// Puts each phone page into its firmware, so there is one source for both.
+//   node tools/embed.mjs          writes every page.h
+//   node tools/embed.mjs --check  fails when a page.h is out of date
 import { readFileSync, writeFileSync } from "node:fs";
-const dir = new URL("../projects/door-hand/", import.meta.url);
-const html = readFileSync(new URL("remote/index.html", dir), "utf8");
-const js = readFileSync(new URL("remote/doorhand.js", dir), "utf8");
-const page = html.replace('<script src="doorhand.js"></script>', () => "<script>\n" + js + "</script>");
-if (page === html) throw new Error("script tag not found");
-if (page.includes(')PAGE"')) throw new Error("page would end the C++ string");
-const out = "// Made by tools/embed.mjs from remote/index.html and remote/doorhand.js. Do not edit here.\n#pragma once\nstatic const char PAGE[] PROGMEM = R\"PAGE(" + page + ")PAGE\";\n";
-const file = new URL("firmware/door_hand/page.h", dir);
+
+const read = (path) => readFileSync(new URL(`../projects/${path}`, import.meta.url), "utf8");
+const pages = [
+  {
+    from: "remote/index.html and remote/doorhand.js",
+    to: "door-hand/firmware/door_hand/page.h",
+    page() {
+      const html = read("door-hand/remote/index.html");
+      const page = html.replace('<script src="doorhand.js"></script>', () => "<script>\n" + read("door-hand/remote/doorhand.js") + "</script>");
+      if (page === html) throw new Error("door-hand: script tag not found");
+      return page;
+    },
+  },
+  { from: "page/index.html", to: "power-log/firmware/power_log/page.h", page: () => read("power-log/page/index.html") },
+];
+
+let stale = 0;
+for (const p of pages) {
+  const page = p.page();
+  if (page.includes(')PAGE"')) throw new Error(`${p.to}: the page would end the C++ string`);
+  const out = `// Made by tools/embed.mjs from ${p.from}. Do not edit here.\n#pragma once\nstatic const char PAGE[] PROGMEM = R"PAGE(` + page + ')PAGE";\n';
+  const file = new URL(`../projects/${p.to}`, import.meta.url);
+  if (process.argv[2] !== "--check") writeFileSync(file, out);
+  else if (readFileSync(file, "utf8") !== out) { console.error(`${p.to} is out of date: run node tools/embed.mjs`); stale++; }
+}
 if (process.argv[2] === "--check") {
-  if (readFileSync(file, "utf8") !== out) { console.error("page.h is out of date: run node tools/embed.mjs"); process.exit(1); }
-  console.log("page.h is up to date");
-} else writeFileSync(file, out);
+  if (stale) process.exit(1);
+  console.log("every page.h is up to date");
+}

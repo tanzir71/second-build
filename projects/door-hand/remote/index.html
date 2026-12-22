@@ -38,8 +38,9 @@ const $ = (i) => document.getElementById(i);
 const WORDS = {
   "ok locked closed": ["Locked", "The door is shut."], "ok locked open": ["Bolt is out", "The door is open, so it is not locked."],
   "ok unlocked closed": ["Unlocked", "The door is shut."], "ok unlocked open": ["Unlocked", "The door is open."],
-  "err door-open": ["Not locked", "The door is open. Shut it first."], "err jammed": ["Stuck", "The lock did not turn fully. Check it at the door."],
-  "err not-set-up": ["Not set up", "The turning angles are not saved in the lock yet."], "err unknown": ["Not done", "The lock did not know that command."],
+  "err door-open": ["Not locked", "The door is open. Shut it first."], "err jammed": ["Stuck", "The bolt did not slide all the way. Check it at the door."],
+  "err away-off": ["Not unlocked", "Unlocking from away is switched off in this lock. Use the button inside, or your home Wi-Fi."],
+  "err not-set-up": ["Not set up", "The angles are not saved in the lock yet."], "err unknown": ["Not done", "The lock did not know that command."],
 };
 let cfg = null;
 try { cfg = JSON.parse(localStorage.doorhand || "null"); } catch (e) { cfg = null; }

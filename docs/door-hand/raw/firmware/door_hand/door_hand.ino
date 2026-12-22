@@ -1,6 +1,6 @@
 /*
-  Door Hand: turns the thumb turn of an ordinary lock, from a button or a phone.
-  Board: ESP32 DevKit V1 ("ESP32 Dev Module"). Core: esp32 3.3 by Espressif. No extra libraries.
+  Door Hand: slides the bolt on the inside of a door, from a button or a phone.
+  Board: ESP32 DevKit V1 ("ESP32 Dev Module"). Core: esp32 by Espressif, version 2 or 3. No extra libraries.
   MIT licence. Compiled, and the remote link is tested. NOT YET TESTED ON A REAL DOOR.
 */
 #include <Preferences.h>
@@ -12,10 +12,12 @@
 #include <mbedtls/md.h>
 #include <mqtt_client.h>
 
+#include "bolt_logic.h"
 #include "config.h"
 #include "lock_protocol.h"
 #include "page.h"
-#include "turn_logic.h"
+
+#define CORE3 (ESP_ARDUINO_VERSION_MAJOR >= 3)   // the esp32 core changed a few names in version 3
 
 static void hmacSha256(const uint8_t *k, size_t kl, const uint8_t *m, size_t n, uint8_t out[32]) {
   mbedtls_md_hmac(mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), k, kl, m, n, out);
@@ -29,10 +31,11 @@ esp_mqtt_client_handle_t mqtt = nullptr;
 QueueHandle_t inbox;                 // messages wait here, so the motor never runs inside a network callback
 struct Mail { char text[201]; };
 
-TurnPlan plan;
+BoltPlan plan;
 bool planSaved = false;
 float servoAt = 135;
-uint32_t autoLockMs = 0;             // 0 = never lock by itself
+bool awayUnlock = false;             // unlocking through the message server is off until the owner turns it on
+bool fromAway = false;               // true while a message from the server is handled
 String keyName[lockproto::KEYS];
 String topicIn, topicOut;
 char setupPass[13];
@@ -56,10 +59,10 @@ std::string stateText() { return std::string(isLocked() ? "ok locked" : "ok unlo
 void servoWrite(float deg) {
   servoAt = constrain(deg, 0.0f, SERVO_DEGREES);
   const float us = SERVO_MIN_US + (SERVO_MAX_US - SERVO_MIN_US) * servoAt / SERVO_DEGREES;
-  ledcWrite(PIN_SERVO, (uint32_t)(us * 16384.0f / 20000.0f));  // 50 Hz, 14 bit
+  ledcWrite(CORE3 ? PIN_SERVO : 0, (uint32_t)(us * 16384.0f / 20000.0f));  // 50 Hz, 14 bit
 }
 
-void servoMove(float target) {       // about 130 degrees per second, gentle on the lock and the supply
+void servoMove(float target) {       // about 130 degrees per second, gentle on the bolt and the supply
   while (fabsf(target - servoAt) > 0.1f) {
     servoWrite(servoAt + constrain(target - servoAt, -2.0f, 2.0f));
     esp_task_wdt_reset();
@@ -77,9 +80,9 @@ void beep(int times, int ms) {
   }
 }
 
-// Turns the lock, checks the bolt switch, and always goes back to rest so a hand or key stays free.
+// Slides the bolt, checks the bolt switch, and always goes back to rest so a hand can still slide it.
 std::string turn(bool toLocked) {
-  if (!planSaved || !plan.valid()) return "err not-set-up";
+  if (!planSaved || !plan.valid(SERVO_DEGREES)) return "err not-set-up";
   if (toLocked && !isShut()) {
     beep(3, 80);
     return "err door-open";
@@ -100,7 +103,7 @@ std::string turn(bool toLocked) {
 std::string act(const std::string &cmd, int key) {
   Serial.printf("phone \"%s\" asks: %s\n", keyName[key].c_str(), cmd.c_str());
   if (cmd == "lock") return turn(true);
-  if (cmd == "unlock") return turn(false);
+  if (cmd == "unlock") return fromAway && !awayUnlock ? "err away-off" : turn(false);
   if (cmd == "state") return stateText();
   return "err unknown";
 }
@@ -130,12 +133,19 @@ void startMqtt() {
   const int port = prefs.getInt("port", 8883);
   uri = String(port == 1883 ? "mqtt://" : "mqtts://") + host + ":" + port;  // 1883 only for a server at home
   esp_mqtt_client_config_t c = {};
+#if CORE3
   c.broker.address.uri = uri.c_str();
   if (port != 1883) c.broker.verification.crt_bundle_attach = esp_crt_bundle_attach;
   if (user.length()) c.credentials.username = user.c_str();
   if (pass.length()) c.credentials.authentication.password = pass.c_str();
+#else
+  c.uri = uri.c_str();
+  if (port != 1883) c.crt_bundle_attach = arduino_esp_crt_bundle_attach;
+  if (user.length()) c.username = user.c_str();
+  if (pass.length()) c.password = pass.c_str();
+#endif
   mqtt = esp_mqtt_client_init(&c);
-  esp_mqtt_client_register_event(mqtt, MQTT_EVENT_ANY, onMqtt, nullptr);
+  esp_mqtt_client_register_event(mqtt, (esp_mqtt_event_id_t)ESP_EVENT_ANY_ID, onMqtt, nullptr);
   esp_mqtt_client_start(mqtt);
 }
 
@@ -187,7 +197,7 @@ void printPhoneCode(int i, const uint8_t *k) {
 }
 
 void savePlan() {
-  if (!plan.valid()) return (void)Serial.println("Not saved. Rest has to lie between lock and unlock, all from 0 to 270.");
+  if (!plan.valid(SERVO_DEGREES)) return (void)Serial.printf("Not saved. Rest has to lie between lock and unlock, all from 0 to %.0f.\n", SERVO_DEGREES);
   prefs.putFloat("rest", plan.rest);
   prefs.putFloat("lock", plan.lock);
   prefs.putFloat("unlock", plan.unlock);
@@ -201,9 +211,9 @@ void usbCommand(String line) {
   const String c = sp < 0 ? line : line.substring(0, sp), v = sp < 0 ? "" : line.substring(sp + 1);
   char slot[4] = "k0";
   if (c == "status") {
-    Serial.printf("lock id %s\nbolt switch: %s\ndoor switch: %s\nangles: rest %.0f, lock %.0f, unlock %.0f (%s)\nlock by itself: %lu minutes\nwifi: %s, address %s\n",
+    Serial.printf("lock id %s\nbolt switch: %s\ndoor switch: %s\nangles: rest %.0f, lock %.0f, unlock %.0f (%s)\nunlock from away: %s\nwifi: %s, address %s\n",
                   phoneLink.lockId.c_str(), isLocked() ? "locked" : "not locked", isShut() ? "shut" : "open", plan.rest, plan.lock, plan.unlock,
-                  planSaved ? "saved" : "NOT SAVED", (unsigned long)(autoLockMs / 60000), WiFi.status() == WL_CONNECTED ? "connected" : "not connected", WiFi.localIP().toString().c_str());
+                  planSaved ? "saved" : "NOT SAVED", awayUnlock ? "on" : "off", WiFi.status() == WL_CONNECTED ? "connected" : "not connected", WiFi.localIP().toString().c_str());
     for (int i = 0; i < lockproto::KEYS; i++) if (phoneLink.hasKey(i)) Serial.printf("key %d: %s\n", i, keyName[i].c_str());
   } else if (c == "go") {
     servoMove(v.toFloat());
@@ -214,10 +224,10 @@ void usbCommand(String line) {
     Serial.println("Set. Send \"save\" to keep it.");
   } else if (c == "save") {
     savePlan();
-  } else if (c == "autolock") {
-    autoLockMs = (uint32_t)constrain(v.toInt(), 0L, 120L) * 60000;
-    prefs.putUInt("auto", autoLockMs);
-    Serial.printf("Lock by itself after %lu minutes (0 = never). Carry a key before you use this.\n", (unsigned long)(autoLockMs / 60000));
+  } else if (c == "away") {
+    awayUnlock = v == "on";
+    prefs.putBool("away", awayUnlock);
+    Serial.printf("Unlock from away is %s. Locking and checking from away always work.\n", awayUnlock ? "ON: a phone far from home can open this door" : "off");
   } else if (c == "wifi") {
     prefs.putString("ssid", askUser("Wi-Fi name (empty = make its own Wi-Fi):"));
     prefs.putString("pass", askUser("Wi-Fi password:"));
@@ -254,7 +264,7 @@ void usbCommand(String line) {
   } else if (c == "restart") {
     ESP.restart();
   } else if (c.length()) {
-    Serial.println("status | go 135 | rest 135 | lock 243 | unlock 27 | save | lock | unlock | autolock 0 | wifi | server | addkey NAME | removekey 0 | restart");
+    Serial.println("status | go 135 | rest 135 | lock 206 | unlock 64 | save | lock | unlock | away off | wifi | server | addkey NAME | removekey 0 | restart");
   }
 }
 
@@ -299,11 +309,16 @@ void setup() {
   plan.rest = prefs.getFloat("rest", plan.rest);
   plan.lock = prefs.getFloat("lock", plan.lock);
   plan.unlock = prefs.getFloat("unlock", plan.unlock);
-  autoLockMs = prefs.getUInt("auto", 0);
+  awayUnlock = prefs.getBool("away", false);
 
-  // Start at rest. After a power cut in the middle of a turn this also frees the wheel.
+  // Start at rest. After a power cut in the middle of a move this also frees the knob.
   servoAt = plan.rest;
+#if CORE3
   ledcAttach(PIN_SERVO, 50, 14);
+#else
+  ledcSetup(0, 50, 14);
+  ledcAttachPin(PIN_SERVO, 0);
+#endif
   servoWrite(plan.rest);
 
   inbox = xQueueCreate(4, sizeof(Mail));
@@ -313,8 +328,12 @@ void setup() {
   if (prefs.getString("ssid", "").isEmpty()) Serial.printf("Its own Wi-Fi: \"DoorHand\", password %s, page http://192.168.4.1\n", setupPass);
   Serial.println("Send \"help\" for the commands.");
 
+#if CORE3
   esp_task_wdt_config_t w = {.timeout_ms = 20000, .idle_core_mask = 0, .trigger_panic = true};
   if (esp_task_wdt_reconfigure(&w) != ESP_OK) esp_task_wdt_init(&w);
+#else
+  esp_task_wdt_init(20, true);
+#endif
   esp_task_wdt_add(nullptr);
 }
 
@@ -324,7 +343,9 @@ void loop() {
 
   Mail m;
   if (xQueueReceive(inbox, &m, 0) == pdTRUE) {
+    fromAway = true;
     const std::string a = phoneLink.handle(m.text, millis(), act);
+    fromAway = false;
     if (!a.empty() && mqtt) esp_mqtt_client_publish(mqtt, topicOut.c_str(), a.data(), a.size(), 0, 0);
   }
 
@@ -334,23 +355,15 @@ void loop() {
     if (!downSince) downSince = millis() | 1;
     if (!handled && millis() - downSince > 40) {
       handled = true;
-      turn(!isLocked());
+      turn(!isLocked());             // the button is inside the room, so it may always unlock
     }
   } else {
     downSince = 0;
     handled = false;
   }
 
-  static uint32_t openedAt = 0;      // optional: lock by itself, only with the door shut
-  if (autoLockMs && isShut() && !isLocked()) {
-    if (!openedAt) openedAt = millis() | 1;
-    if (millis() - openedAt > autoLockMs) {
-      if (turn(true) != "ok locked closed") { autoLockMs = 0; Serial.println("Locking by itself is off until the next restart."); }
-      openedAt = 0;
-    }
-  } else {
-    openedAt = 0;
-  }
+  // There is no "lock by itself after a while". An inside bolt has no keyhole outside,
+  // so a door that locks behind you can lock you out.
 
   static uint32_t lastWifi = 0;
   if (WiFi.getMode() == WIFI_STA && WiFi.status() != WL_CONNECTED && millis() - lastWifi > 30000) {

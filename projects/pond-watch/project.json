@@ -4,6 +4,9 @@
  "name": "Pond Watch",
  "line": "Runs the air pump through the night and warns you before the fish are in trouble.",
  "version": "0.1",
+ "topics": ["Fish pond", "ESP32", "Solar", "Works offline"],
+ "offline": true,
+ "featured": true,
  "facts": {
   "time": "One weekend",
   "skill": "Some soldering",

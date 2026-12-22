@@ -4,6 +4,7 @@
  "name": "Ask Box",
  "line": "A child holds the button and asks. A computer at home answers, and nothing leaves the house.",
  "version": "0.1",
+ "topics": ["Children", "ESP32", "Voice", "Runs at home"],
  "facts": {
   "time": "One weekend",
   "skill": "Some soldering, some computer work",

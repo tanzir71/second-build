@@ -1,0 +1,121 @@
+[
+  {
+    "name": "OpenHaystack",
+    "by": "Secure Mobile Networking Lab",
+    "what": "Makes your own tag that Apple's Find My network can find. No tracker to buy.",
+    "need": "ESP32 or micro:bit, and a Mac",
+    "url": "https://github.com/seemoo-lab/openhaystack"
+  },
+  {
+    "name": "Macless Haystack",
+    "by": "dchristl",
+    "what": "The same kind of tag, set up without a Mac.",
+    "need": "ESP32 or an nRF5 board",
+    "url": "https://github.com/dchristl/macless-haystack"
+  },
+  {
+    "name": "PicoKeys",
+    "by": "Pol Henarejos",
+    "what": "Turns a Raspberry Pi Pico into a security key for logging in to websites.",
+    "need": "Raspberry Pi Pico",
+    "url": "https://www.picokeys.com/"
+  },
+  {
+    "name": "NerdMiner",
+    "by": "BitMaker",
+    "what": "A solo Bitcoin miner as a lottery ticket. It will almost surely never win, and it shows how mining works.",
+    "need": "ESP32",
+    "url": "https://github.com/BitMaker-hub/NerdMiner_v2"
+  },
+  {
+    "name": "ESP32 NAT Router",
+    "by": "martin-ger",
+    "what": "A Wi-Fi repeater: it joins your Wi-Fi and makes a second one further out.",
+    "need": "ESP32",
+    "url": "https://github.com/martin-ger/esp32_nat_router"
+  },
+  {
+    "name": "ESPHome Bluetooth proxy",
+    "by": "ESPHome",
+    "what": "Lets Home Assistant reach Bluetooth devices in rooms far from its own radio.",
+    "need": "ESP32",
+    "url": "https://esphome.io/components/bluetooth_proxy/"
+  },
+  {
+    "name": "ESPresense",
+    "by": "ESPresense",
+    "what": "Tells a smart home which room a phone or a watch is in.",
+    "need": "One ESP32 per room",
+    "url": "https://espresense.com/"
+  },
+  {
+    "name": "OpenMQTTGateway",
+    "by": "1technophile",
+    "what": "Listens for Bluetooth sensors and passes their readings on to your smart home.",
+    "need": "ESP32",
+    "url": "https://docs.openmqttgateway.com/"
+  },
+  {
+    "name": "Tasmota",
+    "by": "Theo Arends and others",
+    "what": "Open software for smart plugs and switches, so they work without their maker's cloud.",
+    "need": "A plug or switch with an ESP chip",
+    "url": "https://tasmota.github.io/docs/"
+  },
+  {
+    "name": "WLED",
+    "by": "Aircoookie and others",
+    "what": "Runs strips of coloured lights from your phone, with a long list of effects.",
+    "need": "ESP32 and a light strip",
+    "url": "https://kno.wled.ge/"
+  },
+  {
+    "name": "Meshtastic",
+    "by": "Meshtastic",
+    "what": "Text messages over kilometres with no phone network, passed on from radio to radio.",
+    "need": "A ready-made LoRa board",
+    "url": "https://meshtastic.org/"
+  },
+  {
+    "name": "TinyGS",
+    "by": "TinyGS",
+    "what": "A ground station that hears small satellites, as part of a worldwide network of them.",
+    "need": "A ready-made LoRa board",
+    "url": "https://tinygs.com/"
+  },
+  {
+    "name": "sigrok-pico",
+    "by": "pico-coder",
+    "what": "A logic analyser and a simple oscilloscope for finding faults in other circuits.",
+    "need": "Raspberry Pi Pico",
+    "url": "https://github.com/pico-coder/sigrok-pico"
+  },
+  {
+    "name": "Pico UART bridge",
+    "by": "Noltari",
+    "what": "A USB to serial adapter with two ports, for talking to other boards.",
+    "need": "Raspberry Pi Pico",
+    "url": "https://github.com/Noltari/pico-uart-bridge"
+  },
+  {
+    "name": "Debug Probe",
+    "by": "Raspberry Pi",
+    "what": "A debugger for other boards, made from a second Pico.",
+    "need": "Raspberry Pi Pico",
+    "url": "https://github.com/raspberrypi/debugprobe"
+  },
+  {
+    "name": "XiaoZhi",
+    "by": "78",
+    "what": "A voice assistant you talk to, on small boards with a microphone and a speaker.",
+    "need": "An ESP32-S3 board with sound",
+    "url": "https://github.com/78/xiaozhi-esp32"
+  },
+  {
+    "name": "Cheap Yellow Display",
+    "by": "Brian Lough and others",
+    "what": "A collection of projects for the low-cost ESP32 board that has a touch screen built in.",
+    "need": "ESP32 board with a screen",
+    "url": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display"
+  }
+]

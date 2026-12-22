@@ -87,6 +87,7 @@ const ICON = {
   warn: '<path d="M8 2.5 14 13H2L8 2.5ZM8 6.5v3M8 11.2v.1"/>',
   down: '<path d="m4 6 4 4 4-4"/>',
   right: '<path d="M3 8h10M9 4l4 4-4 4"/>',
+  out: '<path d="M6.5 3.5H3.5v9h9v-3M9.5 3.5h3v3M12.5 3.5 7.5 8.5"/>',
   left: '<path d="M13 8H3M7 4 3 8l4 4"/>',
   pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
   play: '<path d="M5 3.5v9l7-4.5-7-4.5Z"/>',
@@ -147,7 +148,7 @@ ${notice}<main id="main">
 ${body}
 </main>
 <footer class="foot"><div class="wrap"><div class="about"><p class="brand">${MARK()}Second Build</p><p>Everything here is free to copy, change and sell, under the MIT licence.</p><p>This page is ${size}. Pages you open are kept for when you have no internet.</p></div>
-<nav aria-label="Projects"><h2>Projects</h2><a href="${home}#projects">All projects</a><a href="${home}#status">Who has built what</a><a href="${home}#just-the-board">Just the board</a></nav>
+<nav aria-label="Projects"><h2>Projects</h2><a href="${home}#projects">All projects</a><a href="${home}#status">Who has built what</a><a href="${home}#just-the-board">Just the board</a><a href="${home}#elsewhere">By other people</a></nav>
 <nav aria-label="Take part"><h2>Take part</h2><a href="${report()}">Tell us about your build</a><a href="${home}#add">Add a project</a><a href="${REPO}/issues/new/choose">Ask a question</a></nav>
 <nav aria-label="Source"><h2>Source</h2><a href="${REPO}">GitHub</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Guide for contributors</a><a href="${REPO}/blob/main/LICENSE">MIT licence</a></nav></div></footer>
 <script src="${up}${js}" defer></script>
@@ -190,6 +191,9 @@ const inGrid = [...projects].sort((a, b) => b.stage - a.stage || a.order - b.ord
 const tile = `<a class="card tile" href="#add" data-tile><span>${ic("cube", 24)}<strong>Add a project</strong><span class="line">One folder with the parts, the steps, your code and four pictures.</span></span></a>`;
 const chip = (id, label, n, more = "") => (id !== "all" && (!n || n === projects.length) ? "" : `<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === "all"}"${more}>${label} <span>${n}</span></button>`);
 const tagged = (t) => projects.filter((p) => p.tags.includes(t)).length;
+// Projects by other people. They are not ours and not tested by us: the page says so, and every link leaves the site.
+const elsewhere = JSON.parse(read("site/elsewhere.json"));
+const other = (e) => `<li><a href="${esc(e.url)}" rel="noopener"><b>${esc(e.name)}${ic("out", 14)}</b><span class="small muted">${esc(e.what)}</span><span class="small need">${ic("cube", 14)}${esc(e.need)}<span class="by">by ${esc(e.by)}</span></span></a></li>`;
 
 page("index.html", {
   title: "Second Build: small machines for real problems", up: "",
@@ -208,9 +212,11 @@ ${slides.map(slide).join("\n")}</ul>
 <div class="cards">
 ${inGrid.map((p) => card(p)).join("\n")}
 ${tile}</div><p class="none muted" hidden>No project matches. <button type="button" class="linkish" data-clear>Show all projects</button></p></div></section>
-<section class="band"><div class="wrap"><h2>How a project gets finished</h2><p class="muted">A design is not finished until someone else has built it. Every project shows its stage.</p>
+<section class="band" id="elsewhere"><div class="wrap"><div class="sechead"><div><h2>Good projects by other people</h2><p class="muted small">${elsewhere.length} projects with the same idea: a ready-made board, and the software does the work. They are not ours and we have not built them. Each link goes to the makers' own page.</p></div></div>
+<ul class="others">${elsewhere.map(other).join("\n")}</ul></div></section>
+<section class="band ground"><div class="wrap"><h2>How a project gets finished</h2><p class="muted">A design is not finished until someone else has built it. Every project shows its stage.</p>
 <ol class="ladder">${STAGES.map((s, i) => `<li>${bar(i + 1)}<span class="small muted">Stage ${i + 1}</span><b>${s}</b><p class="small muted">${STAGE_TEXT[i]}</p></li>`).join("")}</ol></div></section>
-<section class="band ground" id="status"><div class="wrap"><h2>${anyBuilt ? "Who has built what" : "Who has built what: nobody yet"}</h2><p class="muted">This table changes when someone sends a build report. Reports that say it failed count too.</p>
+<section class="band" id="status"><div class="wrap"><h2>${anyBuilt ? "Who has built what" : "Who has built what: nobody yet"}</h2><p class="muted">This table changes when someone sends a build report. Reports that say it failed count too.</p>
 <div class="box"><table class="built"><thead><tr><th scope="col">Project</th><th scope="col">Stage</th><th scope="col">Tests passed</th><th scope="col">Builds reported</th><th scope="col"><span class="hide">Report</span></th></tr></thead><tbody>
 ${projects.map((p) => `<tr><th scope="row"><a href="${p.slug}/">${esc(p.name)}</a></th><td data-label="Stage">${bar(p.stage)}${STAGES[p.stage - 1]}</td><td data-label="Tests passed">${p.passed} of ${p.tests.length}</td><td data-label="Builds reported">${p.builds || "None yet"}</td><td><a href="${report(p)}">Report your build</a></td></tr>`).join("\n")}
 </tbody></table></div></div></section>

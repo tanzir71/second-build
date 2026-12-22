@@ -13,6 +13,17 @@ const check = (good, message) => { checks++; if (!good) wrong.push(message); };
 const NEED = ["slug", "order", "name", "line", "version", "facts", "costNote", "alt", "why", "does", "limits", "safety", "partGroups", "parts", "tools", "wiring", "steps", "problems", "tests", "log", "sources", "prices", "code"];
 const COLOURS = ["red", "black", "yellow", "blue", "green", "orange", "purple", "white"];
 
+// the list of projects by other people: each needs a name, a line, what to buy, who made it and a web address
+{
+  const others = JSON.parse(text("site", "elsewhere.json"));
+  check(Array.isArray(others) && others.length > 0, "site/elsewhere.json: the list is empty");
+  for (const e of others) {
+    for (const f of ["name", "by", "what", "need", "url"]) check(typeof e[f] === "string" && e[f].trim().length > 0, `site/elsewhere.json: "${e.name}" has no "${f}"`);
+    check(/^https:\/\//.test(e.url || ""), `site/elsewhere.json: "${e.name}" needs an https address`);
+  }
+  check(new Set(others.map((e) => e.url)).size === others.length, "site/elsewhere.json: one address is there twice");
+}
+
 for (const dir of readdirSync(at("projects"))) {
   if (!existsSync(at("projects", dir, "project.json"))) continue;
   const p = JSON.parse(text("projects", dir, "project.json")), say = (m) => `${dir}: ${m}`;

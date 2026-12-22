@@ -28,6 +28,8 @@ The guides are written for places where parts are hard to get, money is short an
 | [Clip Box](projects/clip-box) | Carries a link or a note from your phone to your computer and back. Paste it on one, copy it on the other. No account and no cloud. | 1 board | $4 to $7 | Tested on a computer |
 <!-- /projects -->
 
+The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. That list is `site/elsewhere.json`.
+
 ## Read this first
 
 **Nobody has built any of these on real hardware yet.** They are concepts, worked out as far as a computer allows. The firmware compiles, the logic has tests, and the moving parts of the bolt drive were checked on a computer for 15 sizes of bolt. That does not show that they work on your table. The pictures are drawn by a program. They are not photos.

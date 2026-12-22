@@ -150,6 +150,15 @@ input:checked { background: var(--made) url("data:image/svg+xml,%3Csvg xmlns='ht
 .chip[aria-pressed=true] span { color: var(--on-bar-muted); }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; color: var(--ink); }
+.others { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.others a { display: grid; gap: 4px; height: 100%; align-content: start; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+.others a:hover { border-color: var(--line-strong); text-decoration: none; }
+.others a:hover b { text-decoration: underline; text-decoration-thickness: 1px; }
+.others b { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.others b svg { color: var(--muted); flex: none; }
+.others .need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-weight: 600; }
+.others .need svg { color: var(--made); flex: none; }
+.others .by { margin-left: auto; font-weight: 400; color: var(--muted); }
 .card:hover { border-color: var(--line-strong); text-decoration: none; }
 .card:hover strong { text-decoration: underline; text-decoration-thickness: 1px; }
 .shot { display: block; position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--picture); }
@@ -367,6 +376,7 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-conten
 
 @media (min-width: 640px) {
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .others { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .top .wide { display: inline; }
   .pact .button + .button { display: inline-flex; }
   .jump { display: flex; }
@@ -416,6 +426,7 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-conten
 }
 @media (min-width: 1000px) {
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .others { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pgrid, .columns, .work { grid-template-columns: minmax(0, 792fr) minmax(0, 368fr); column-gap: 40px; }
   .band > .columns, .band > .work { padding-top: 40px; padding-bottom: 96px; }
   .work { row-gap: 20px; align-items: start; }

@@ -15,11 +15,12 @@ Edit `projects/<name>/project.json`, not the README next to it. The README and t
 1. Copy the folder of the project that is closest to yours and change its name. Use small letters and dashes.
 2. Fill in `project.json`. The fields are explained below.
 3. Put a `hero` and an `exploded` picture in `images/`, both 1200 x 900 as `.webp`, and a 640 x 480 version of each that ends in `-small`. Photos of a real build are best. If you draw them, say so. `tools/render/draw.py` shows how the newer ones were drawn, with no 3D program.
-4. If your board serves a web page, keep the page as its own file and add it to `tools/embed.mjs`. That packs it into the firmware, so there is one source.
+4. If your board serves a web page, keep it as `page/index.html`. `node tools/embed.mjs` finds it and packs it into the firmware, so there is one source. Add `test/state.json` with a made-up answer for `api/state`, and `node tools/mock.mjs` shows the page with no board.
 5. Run `node site/build.mjs` and `node tools/check.mjs`. Commit `docs/` too.
 
 What we ask of a project:
 
+- It needs no soldering. Wires go under screws, into levers or onto pins. The check refuses a project without `"noSolder": true`.
 - It is useful to someone with little money, and the parts can be bought or salvaged in more than one country.
 - Every step ends with a check that the builder can do without extra equipment, and says what to do if it fails.
 - It says what it cannot do, and what can hurt someone.
@@ -44,9 +45,14 @@ What we ask of a project:
 | `prices`, `sources`, `code`, `log` | Real prices with links, sources and what you used from them, files with a description, versions |
 | `notes`, `reports` | Optional. Extra sections with `title` and `text`. Links to build reports |
 | `topics`, `caption` | Optional. A few words shown on the picture, and the line under it. Say there if the picture is drawn |
-| `noSolder`, `offline` | Optional. `true` when nothing has to be soldered, and when it works with no internet. Both become filters on the home page |
+| `noSolder` | Has to be `true`: nothing is soldered |
+| `offline` | Optional. `true` when it works with no internet. It becomes a filter on the home page |
 | `featured` | Optional. `true` puts the project among the ones that take turns at the top of the home page. The first six by `order` are shown |
 | `app` | Optional, for a project that is a web page itself: `{ "path": "app", "label": "Open the page" }`. The folder is copied to the site and gets a button |
+
+## Point to a project by someone else
+
+The home page has a list of good projects that are not ours. To add one, add an entry to `site/elsewhere.json`: its name, who made it, one line on what it does, what to buy, and the address of its own page. Only projects that run on a ready-made board, and none whose main use is to attack other people's devices or networks.
 
 ## Writing
 

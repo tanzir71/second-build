@@ -117,6 +117,7 @@ class Bell {
   }
 
   bool quiet(uint32_t ms) const { return heard ? ms - heardAt >= QUIET_MS : ms >= QUIET_MS; }
+  bool heardYet() const { return heard; }                             // has the other side said anything since we started?
   bool isRinging() const { return ringing; }
   bool wasHeard() const { return state == HEARD; }
   bool nobodyAnswered() const { return state == NOBODY; }

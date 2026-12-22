@@ -51,7 +51,7 @@ void usbCommand(String c) {
   c.trim();
   if (c == "status") {
     Serial.printf("house number %d, radio channel %d, this board %08lx\nthe other side: %s\n", HOUSE_NUMBER, RADIO_CHANNEL, (unsigned long)myId,
-                  door->quiet(millis()) ? "SILENT" : "heard in the last 35 seconds");
+                  !door->heardYet() ? "not heard since this board started" : door->quiet(millis()) ? "SILENT for more than 35 seconds" : "heard in the last 35 seconds");
   } else if (c == "ring") {
     door->press(millis());
     Serial.println("Ringing the other side.");
@@ -78,6 +78,9 @@ void setup() {
   myId = (uint32_t)(mac >> 16) ^ (uint32_t)mac;   // different on every board
   door = new bell::Bell(HOUSE_NUMBER, myId, (uint16_t)esp_random());
   const bool ok = startRadio();
+  digitalWrite(PIN_BUZZER, BUZZER_ON);   // one short beep, so you hear that the buzzer is wired the right way
+  delay(120);
+  digitalWrite(PIN_BUZZER, !BUZZER_ON);
   Serial.printf("\nCall Bell, house number %d, this board %08lx.\n%s\n", HOUSE_NUMBER, (unsigned long)myId,
                 ok ? "Press BOOT to ring the other side. Send \"status\" to see more." : "The radio did not start. Unplug the board and plug it in again.");
 }

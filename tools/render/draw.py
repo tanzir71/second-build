@@ -1,9 +1,10 @@
 """Draws the project pictures without Blender.
 
     python tools/render/draw.py door-hand        hero and exploded view, large and small
-    python tools/render/draw.py all
+    python tools/render/draw.py all              door-hand, dry-jar, power-log, call-bell
+    python tools/render/draw.py call-bell --to some/folder     previews as PNG, the project is not touched
 
-Needs: numpy, trimesh, shapely, Pillow.  (scene.py in this folder does the same job with Blender, for the older projects.)
+Needs: numpy, trimesh, shapely, Pillow.  (scene.py in this folder does the same job with Blender, for Pond Watch and Ask Box.)
 
 How it works: every part is a mesh of triangles. They are projected through a camera and filled in
 with a depth buffer, so nearer parts cover farther ones. Light is one lamp plus a soft fill. Parts

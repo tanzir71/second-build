@@ -12,6 +12,8 @@ The guides are written for places where parts are hard to get, money is short an
 | [Door Hand](projects/door-hand) | Slides the bolt you already have on the inside of your door, from a button or your phone. Your hand still works it | $31 to $67 | Tested on a computer |
 | [Ask Box](projects/ask-box) | A child holds a button and asks. A program on a computer at home answers, and nothing leaves the house | $17 to $46, computer extra | Tested on a computer |
 | [Dry Jar](projects/dry-jar) | Tells you if paddy or seed is dry enough to store. One small thermometer, a jar and a web page. No soldering | $7 to $8 | Tested on a computer |
+| [Power Log](projects/power-log) | Writes down every power cut: when the power went and for how long. One board on a phone charger. No soldering | $4 to $7 | Tested on a computer |
+| [Call Bell](projects/call-bell) | Press a button at the gate or by a bed, and a bell rings in another room. Two boards that talk by radio. No soldering | $9 to $18, chargers extra | Tested on a computer |
 
 ## Read this first
 
@@ -36,6 +38,7 @@ To change something, edit `projects/*/project.json` or `site/`, then:
 ```sh
 node site/build.mjs      # writes docs/ and the README of each project. Needs Node 18, no packages
 node tools/check.mjs     # finds missing files, wrong pins and dead links
+node tools/embed.mjs     # after a change to a page that a board serves: packs it into the firmware
 ```
 
 The design was made in Figma first. `design/` holds the first version of the pages as pictures, and its colours, spaces and type in `tokens.json`. The site has since been redesigned in the same Figma file.
@@ -48,9 +51,11 @@ cd projects/door-hand/test  && g++ -std=c++17 test_bolt.cpp -o /tmp/t && /tmp/t 
 cd projects/door-hand/test  && g++ -std=c++17 test_protocol.cpp -lcrypto -o /tmp/tp && /tmp/tp && node test_remote.mjs /tmp/tp
 cd projects/ask-box/test    && g++ -std=c++17 test_wav.cpp -o /tmp/t && /tmp/t && python3 test_helper.py
 cd projects/dry-jar/test    && node test_dryjar.mjs
+cd projects/power-log/test  && g++ -std=c++17 test_cuts.cpp -o /tmp/t && /tmp/t
+cd projects/call-bell/test  && g++ -std=c++17 test_bell.cpp -o /tmp/t && /tmp/t
 ```
 
-`test_protocol.cpp` needs the OpenSSL headers. The part of `test_remote.mjs` that talks to a real server runs only when Mosquitto is installed. `check_linkage.py` says at its top which packages it needs.
+`test_protocol.cpp` needs the OpenSSL headers. The part of `test_remote.mjs` that talks to a real server runs only when Mosquitto is installed. `check_linkage.py` says at its top which packages it needs. `node projects/power-log/test/mock_board.mjs` starts a pretend Power Log board, to try its page in a browser.
 
 ## Folders
 

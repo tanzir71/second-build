@@ -14,8 +14,9 @@ Edit `projects/<name>/project.json`, not the README next to it. The README and t
 
 1. Copy the folder of the project that is closest to yours and change its name. Use small letters and dashes.
 2. Fill in `project.json`. The fields are explained below.
-3. Put a `hero` and an `exploded` picture in `images/`, both 1200 x 900 as `.webp`, and a 640 x 480 version of each that ends in `-small`. Photos of a real build are best. If you draw them, say so. `tools/render/scene.py` shows how these were made.
-4. Run `node site/build.mjs` and `node tools/check.mjs`. Commit `docs/` too.
+3. Put a `hero` and an `exploded` picture in `images/`, both 1200 x 900 as `.webp`, and a 640 x 480 version of each that ends in `-small`. Photos of a real build are best. If you draw them, say so. `tools/render/draw.py` shows how the newer ones were drawn, with no 3D program.
+4. If your board serves a web page, keep the page as its own file and add it to `tools/embed.mjs`. That packs it into the firmware, so there is one source.
+5. Run `node site/build.mjs` and `node tools/check.mjs`. Commit `docs/` too.
 
 What we ask of a project:
 
@@ -42,6 +43,10 @@ What we ask of a project:
 | `tests` | `what`, `how`, `state`: `pass` or `open` |
 | `prices`, `sources`, `code`, `log` | Real prices with links, sources and what you used from them, files with a description, versions |
 | `notes`, `reports` | Optional. Extra sections with `title` and `text`. Links to build reports |
+| `topics`, `caption` | Optional. A few words shown on the picture, and the line under it. Say there if the picture is drawn |
+| `noSolder`, `offline` | Optional. `true` when nothing has to be soldered, and when it works with no internet. Both become filters on the home page |
+| `featured` | Optional. `true` on one project puts it at the top of the home page |
+| `app` | Optional, for a project that is a web page itself: `{ "path": "app", "label": "Open Dry Jar" }`. The folder is copied to the site and gets a button |
 
 ## Writing
 

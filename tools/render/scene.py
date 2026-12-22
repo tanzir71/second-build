@@ -3,6 +3,8 @@
     pip install bpy && python3 tools/render/scene.py pond-watch hero out.png
 
 Green parts are the ones you make. Everything else is bought or salvaged.
+
+This script draws Pond Watch and Ask Box. The other projects are drawn by draw.py, which needs no Blender.
 """
 import math
 import pathlib
@@ -215,36 +217,6 @@ def pond_watch(ex):
     return dict(target=(52, -2, 38 + 52 * up), dist=600 + 150 * up, az=-60, el=38 - 14 * up, lens=62)
 
 
-def door_hand(ex):
-    up = 1 if ex else 0
-    # the door stands upright: build flat (z = out of the door), then stand it up
-    door = empty((0, 0, 150), (90, 0, 0))
-    paint = mat("door", "#8f9ba1", 0.6)
-    box((300, 420, 36), (60, 0, -19.5), m=paint, bevel=1.5, parent=door)
-    box((96, 132, 3), (0, 0, 0), m=steel(), bevel=2.2, parent=door)          # old rim lock plate
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            cyl(8, 2, (sx * 40, sy * 57, 2.2), m=steel(), bevel=0.6, parent=door)
-    box((34, 9, 16), (0, 0, 8), m=steel(), bevel=2, parent=door)             # thumb turn
-    stl("door-hand/cad/hand_wheel.stl", (0, 0, 1 + 34 * up), (0, 0, 90 if ex else 0), parent=door)
-    stl("door-hand/cad/fork.stl", (0, 0, 36.5 + 78 * up), (180, 0, 45), parent=door)
-    stl("door-hand/cad/bridge.stl", (0, 0, 1.5 + 128 * up), parent=door)
-    servo((0, 0, 52.6 + 182 * up), parent=door)
-    if not ex:
-        # control box beside it
-        c = empty((128, 8, 0), parent=door)
-        box((66, 98, 28), (0, 0, 15), m=shell(), bevel=4, parent=c)
-        cyl(22, 4, (0, -26, 30), m=steel(), bevel=0.8, parent=c)
-        cyl(17, 7, (0, -26, 31), m=white(), bevel=1.4, parent=c)
-        cyl(4, 2, (0, 24, 29.4), m=mat("led", "#4fbf8f", 0.4, emit=2.0), bevel=0.5, parent=c)
-        wire([(8, 34, 70), (34, 60, 52), (70, 62, 16), (98, 40, 14)], "#23282b", 4, door)
-        # reed switch and cable by the wheel
-        box((26, 9, 7), (-46, 0, 5.5), m=white(), bevel=1, parent=door)
-        wire([(-46, 5, 5), (-54, 40, 4), (-40, 82, 4), (20, 90, 4), (90, 74, 5), (112, 58, 8)], "#e8eaea", 2.6, door)
-        return dict(target=(48, -30, 150), dist=600, az=-62, el=16, lens=62)
-    return dict(target=(10, -110, 156), dist=760, az=-28, el=20, lens=60)
-
-
 def ask_box(ex):
     up = 1 if ex else 0
     g = empty((0, 0, 59), (90, 0, 0))         # stands on its base, front towards -y
@@ -280,7 +252,7 @@ def ask_box(ex):
     return dict(target=(0, 6, 60), dist=690, az=-32, el=22, lens=62)
 
 
-SCENES = {"pond-watch": pond_watch, "door-hand": door_hand, "ask-box": ask_box}
+SCENES = {"pond-watch": pond_watch, "ask-box": ask_box}
 
 
 def render(name, view, out, w=1600, h=1200, samples=96):

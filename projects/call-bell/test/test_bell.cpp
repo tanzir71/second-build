@@ -263,6 +263,7 @@ int main() {
     CHECK(!gate.quiet(air.ms));
 
     Bell lonely(1, 0xF);                            // a board that never hears anyone
+    CHECK(!lonely.heardYet() && gate.heardYet());
     CHECK(!lonely.quiet(1000));
     CHECK(lonely.quiet(QUIET_MS));
   }

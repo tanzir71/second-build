@@ -72,7 +72,7 @@
       const need = missing(core), got = core.length - need.length;
       $(".total", list).textContent = need.length ? range(...sum(need)) : "Nothing";
       $(".meter i", list).style.width = `${(got / core.length) * 100}%`;
-      $("[data-ticked]", list).textContent = need.length ? `${got} of ${core.length} parts ticked. ${need.length} still to buy.` : "You have all of the main parts.";
+      $("[data-ticked]", list).textContent = need.length ? `${got} of ${core.length} ${core.length === 1 ? "part" : "parts"} ticked. ${need.length} still to buy.` : "You have all of the main parts.";
       button.hidden = !missing().length;
     };
     for (const r of rows) {
@@ -128,7 +128,7 @@
     const have = $("[data-have]");
     if (have) {
       const core = have.dataset.core.split(" "), got = store(`parts:${have.dataset.project}`).filter((id) => core.includes(id)).length;
-      if (got) have.textContent = `${got} of ${core.length} parts ticked.`;
+      if (got) have.textContent = `${got} of ${core.length} ${core.length === 1 ? "part" : "parts"} ticked.`;
     }
   }
 

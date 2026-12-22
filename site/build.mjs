@@ -61,7 +61,8 @@ for (const p of projects) {
   const all = Object.values(bytes).reduce((s, n) => s + n, 0);
   p.langs = Object.entries(bytes).sort((a, b) => b[1] - a[1]).map(([name, n]) => [name, Math.round((n / all) * 1000) / 10]);
 }
-const featured = projects.find((p) => p.featured) || projects[0];
+// The home page opens with a few projects that take turns. "featured": true puts a project among them.
+const slides = ((f) => (f.length >= 3 ? f : projects).slice(0, 6))(projects.filter((p) => p.featured));
 const anyBuilt = projects.some((p) => p.stage > 2);
 
 // ---------- shared pieces ----------
@@ -86,6 +87,9 @@ const ICON = {
   warn: '<path d="M8 2.5 14 13H2L8 2.5ZM8 6.5v3M8 11.2v.1"/>',
   down: '<path d="m4 6 4 4 4-4"/>',
   right: '<path d="M3 8h10M9 4l4 4-4 4"/>',
+  left: '<path d="M13 8H3M7 4 3 8l4 4"/>',
+  pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',
+  play: '<path d="M5 3.5v9l7-4.5-7-4.5Z"/>',
   plug: '<path d="M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0V5ZM8 11v3"/>',
   book: '<path d="M8 4.2C6.5 3 4.5 2.8 2.5 3v9.2c2-.2 4 0 5.5 1.2 1.5-1.2 3.5-1.4 5.5-1.2V3c-2-.2-4 0-5.5 1.2ZM8 4.2v9.2"/>',
   list: '<path d="m2.5 4.5 1 1 2-2M2.5 10.5l1 1 2-2M8 4.5h5.5M8 10.5h5.5"/>',
@@ -180,6 +184,8 @@ const words = (p) => esc([p.name, p.line, ...(p.topics || [])].join(" ").toLower
 const card = (p, more = "") => `<a class="card" href="${p.slug}/" data-tags="${p.tags.join(" ")}" data-text="${words(p)}"${more}><span class="shot">${picture(p, "hero", "", "(min-width: 1240px) 230px, (min-width: 1000px) 24vw, (min-width: 640px) 32vw, 48vw")}<span class="pill onpic">${esc(p.needs)}</span></span>
 <span class="body"><strong>${esc(p.name)}</strong><span class="line">${esc(p.line)}</span>
 <span class="facts">${bar(p.stage)}<span class="hide">Stage ${p.stage} of 4: ${STAGES[p.stage - 1]}. </span><b>${range(p.cost)}</b><span class="when">${esc(p.facts.time.split(",")[0])}</span></span></span></a>`;
+const slide = (p, i) => `<li class="slide"><a class="feature" href="${p.slug}/">${picture(p, "hero", "", "(min-width: 900px) 560px, 100vw", i === 0)}<span class="body"><span class="label"><span class="hide">Project ${i + 1} of ${slides.length}. </span>${esc(p.needs)} · no soldering</span><strong>${esc(p.name)}</strong><span class="line">${esc(p.line)}</span>${bar(p.stage)}
+<span class="meta"><span>${STAGES[p.stage - 1]} · ${range(p.cost)} · ${esc(p.facts.time)}</span><span class="go">See the project${ic("right")}</span></span></span></a></li>`;
 const inGrid = [...projects].sort((a, b) => b.stage - a.stage || a.order - b.order);
 const tile = `<a class="card tile" href="#add" data-tile><span>${ic("cube", 24)}<strong>Add a project</strong><span class="line">One folder with the parts, the steps, your code and four pictures.</span></span></a>`;
 const chip = (id, label, n, more = "") => (id !== "all" && (!n || n === projects.length) ? "" : `<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === "all"}"${more}>${label} <span>${n}</span></button>`);
@@ -192,13 +198,15 @@ page("index.html", {
   body: `<section class="hero"><div class="wrap"><div class="pitch"><h1>Small machines for real problems, with plans anyone can follow.</h1>
 <p class="lead">Every project has its parts list, build steps, code and tests. None of them needs a soldering iron. Each one also shows how far it has really got, from a first design to a build that a second person repeated.</p>
 <p class="actions"><a class="button big" href="#projects">Browse the projects${ic("down")}</a><a class="button second big" href="#add">Add a project</a></p></div>
-<a class="feature" href="${featured.slug}/">${picture(featured, "hero", "", "(min-width: 900px) 560px, 100vw", true)}<span class="body"><span class="label">The project we most want built</span><strong>${esc(featured.name)}</strong><span class="line">${esc(featured.line)}</span>${bar(featured.stage)}
-<span class="meta"><span>${STAGES[featured.stage - 1]} · ${range(featured.cost)} · ${esc(featured.facts.time)}</span><span class="go">See the project${ic("right")}</span></span></span></a></div></section>
+<div class="car" data-car role="group" aria-roledescription="carousel" aria-label="Projects to start with"><ul class="track">
+${slides.map(slide).join("\n")}</ul>
+<div class="carnav" hidden><button type="button" class="carbtn" data-prev aria-label="The project before">${ic("left")}</button><span class="dots">${slides.map((p, i) => `<button type="button" data-go="${i}" aria-label="${esc(p.name)}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</span>
+<button type="button" class="carbtn" data-pause aria-label="Stop the projects from changing"><span class="playing">${ic("pause")}</span><span class="paused">${ic("play")}</span></button><button type="button" class="carbtn" data-next aria-label="The next project">${ic("right")}</button></div></div></div></section>
 <section class="stats" aria-label="In numbers"><dl class="wrap"><div><dt>${plural(projects.length, "project").split(" ")[1]}</dt><dd class="made">${projects.length}</dd></div><div><dt>need only the board</dt><dd>${tagged("bare")}</dd></div><div><dt>for the cheapest build</dt><dd>${usd(Math.min(...projects.map((p) => p.cost[0])))}</dd></div><div><dt>built on real hardware so far</dt><dd>${projects.filter((p) => p.stage > 2).length}</dd></div></dl></section>
 <section class="band ground" id="projects"><div class="wrap"><div class="sechead"><div><h2>Projects</h2><p class="muted small">Nothing here needs soldering. The ones closest to finished come first.</p></div>
 <div class="chips" role="group" aria-label="Show" hidden>${chip("all", "All", projects.length)}${chip("bare", "Just the board", tagged("bare"), ' id="just-the-board"')}${chip("offline", "Works with no internet", tagged("offline"))}${chip("cheap", "$10 or less", tagged("cheap"))}</div></div>
 <div class="cards">
-${inGrid.map((p) => card(p, p === featured ? " data-featured hidden" : "")).join("\n")}
+${inGrid.map((p) => card(p)).join("\n")}
 ${tile}</div><p class="none muted" hidden>No project matches. <button type="button" class="linkish" data-clear>Show all projects</button></p></div></section>
 <section class="band"><div class="wrap"><h2>How a project gets finished</h2><p class="muted">A design is not finished until someone else has built it. Every project shows its stage.</p>
 <ol class="ladder">${STAGES.map((s, i) => `<li>${bar(i + 1)}<span class="small muted">Stage ${i + 1}</span><b>${s}</b><p class="small muted">${STAGE_TEXT[i]}</p></li>`).join("")}</ol></div></section>

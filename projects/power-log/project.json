@@ -1,6 +1,7 @@
 {
   "slug": "power-log",
   "order": 5,
+  "featured": true,
   "name": "Power Log",
   "line": "Writes down every power cut: when the power went and for how long. One board on a phone charger.",
   "version": "0.1",

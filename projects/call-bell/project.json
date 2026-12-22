@@ -1,6 +1,7 @@
 {
   "slug": "call-bell",
   "order": 6,
+  "featured": true,
   "name": "Call Bell",
   "line": "Press a button at the gate or by a bed, and a bell rings in another room. Two boards that talk by radio, with no Wi-Fi and no wire between them.",
   "version": "0.1",

@@ -1,6 +1,7 @@
 {
  "slug": "ask-box",
  "order": 3,
+ "featured": true,
  "name": "Ask Box",
  "line": "A child holds the button and asks. A computer at home answers, and nothing leaves the house.",
  "version": "0.2",

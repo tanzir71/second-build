@@ -1,6 +1,7 @@
 {
   "slug": "door-hand",
   "order": 2,
+  "featured": true,
   "name": "Door Hand",
   "line": "Slides the bolt you already have on the inside of your door, from a button or from your phone. Your hand still works it.",
   "version": "0.2",

@@ -34,8 +34,7 @@
       let n = 0;
       for (const c of cards) {
         const fits = (tag === "all" || c.dataset.tags.split(" ").includes(tag)) && words.every((w) => c.dataset.text.includes(w));
-        // The featured project already stands at the top of the page, so it only joins the list when you filter.
-        c.hidden = !fits || (plain && "featured" in c.dataset);
+        c.hidden = !fits;
         if (fits) n++;
       }
       if (tile) tile.hidden = !plain;
@@ -57,6 +56,38 @@
     q.value = new URLSearchParams(location.search).get("q") || "";
     fromLink();
     show();
+  }
+
+  // the projects at the top of the home page: arrows, dots, and a slow change by itself
+  const car = $("[data-car]");
+  if (car) {
+    const track = $(".track", car), slides = $$(".slide", car), dots = $$("[data-go]", car), pause = $("[data-pause]", car);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let at = 0, timer = 0, playing = false;
+    const left = (i) => slides[i].offsetLeft - slides[0].offsetLeft;
+    const go = (i) => track.scrollTo({ left: left((i + slides.length) % slides.length), behavior: still ? "auto" : "smooth" });
+    const mark = () => {
+      const x = track.scrollLeft;
+      at = slides.reduce((best, s, i) => (Math.abs(left(i) - x) < Math.abs(left(best) - x) ? i : best), 0);
+      dots.forEach((d, i) => (i === at ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
+    };
+    const play = (on) => {
+      playing = on;
+      clearInterval(timer);
+      // It waits while you point at it or have it in focus, and while the page is in the background.
+      if (on) timer = setInterval(() => { if (!document.hidden && !car.matches(":hover, :focus-within")) go(at + 1); }, 6000);
+      car.dataset.playing = String(on);
+      pause.setAttribute("aria-label", on ? "Stop the projects from changing" : "Let the projects change by themselves");
+    };
+    car.classList.add("on");
+    $(".carnav", car).hidden = slides.length < 2;
+    track.addEventListener("scroll", mark, { passive: true });
+    track.addEventListener("touchstart", () => play(false), { passive: true });
+    $("[data-prev]", car).addEventListener("click", () => { play(false); go(at - 1); });
+    $("[data-next]", car).addEventListener("click", () => { play(false); go(at + 1); });
+    dots.forEach((d, i) => d.addEventListener("click", () => { play(false); go(i); }));
+    pause.addEventListener("click", () => play(!playing));
+    play(!still && slides.length > 1);
   }
 
   // parts

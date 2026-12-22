@@ -45,7 +45,7 @@ What we ask of a project:
 | `notes`, `reports` | Optional. Extra sections with `title` and `text`. Links to build reports |
 | `topics`, `caption` | Optional. A few words shown on the picture, and the line under it. Say there if the picture is drawn |
 | `noSolder`, `offline` | Optional. `true` when nothing has to be soldered, and when it works with no internet. Both become filters on the home page |
-| `featured` | Optional. `true` on one project puts it at the top of the home page |
+| `featured` | Optional. `true` puts the project among the ones that take turns at the top of the home page. The first six by `order` are shown |
 | `app` | Optional, for a project that is a web page itself: `{ "path": "app", "label": "Open the page" }`. The folder is copied to the site and gets a button |
 
 ## Writing

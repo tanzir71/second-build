@@ -1,7 +1,7 @@
 // Puts each phone page into its firmware, so there is one source for both.
 //   node tools/embed.mjs          writes every page.h
 //   node tools/embed.mjs --check  fails when a page.h is out of date
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../projects/${path}`, import.meta.url), "utf8");
 const pages = [
@@ -15,8 +15,15 @@ const pages = [
       return page;
     },
   },
-  { from: "page/index.html", to: "power-log/firmware/power_log/page.h", page: () => read("power-log/page/index.html") },
 ];
+// Every other project that has page/index.html and one firmware folder gets that page packed into it.
+for (const slug of readdirSync(new URL("../projects/", import.meta.url)).sort()) {
+  const here = new URL(`../projects/${slug}/`, import.meta.url);
+  if (slug === "door-hand" || !existsSync(new URL("page/index.html", here)) || !existsSync(new URL("firmware/", here))) continue;
+  const sketches = readdirSync(new URL("firmware/", here));
+  if (sketches.length !== 1) throw new Error(`${slug}: expected one folder in firmware/`);
+  pages.push({ from: "page/index.html", to: `${slug}/firmware/${sketches[0]}/page.h`, page: () => read(`${slug}/page/index.html`) });
+}
 
 let stale = 0;
 for (const p of pages) {
@@ -25,7 +32,7 @@ for (const p of pages) {
   const out = `// Made by tools/embed.mjs from ${p.from}. Do not edit here.\n#pragma once\nstatic const char PAGE[] PROGMEM = R"PAGE(` + page + ')PAGE";\n';
   const file = new URL(`../projects/${p.to}`, import.meta.url);
   if (process.argv[2] !== "--check") writeFileSync(file, out);
-  else if (readFileSync(file, "utf8") !== out) { console.error(`${p.to} is out of date: run node tools/embed.mjs`); stale++; }
+  else if (!existsSync(file) || readFileSync(file, "utf8") !== out) { console.error(`${p.to} is out of date: run node tools/embed.mjs`); stale++; }
 }
 if (process.argv[2] === "--check") {
   if (stale) process.exit(1);

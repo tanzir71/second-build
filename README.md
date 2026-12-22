@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-17 projects. None of them needs a soldering iron.
+19 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -28,6 +28,8 @@ The guides are written for places where parts are hard to get, money is short an
 | [Clip Box](projects/clip-box) | Carries a link or a note from your phone to your computer and back. Paste it on one, copy it on the other. No account and no cloud. | 1 board | $4 to $7 | Tested on a computer |
 | [Luck Miner](projects/luck-miner) | Mines Bitcoin on its own, as a lottery ticket that costs a few taka of electricity a year. It shows its true odds, which are close to zero. | 1 board | $4 to $7 | Tested on a computer |
 | [Find Tag](projects/find-tag) | A tracker for your own bag, bike or car. iPhones that pass by report where it is, and only your key can read the answer. | 1 board | $4 to $7 | Tested on a computer |
+| [Plant Water](projects/plant-water) | Waters one pot when its soil is dry. It stops by itself when the water does not arrive, so an empty tank or a fallen tube does no harm. | 9 parts | $9 to $22 | Tested on a computer |
+| [Time Switch](projects/time-switch) | Switches a low-voltage lamp, fan or pump on and off at the times you set. No app, no account, no cloud. | 3 parts | $5 to $11 | Tested on a computer |
 <!-- /projects -->
 
 The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. That list is `site/elsewhere.json`.

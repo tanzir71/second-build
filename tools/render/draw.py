@@ -726,11 +726,161 @@ def find_tag(ex):
     return s.render(eye=(10, -640, 500), target=(0, 50, 58), fov=30)
 
 
+# ---------------------------------------------------------------- parts for the projects with a relay
+GREEN, SOIL, CLAY, TUBE, ORANGE = rgb("#3f8f5a"), rgb("#4a3628"), rgb("#b5653a"), rgb("#cdd6da"), rgb("#e8792b")
+
+
+def relay(s, m):
+    """A relay module. Three pins at -x, three screws at +x. Returns the ends for the plugs and the screws."""
+    s.add(trimesh.creation.box(extents=(50, 26, 1.6)), rgb("#1f3d6b"), at(m, (0, 0, 3.3)))
+    s.add(trimesh.creation.box(extents=(19, 15.5, 15.5)), BLUE, at(m, (2, 0, 11.85)))
+    s.add(trimesh.creation.box(extents=(8, 15.5, 10)), GREEN, at(m, (19.5, 0, 9.1)))
+    plugs, screws = [], []
+    for i in (-1, 0, 1):
+        s.add(trimesh.creation.cylinder(radius=1.5, height=0.5, sections=14), STEEL, at(m, (19.5, 5.08 * i, 14.3)), shadow=False)
+        screws.append(pt(m, (25, 5.08 * i, 8)))
+        s.add(trimesh.creation.box(extents=(7, 0.64, 0.64)), rgb("#c9a94a"), at(m, (-26, 2.54 * i, 5.35)), shadow=False)
+        s.add(trimesh.creation.box(extents=(14, 2.5, 2.5)), DARK, at(m, (-31, 2.54 * i, 5.35)), shadow=False)
+        plugs.append(pt(m, (-38, 2.54 * i, 5.35)))
+    s.add(trimesh.creation.box(extents=(1.8, 1.0, 0.7)), rgb("#35c46a"), at(m, (-14, 8, 4.45)), shadow=False)
+    return plugs, screws
+
+
+def lever(s, xy, turn=0):
+    """A lever connector with three holes. Returns a point in front of its holes."""
+    m = place((xy[0], xy[1], 0), (0, 0, turn))
+    s.add(trimesh.creation.box(extents=(17, 19, 8.5)), rgb("#dfe4e6"), at(m, (0, 0, 4.25)))
+    for i in (-1, 0, 1):
+        s.add(trimesh.creation.box(extents=(4, 12, 2.4)), ORANGE, at(m, (5.4 * i, 2.5, 9.6)), shadow=False)
+    return [pt(m, (5.4 * i, -9.5, 3.5)) for i in (-1, 0, 1)]
+
+
+def soil_sensor(s, m):
+    """A soil sensor: a long thin board. `m` is the middle of its lower end; it points up along z."""
+    s.add(trimesh.creation.box(extents=(23, 1.6, 68)), DARK, at(m, (0, 0, 34)))
+    s.add(trimesh.creation.box(extents=(23, 1.6, 30)), rgb("#2b3336"), at(m, (0, 0, 83)))
+    s.add(trimesh.creation.box(extents=(10, 5, 6)), WHITE, at(m, (0, -2.5, 93)), shadow=False)
+    return pt(m, (0, -4, 96))
+
+
+def pump_part(s, m):
+    s.add(trimesh.creation.cylinder(radius=12, height=33, sections=40), WHITE, at(m, (0, 0, 16.5)))
+    s.add(trimesh.creation.cylinder(radius=3.8, height=14, sections=20), WHITE, at(m, (17, 0, 27), (0, 90, 0)))
+
+
+def pot(s, xy, sensor=True):
+    x, y = xy
+    s.cyl(96, 70, (x, y, 35), CLAY)
+    s.cyl(104, 9, (x, y, 70.5), CLAY)
+    s.cyl(88, 2, (x, y, 75.5), SOIL, shadow=False)
+    s.cyl(4, 70, (x - 8, y + 6, 110), GREEN)
+    for dx, dy, dz, r in ((-8, 6, 150, 17), (-26, 0, 128, 13), (8, 16, 132, 13), (-4, -10, 122, 11)):
+        ball = trimesh.creation.icosphere(2, r)
+        ball.apply_scale((1, 1, 0.55))
+        s.add(ball, GREEN, place((x + dx, y + dy, dz)))
+    return soil_sensor(s, place((x + 24, y - 14, 30))) if sensor else None
+
+
+def jar(s, xy):
+    x, y = xy
+    pump_part(s, place((x, y, 3)))
+    s.cyl(70, 52, (x, y, 28), rgb("#8fc4e8"), alpha=0.45)                     # the water
+    s.cyl(76, 88, (x, y, 44), rgb("#dfeaf0"), alpha=0.25)                     # the glass
+    return (x + 22, y, 30)
+
+
+def plant_page():
+    return phone_page("Plant Water", ["Soil: 48 %"], "#14191b",
+                      ("rows", "Fine", [("Waters below", "35 %"), ("Pump runs", "5 seconds")]),
+                      ("rows", "Waterings", [("6 hours ago", "at 34 %"), ("yesterday", "at 33 %")]))
+
+
+def plant_water(ex):
+    s = Scene()
+    red, black, yellow, orange = rgb("#c8372d"), rgb("#2b2f31"), rgb("#e0b21c"), ORANGE
+    if ex:                                                   # everything to buy, side by side
+        esp32(s, place((-150, 10, 8.5), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(23, 98, 1.6)), DARK, place((-100, 10, 0.8)))
+        s.add(trimesh.creation.box(extents=(10, 6, 5)), WHITE, place((-100, 56, 3.5)), shadow=False)
+        relay(s, place((-50, 10, 0), (0, 0, 90)))
+        pump_part(s, place((2, 0, 0)))
+        ring = [(52 + 26 * math.cos(a), 8 + 26 * math.sin(a), 3) for a in np.radians(np.linspace(0, 340, 40))]
+        s.wire(ring, TUBE, 6)
+        for i in range(2):
+            lever(s, (104 + 26 * i, 8), 0)
+        for i, colour in enumerate((red, black, yellow, red, black, orange)):
+            x = 152 + 9 * i
+            for y in (-34, 52):
+                s.add(trimesh.creation.box(extents=(2.5, 14, 2.5)), DARK, place((x, y, 1.25)), shadow=False)
+            s.wire([(x, -27, 1.25), (x, 45, 1.25)], colour, 1.5)
+        return s.render(eye=(14, -560, 470), target=(14, 8, 8), fov=24)
+
+    m = place((-92, -52, 19), (0, 0, 8))
+    esp32(s, m, light=rgb("#35c46a"))
+    usb_cable(s, m, charger(s, (-196, 40, 0), 20))
+    top = pot(s, (104, 96))
+    out = jar(s, (-28, 122))
+    s.wire(curve(out, (out[0] + 30, out[1], 110), (104 - 40, 96, 130), (104 - 18, 96 - 6, 80), 20), TUBE, 6)    # the tube, from the pump to the pot
+    plugs, screws = relay(s, place((34, -44, 0), (0, 0, 0)))
+    a, b = lever(s, (-30, -112), 180), lever(s, (2, -112), 180)
+    for k, y, colour, dx, lean in ((3, 12.7, yellow, -2.5, (0, 8)), (14, -12.7, red, 0, (4, -8)), (13, -12.7, black, 2.5, (4, -8))):
+        foot = (top[0] + dx * 2, top[1] - 52, 2)                                       # on the table, in front of the pot
+        jumper_leg(s, m, k, y, colour, foot, lean)
+        s.wire(curve(foot, (foot[0], foot[1] - 6, 96), (top[0] + dx, top[1] - 26, top[2] + 22), (top[0] + dx, top[1], top[2]), 14), colour, 1.5)
+    jumper_leg(s, m, 8, 12.7, orange, plugs[2], (4, 8))                                # GPIO 26 to IN
+    jumper_leg(s, m, 14, 12.7, red, a[0], (6, 6))                                      # VIN to connector A
+    jumper_leg(s, m, 13, 12.7, black, b[0], (6, 6))                                    # GND to connector B
+    s.wire(curve(a[1], (a[1][0], a[1][1] + 22, 2), (plugs[0][0] - 20, plugs[0][1], 4), plugs[0], 12), red, 1.5)
+    s.wire(curve(b[1], (b[1][0], b[1][1] + 26, 2), (plugs[1][0] - 26, plugs[1][1], 4), plugs[1], 12), black, 1.5)
+    s.wire(curve(a[2], (a[2][0] + 10, a[2][1] + 40, 2), (screws[1][0] + 40, screws[1][1] - 30, 4), screws[1], 14), red, 1.5)
+    s.wire(curve(screws[2], (screws[2][0] + 40, screws[2][1] + 30, 4), (-28 + 60, 122 - 60, 2), (-28 + 10, 122 - 30, 6), 14), red, 1.5)     # relay to the pump
+    s.wire(curve(b[2], (b[2][0] + 30, b[2][1] + 60, 2), (-28 - 10, 122 - 90, 2), (-28 - 6, 122 - 30, 6), 14), black, 1.5)                   # connector B to the pump
+    phone(s, (150, -74), -14, plant_page())
+    return s.render(eye=(30, -620, 480), target=(10, 20, 30), fov=28)
+
+
+def switch_page():
+    return phone_page("Time Switch", ["On"], "#1f6b52",
+                      ("rows", "Next: off in 3 h 18 min", [("18:00 on", "every day"), ("23:00 off", "every day")]))
+
+
+def time_switch(ex):
+    s = Scene()
+    red, black, yellow = rgb("#c8372d"), rgb("#2b2f31"), rgb("#e0b21c")
+    if ex:                                                   # the three things to buy
+        esp32(s, place((-70, 4, 8.5), (0, 0, 90)))
+        relay(s, place((0, 4, 0), (0, 0, 90)))
+        for i, colour in enumerate((red, black, yellow)):
+            x = 58 + 10 * i
+            for y in (-32, 50):
+                s.add(trimesh.creation.box(extents=(2.5, 14, 2.5)), DARK, place((x, y, 1.25)), shadow=False)
+            s.wire([(x, -25, 1.25), (x, 43, 1.25)], colour, 1.5)
+        return s.render(eye=(0, -400, 340), target=(0, 6, 8), fov=20)
+
+    m = place((-112, -40, 19), (0, 0, 8))
+    esp32(s, m, light=rgb("#35c46a"))
+    usb_cable(s, m, charger(s, (-205, 50, 0), 20))
+    plugs, screws = relay(s, place((14, -34, 0)))
+    jumper_leg(s, m, 8, 12.7, yellow, plugs[2], (4, 8))                               # GPIO 26 to IN
+    jumper_leg(s, m, 14, 12.7, red, plugs[0], (6, 6))                                 # VIN to VCC
+    jumper_leg(s, m, 13, 12.7, black, plugs[1], (6, 6))                               # GND
+    s.add(extrude(rect(-24, -17, 24, 17).buffer(3, 8), 28), DARK, place((-70, 118, 0)))                     # the thing's own power adapter
+    s.add(trimesh.creation.box(extents=(176, 11, 1.6)), WHITE, place((132, 124, 0.8)))                      # a strip of lights
+    for i in range(8):
+        s.add(trimesh.creation.box(extents=(6, 6, 2.2)), rgb("#ffd24a"), place((56 + 21.5 * i, 124, 2.7)), shadow=False)
+    s.wire([(-45, 124, 2), (0, 128, 2), (44, 127, 2)], black, 2.2)                                          # one wire goes straight through
+    s.wire(curve((-45, 112, 2), (-10, 100, 2), (screws[1][0] + 46, screws[1][1] + 6, 4), screws[1], 16), red, 2.2)     # the other one is cut: adapter to COM
+    s.wire(curve(screws[2], (screws[2][0] + 60, screws[2][1] + 30, 4), (30, 96, 2), (44, 121, 2), 16), red, 2.2)      # NO to the lights
+    phone(s, (150, -74), -14, switch_page())
+    return s.render(eye=(30, -620, 480), target=(10, 20, 30), fov=28)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,
-          "luck-miner": luck_miner, "find-tag": find_tag}
+          "luck-miner": luck_miner, "find-tag": find_tag,
+          "plant-water": plant_water, "time-switch": time_switch}
 
 
 def main():

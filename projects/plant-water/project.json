@@ -1,0 +1,663 @@
+{
+  "slug": "plant-water",
+  "order": 19,
+  "name": "Plant Water",
+  "line": "Waters one pot when its soil is dry. It stops by itself when the water does not arrive, so an empty tank or a fallen tube does no harm.",
+  "version": "0.1",
+  "topics": [
+    "Plants",
+    "Water",
+    "ESP32",
+    "Home"
+  ],
+  "noSolder": true,
+  "offline": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Two hours",
+    "skill": "No soldering. Push-on wires, two lever connectors and two screws",
+    "power": "A phone charger, 2 A or more",
+    "internet": "Not needed. Wi-Fi only for the page"
+  },
+  "costNote": "for the parts to buy. The cable, the charger, a jar and a saucer are at home.",
+  "alt": {
+    "hero": "A plant in a clay pot, with a dark soil sensor standing in the soil. Next to it a glass jar of water with a small white pump in it. A clear tube runs from the pump over the rim into the pot. In front lie an ESP32 board on a USB cable to a white charger, a blue relay module, and two small connectors with orange levers, joined by thin red, black, yellow and orange wires. A phone shows a page called Plant Water: Soil 48 %, fine, waters below 35 %, pump runs 5 seconds, and the last two waterings.",
+    "exploded": "The parts side by side: an ESP32 board, a long dark soil sensor, a blue relay module, a small white pump, a coil of clear tube, two connectors with orange levers, and six jumper wires."
+  },
+  "why": [
+    "A pot on a balcony dries out in two hot days. A week away from home is enough to lose a plant.",
+    "Ready-made watering sets work on a timer. A timer waters in the rain and waters a pot that is still wet. This one measures the soil and waters only when it is dry.",
+    "The usual home-made version has a fault: when the tank is empty or the tube falls out, it pumps again and again. Ours looks at the soil after each watering. If three waterings in a row change nothing, it stops and tells you."
+  ],
+  "does": [
+    "Reads the soil once a second and takes the middle of nine readings, so one jump does not start the pump.",
+    "Runs the pump for a few seconds when the soil is below the level you set. Then it waits, so the water can spread.",
+    "Looks twenty minutes later whether the soil got wetter. After three waterings that did not, it stops until you say: go on.",
+    "Never waters more often than you allow: a shortest time between two waterings, and a most for 24 hours.",
+    "Does not water at all while the sensor gives no reading, and not before you have shown it dry and wet.",
+    "Works with no Wi-Fi and no internet. With Wi-Fi it has a page with the soil now, the last 24 hours and the last waterings.",
+    "Waters by hand from the page, or when you hold the BOOT button for one second.",
+    "Switches the pump off by a second clock inside the chip, even if the program is stuck."
+  ],
+  "limits": [
+    "Nobody has run it on a real board yet. The rules are checked on a computer. The pump, the sensor and the wiring are not.",
+    "The pump takes its power from the same charger as the board. A weak charger can make the board start again when the pump starts. The board notices that and stops after the second time. Then the pump needs its own batteries: see the notes.",
+    "One board waters one pot. The sensor measures one spot in it.",
+    "The number is not the share of water in the soil. 0 is the sensor in air and 100 is the sensor in water. What is right for your plant you find by watching it for a week.",
+    "The board has no clock. It cannot water at seven in the morning, only when the soil is dry.",
+    "After a power cut it has forgotten its list of waterings. It waits one full waiting time before it waters on its own again.",
+    "Cheap soil sensors are open at the edges and can fail after some months in wet soil. The board then stops watering, because the reading is gone or stays the same.",
+    "How much water one run gives is not measured. We expect about 100 to 170 mL in five seconds from this kind of pump. Measure yours with a cup.",
+    "The page is in English only so far."
+  ],
+  "safety": [
+    "Keep water away from everything but the pump, the tube and the lower part of the sensor. Put the board, the relay, the connectors and the charger higher than the jar, in a dry box. Let each wire hang down a little before it goes up to the board, so drops fall off instead of running along it.",
+    "Push the sensor into the soil only up to the line printed on it. The parts above the line must stay dry.",
+    "Keep the end of the tube higher than the water in the jar. If it is lower, the water keeps running by itself after the pump stops, and the jar empties into the pot.",
+    "Start with a small jar, one litre or less, and stand the pot in a saucer. Then the worst case is one litre of water in the wrong place.",
+    "Run it for a week while you are at home before you trust it for a week away.",
+    "This build is for 5 volts only. Do not put mains power, or a mains pump, on this relay.",
+    "The pump is cooled by the water. Do not run it dry for long.",
+    "The key is six digits and the page is not encrypted. It stops family and guests from starting the pump by mistake. It is not a lock against someone who attacks your Wi-Fi.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From home",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins, with its pins fitted",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "Ask the shop if the pins are already soldered on. Most are sold that way.",
+      "instead": [
+        "a 38 pin ESP32 board. Find the pins by the names printed next to them."
+      ]
+    },
+    {
+      "id": "sensor",
+      "group": "core",
+      "name": "Capacitive soil moisture sensor, with its 3-wire cable",
+      "qty": "1",
+      "usd": [
+        1.2,
+        3
+      ],
+      "find": "A long dark board marked \"Capacitive Soil Moisture Sensor v1.2\" or v2.0. Not the kind with two bare metal legs: those rust away in weeks.",
+      "instead": []
+    },
+    {
+      "id": "relay",
+      "group": "core",
+      "name": "Relay module, 1 channel, 5 V, with a jumper marked H and L",
+      "qty": "1",
+      "usd": [
+        0.6,
+        2
+      ],
+      "find": "A small blue box on a board, with three pins on one side and three screws on the other. Take the kind with a jumper marked H and L.",
+      "instead": [
+        "a module without the jumper, if the shop says it switches on a high signal."
+      ]
+    },
+    {
+      "id": "pump",
+      "group": "core",
+      "name": "Mini water pump, 3 to 6 V, the kind that sits under water",
+      "qty": "1",
+      "usd": [
+        0.8,
+        2.5
+      ],
+      "find": "A white plastic pump as big as a thumb, with a red and a black wire.",
+      "instead": [
+        "a 5 V USB pump, if you are ready to cut off its plug and strip the two wires."
+      ]
+    },
+    {
+      "id": "tube",
+      "group": "core",
+      "name": "Soft clear tube that fits the pump, 1 m",
+      "qty": "1",
+      "usd": [
+        0.3,
+        1.5
+      ],
+      "find": "Shops often sell it next to the pump. Aquarium shops have it too. Take the pump with you to try the fit.",
+      "instead": [
+        "aquarium air tube, if it fits tightly over the pump's outlet."
+      ]
+    },
+    {
+      "id": "lever",
+      "group": "core",
+      "name": "Lever connector, 3 holes",
+      "qty": "2",
+      "usd": [
+        0.4,
+        1
+      ],
+      "find": "A small clear block with orange levers. Open a lever, push a wire in, close the lever.",
+      "instead": [
+        "a connector with more holes. The spare holes stay empty."
+      ]
+    },
+    {
+      "id": "jsp",
+      "group": "core",
+      "name": "Jumper wires, socket to pin, 20 cm",
+      "qty": "1 pack, 4 used",
+      "usd": [
+        0.4,
+        1.5
+      ],
+      "find": "Also sold as \"male to female\". A socket on one end and a pin on the other.",
+      "instead": []
+    },
+    {
+      "id": "jss",
+      "group": "core",
+      "name": "Jumper wires, socket to socket, 20 cm",
+      "qty": "1 pack, 1 used",
+      "usd": [
+        0.5,
+        1.5
+      ],
+      "find": "Also sold as \"female to female\".",
+      "instead": []
+    },
+    {
+      "id": "jpp",
+      "group": "core",
+      "name": "Jumper wires, pin to pin, 20 cm",
+      "qty": "1 pack, 1 used",
+      "usd": [
+        0.4,
+        1.5
+      ],
+      "find": "Also sold as \"male to male\". Many shops sell one mixed pack with all three kinds.",
+      "instead": [
+        "a 10 cm piece of any thin wire with 1 cm bare at both ends."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Short and thick is best here. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V, 2 A or more",
+      "qty": "1",
+      "usd": [
+        0,
+        4
+      ],
+      "find": "Read the small print on it: it should say 2 A or 2000 mA, or more. The pump needs a strong one.",
+      "instead": []
+    },
+    {
+      "id": "jar",
+      "group": "home",
+      "name": "Jar or bottle for the water, and a saucer for the pot",
+      "qty": "1 each",
+      "usd": [
+        0,
+        1
+      ],
+      "find": "One litre or less to begin with.",
+      "instead": []
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A small screwdriver for the two screws of the relay",
+    "Scissors or a knife, if the pump's wires need more bare metal",
+    "A glass of water, to show the sensor what wet is",
+    "A phone to open the page, if you want the page"
+  ],
+  "wiring": [
+    {
+      "board": "ESP32 board",
+      "modules": [
+        {
+          "name": "Soil sensor, its own cable",
+          "pins": [
+            [
+              "GPIO 34",
+              "AOUT or AO",
+              "yellow",
+              "printed as D34 or 34"
+            ],
+            [
+              "3V3",
+              "VCC or +",
+              "red",
+              ""
+            ],
+            [
+              "GND",
+              "GND or -",
+              "black",
+              "the GND pin next to 3V3"
+            ]
+          ]
+        },
+        {
+          "name": "Relay module",
+          "pins": [
+            [
+              "GPIO 26",
+              "IN",
+              "orange",
+              "printed as D26 or 26. A socket-to-socket wire"
+            ]
+          ]
+        },
+        {
+          "name": "Connector A: 5 volts",
+          "pins": [
+            [
+              "VIN",
+              "first hole",
+              "red",
+              "printed as VIN or 5V. Socket on the board, pin in the connector"
+            ]
+          ]
+        },
+        {
+          "name": "Connector B: ground",
+          "pins": [
+            [
+              "GND",
+              "first hole",
+              "black",
+              "the GND pin next to VIN"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Relay, pump",
+      "modules": [
+        {
+          "name": "Connector A: 5 volts",
+          "pins": [
+            [
+              "Relay VCC",
+              "second hole",
+              "red",
+              "socket on the relay's pin, pin in the connector"
+            ],
+            [
+              "Relay COM",
+              "third hole",
+              "red",
+              "a pin-to-pin wire. COM is the middle screw"
+            ]
+          ]
+        },
+        {
+          "name": "Connector B: ground",
+          "pins": [
+            [
+              "Relay GND",
+              "second hole",
+              "black",
+              "socket on the relay's pin"
+            ],
+            [
+              "Pump, black",
+              "third hole",
+              "black",
+              "the pump's own wire"
+            ]
+          ]
+        },
+        {
+          "name": "Relay, the screw marked NO",
+          "pins": [
+            [
+              "Pump, red",
+              "NO",
+              "red",
+              "the pump's own wire, under the screw"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/plant_water/plant_water.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\" and \"Not set up yet: send dry, then wet\".",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Plug in the soil sensor",
+      "minutes": 10,
+      "do": [
+        "Unplug the board.",
+        "Push the white plug of the cable into the sensor.",
+        "Push the three sockets at the other end onto the board's pins: yellow on the pin marked D34 or 34, red on 3V3, black on the GND next to 3V3.",
+        "If the three sockets sit in one block, push three socket-to-pin wires into the block and use their sockets instead.",
+        "Plug the board in again. Type: status. Then close a wet hand around the lower part of the sensor and type status again."
+      ],
+      "check": "The line \"sensor reads\" shows a number between 200 and 3,950. With the wet hand around the sensor it is clearly smaller.",
+      "wrong": "The number is 0 or 4,095, or does not change: a wire sits on the wrong pin. On some cables yellow is not the signal. Go by the names printed on the sensor: AOUT, VCC, GND."
+    },
+    {
+      "title": "Show it dry and wet",
+      "minutes": 10,
+      "do": [
+        "Hold the sensor in the air, dry. Wait ten seconds. Type: dry",
+        "Stand the sensor in a glass of water, up to the line printed on it and not deeper. Wait ten seconds. Type: wet",
+        "Leave it in the water and type: status"
+      ],
+      "check": "Status says \"soil: 100 %\" or close to it. In the air, ten seconds later, it says 0 % or close to it.",
+      "wrong": "\"The two marks are too close\": the sensor was not deep enough in the water, or dry and wet were swapped. Do both again."
+    },
+    {
+      "title": "Wire the relay and the pump",
+      "minutes": 30,
+      "image": "hero",
+      "wiring": [
+        0,
+        1
+      ],
+      "do": [
+        "Unplug the board. Set the small jumper on the relay module to H.",
+        "Connector A is for 5 volts. Three wires go in: one from the board's VIN pin, one from the relay's VCC pin, and a pin-to-pin wire whose other end goes under the relay's middle screw, COM.",
+        "Connector B is for ground. Three wires go in: one from the board's GND pin next to VIN, one from the relay's GND pin, and the pump's black wire.",
+        "The pump's red wire goes under the relay screw marked NO.",
+        "The pump's wires are thin. Make 1.5 cm of each bare, twist it, and fold it in half before you push it in. Pull gently on every wire: none may come out.",
+        "One socket-to-socket wire goes from the relay's IN pin to the board's pin D26.",
+        "Put the pump in a bowl of water with the tube on it, the other end of the tube in the same bowl. Plug the board in. Then hold the BOOT button for one second."
+      ],
+      "check": "With power on, nothing runs. After the button the relay clicks, water moves for five seconds, and the relay clicks again.",
+      "wrong": "The pump runs as soon as the board has power: unplug it. The jumper is on L, or your relay works the other way round: set RELAY_ON_HIGH to 0 in config.h and upload again. The relay clicks but no water moves: check the pump's two wires, and that the pump is under water. The board starts again when the pump starts: use a stronger charger and a shorter cable, or see the note about batteries."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page. You can skip this step: the watering works without Wi-Fi.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Set it up at the plant",
+      "minutes": 30,
+      "do": [
+        "Stand the pot in a saucer. Push the sensor into the soil up to its line, about 5 cm from where the water will land.",
+        "Put the pump in the jar and fill the jar. Lead the tube into the pot. Its end must be higher than the water in the jar.",
+        "Put the board, the relay and the connectors in a dry box, higher than the jar.",
+        "Hold the tube over a cup and press \"Water now\" on the page, or hold BOOT for a second. Look how much water one run gives. Change the seconds on the page until it is about one tenth of what the pot holds.",
+        "Water the plant the way you always do, and read the number on the page an hour later. That is \"wet enough\". Set \"Water when the soil is below\" to about 15 less. Change it over the next days as you watch the plant."
+      ],
+      "check": "After a watering by hand the page says \"Watered. The water is spreading.\" and, twenty minutes later, shows a higher number than before.",
+      "wrong": "Water keeps running after the pump stops: the end of the tube is lower than the water in the jar. Lift it. The number does not rise after a watering: move the sensor closer to where the water lands."
+    }
+  ],
+  "problems": [
+    {
+      "see": "plantwater.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    },
+    {
+      "see": "It says \"Wrong key\"",
+      "fix": "The key is the six digits that status shows over USB. It is made once, on the first start, and does not change."
+    },
+    {
+      "see": "The page says \"Stopped. Three waterings did not make the soil wetter\"",
+      "fix": "Fill the jar, look for a kink in the tube, and see that its end is still in the pot. Then press \"I looked. Go on\", or send go over USB."
+    },
+    {
+      "see": "The page says \"Stopped. The board started again twice while the pump ran\"",
+      "fix": "The pump takes more power than the charger gives. Use a charger that says 2 A or more and a short thick cable. If that does not help, give the pump its own batteries: see the notes."
+    },
+    {
+      "see": "It says \"No reading from the sensor\"",
+      "fix": "A wire of the sensor is loose, or the sensor has failed. Until the reading is back, the board waters nothing."
+    },
+    {
+      "see": "The soil is dry and it does not water",
+      "fix": "Read the first line of the page. It waits between two waterings, it waits one waiting time after every start, and it has a most for 24 hours. \"Water now\" works at once."
+    },
+    {
+      "see": "The number jumps up and down",
+      "fix": "Push the sensor in firmly so that soil touches it on both sides. Keep its cable away from the pump's wires."
+    },
+    {
+      "see": "The relay clicks but the pump only hums",
+      "fix": "Air is caught in the pump. Shake it under water. Check that nothing blocks the inlet."
+    },
+    {
+      "see": "It waters too much or too little",
+      "fix": "Change the seconds first, then \"Water when the soil is below\". Change one thing at a time and wait a day."
+    },
+    {
+      "see": "The light blinks fast",
+      "fix": "It has stopped and waits for you. Send status over USB, or open the page, to read why."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The watering rules",
+      "how": "1,649 checks on a computer: the percentage from a reading, one dry spell, an empty tank, an unplugged sensor, the most for a day, the wait after a start, and 400 pretend pots for a week each, where the pump never breaks its own rules",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: fine, dry, the pump runs, stopped for both reasons, no reading from the sensor, and not set up yet",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board: the pump on the same charger as the board",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "How much water one run of the pump gives",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "A real pot for two weeks",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "DFRobot wiki, capacitive soil moisture sensor",
+      "url": "https://wiki.dfrobot.com/Capacitive_Soil_Moisture_Sensor_SKU_SEN0193",
+      "used": "How this kind of sensor is read, and how it is set with air and water"
+    },
+    {
+      "title": "Arduino core for the ESP32, ADC",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html",
+      "used": "Reading a voltage on a pin, and which pins work while Wi-Fi is on"
+    },
+    {
+      "title": "ESP-IDF, high resolution timer",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/system/esp_timer.html",
+      "used": "The second clock that switches the pump off"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    },
+    {
+      "item": "Capacitive soil moisture sensor",
+      "price": "Tk 185",
+      "shop": "BDTronics, Bangladesh",
+      "url": "https://www.bdtronics.com/capacitive-soil-moisture-sensor-hygrometer-humidity-meter.html"
+    },
+    {
+      "item": "Relay module, 1 channel, 5 V",
+      "price": "Tk 80",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/electronics-module/702-1-channel-5v-relay-board-module-robotics-bangladesh.html"
+    },
+    {
+      "item": "Mini water pump, 3 V, under water",
+      "price": "Tk 120",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/robotics-parts/949-submersible-3v-mini-dc-water-pump-with-wire-horizontal-type-robotics-bangladesh.html"
+    },
+    {
+      "item": "Lever connector, one piece",
+      "price": "Tk 25",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/home-automation-robotics-bangladesh/1775-224-wago-221-compatible-electrical-connectors-wire-block-clamp-terminal-robotics-bangladesh.html"
+    },
+    {
+      "item": "Jumper wires, socket to pin, 20 pieces",
+      "price": "Tk 55",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/cables-wire/2640-male-to-female-jumper-wires-20-pcs-20cm-robotics-bangladesh.html"
+    },
+    {
+      "item": "Jumper wires, socket to socket, 40 pieces",
+      "price": "Tk 160",
+      "shop": "Othoba, Bangladesh",
+      "url": "https://othoba.com/20-pcs-male-to-male-male-to-female-female-to-female-jumper-wire-connection-wire-for-breadboard-20-cm-254mm-40pcs-female-female-robotronicsbd-970583"
+    }
+  ],
+  "notes": [
+    {
+      "title": "The commands over USB",
+      "text": [
+        "status shows the Wi-Fi, the key, what the sensor reads, the settings and what the board is doing.",
+        "dry and wet save what the sensor reads right now as the two ends of the scale.",
+        "below 35 sets the level under which it waters. seconds 5 sets how long the pump runs. gap 60 sets the minutes between two waterings. most 6 sets the most waterings in 24 hours.",
+        "water runs the pump once. go lets it carry on after it has stopped. wifi asks for the name and password of your Wi-Fi. restart starts the board again.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar. We did not look up prices for the tube and for pin-to-pin wires."
+      ]
+    },
+    {
+      "title": "If the board starts again when the pump starts",
+      "text": [
+        "A small motor takes a short, strong pull of power when it starts. On a weak charger or a long thin cable the board's power dips, and the board starts again.",
+        "First try a charger marked 2 A or more and the shortest cable you have.",
+        "If that is not enough, give the pump its own power: a holder with three or four AA cells. Take the wire out of connector A that goes to the relay's COM screw, and put the holder's red wire under COM instead. The holder's black wire goes into a free hole of connector B, or into a bigger connector together with the three wires there.",
+        "We have not tried either way on a real board. Tell us in an issue what worked for you."
+      ]
+    },
+    {
+      "title": "Why it waits and checks",
+      "text": [
+        "Water needs time to spread through soil. A sensor 5 cm away sees it after some minutes. So the board waits twenty minutes before it judges a watering, and by default one hour before the next.",
+        "If the number rose by 3 points or more, the watering counts as arrived. If not, it is a miss. Three misses in a row mean: the tank is empty, the tube is out, or the sensor is out of the soil. All three are reasons to stop.",
+        "After a start the board does not know how long the power was away. It acts as if it had just watered, and waits one full waiting time."
+      ]
+    },
+    {
+      "title": "Make the sensor last",
+      "text": [
+        "The cut edges of these sensors are bare. People who use them for long paint the edges and the small parts at the top with clear nail varnish, and leave the flat faces as they are. We have not tested how much longer that makes them last."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick plant-water. It shows a pot at 48 % that was watered six hours ago."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/plant_water/plant_water.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/plant_water/config.h",
+      "what": "The two pins, and which way round your relay works"
+    },
+    {
+      "path": "firmware/plant_water/water_logic.h",
+      "what": "The rules: the percentage, when to water, when to stop"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page, before it is packed into the program"
+    },
+    {
+      "path": "test/test_water.cpp",
+      "what": "1,649 checks of the rules"
+    }
+  ]
+}

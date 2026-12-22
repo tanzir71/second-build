@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Problems: Pond Watch. Second Build</title>
+<meta name="description" content="What to do when Pond Watch does not work.">
+<meta property="og:title" content="Problems: Pond Watch. Second Build">
+<meta property="og:description" content="What to do when Pond Watch does not work.">
+<meta name="theme-color" content="#F6F8F8">
+<link rel="icon" href="../../assets/icon.99e3a5da.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.11e0ddfb.css">
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap"><a class="brand" href="../../"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.75" y="1.75" width="10.5" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="7" width="12" height="12" rx="2" fill="currentColor"/></svg>Second Build</a><nav aria-label="Site"><a href="../../#projects">Projects</a><a class="wide" href="../../#status">Build status</a><a class="wide" href="../../#add">Add a project</a><a href="https://github.com/tanzir71/second-build">GitHub</a></nav></header>
+<main id="main">
+<div class="wrap crumbs"><a href="../../#projects">Projects</a><span aria-hidden="true">/</span><b>Pond Watch</b></div>
+<div class="tabs"><nav class="wrap" aria-label="Pond Watch"><a href="../">Overview</a><a href="../parts/">Parts <span>15</span></a><a href="../build/">Build <span>10 steps</span></a><a href="../files/">Files <span>10</span></a><a href="../problems/" aria-current="page">Problems</a></nav></div>
+<h1 class="hide">Pond Watch: problems</h1>
+<div class="wrap work"><dl class="problems"><div><dt>The board restarts when the pump starts</dt><dd>The battery voltage drops. Use thicker wire to the pump, and connect the step-down module directly to the battery, not to the pump wires.</dd></div><div><dt>Temperature shows &quot;No reading&quot;</dt><dd>Check the 4.7k resistor, then the probe's red wire. If only one of two probes shows, try each one alone.</dd></div><div><dt>A temperature is wrong by more than 1 degree</dt><dd>Put both probes in a cup of melting ice. Both should show close to 0. Replace the one that does not. Many cheap probes are copies.</dd></div><div><dt>The clock is wrong after a power cut</dt><dd>The coin cell is empty. Until you change it, the pump stays on all the time.</dd></div><div><dt>The relay clicks, but the pump does not run</dt><dd>Check the fuse. Then measure 12 V between NC and battery minus.</dd></div><div><dt>The relay never switches off</dt><dd>Your module needs a low signal. Change RELAY_ACTIVE to LOW in config.h and upload again. Then repeat the dead board test.</dd></div></dl>
+<p class="muted">Something else? Write what you see, what you measured and which board you have.</p>
+<p><a class="button second" href="https://github.com/tanzir71/second-build/issues/new?template=problem.yml&amp;title=Pond%20Watch%3A%20">Ask on GitHub</a></p></div>
+</main>
+<footer class="foot"><div class="wrap"><p>Everything here is free to copy, change and sell, under the MIT licence.</p><p>This page is 48 KB. Pages you open are kept for when you have no internet.</p></div></footer>
+<script src="../../assets/app.a9465b16.js" defer></script>
+</html>

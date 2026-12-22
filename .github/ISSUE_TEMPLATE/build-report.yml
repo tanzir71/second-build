@@ -1,0 +1,36 @@
+name: Build report
+description: You built one of the projects, or tried to
+title: "Project name: "
+labels: [build report]
+body:
+  - type: dropdown
+    id: result
+    attributes:
+      label: How did it go?
+      options:
+        - It works
+        - It works after changes
+        - It does not work yet
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Country
+      description: So that others near you can see which parts are easy to find.
+  - type: textarea
+    id: parts
+    attributes:
+      label: What did you use instead of the listed parts, and what did it cost?
+  - type: textarea
+    id: guide
+    attributes:
+      label: Where was the guide wrong or not clear?
+      placeholder: "Step 5: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: seen
+    attributes:
+      label: What did you measure or see?
+      description: Photos help. Check first that no address, face, key or password is in them.

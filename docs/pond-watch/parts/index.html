@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parts: Pond Watch. Second Build</title>
+<meta name="description" content="Parts for Pond Watch, with prices and what you can use instead.">
+<meta property="og:title" content="Parts: Pond Watch. Second Build">
+<meta property="og:description" content="Parts for Pond Watch, with prices and what you can use instead.">
+<meta name="theme-color" content="#F6F8F8">
+<link rel="icon" href="../../assets/icon.99e3a5da.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.11e0ddfb.css">
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap"><a class="brand" href="../../"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.75" y="1.75" width="10.5" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="7" width="12" height="12" rx="2" fill="currentColor"/></svg>Second Build</a><nav aria-label="Site"><a href="../../#projects">Projects</a><a class="wide" href="../../#status">Build status</a><a class="wide" href="../../#add">Add a project</a><a href="https://github.com/tanzir71/second-build">GitHub</a></nav></header>
+<main id="main">
+<div class="wrap crumbs"><a href="../../#projects">Projects</a><span aria-hidden="true">/</span><b>Pond Watch</b></div>
+<div class="tabs"><nav class="wrap" aria-label="Pond Watch"><a href="../">Overview</a><a href="../parts/" aria-current="page">Parts <span>15</span></a><a href="../build/">Build <span>10 steps</span></a><a href="../files/">Files <span>10</span></a><a href="../problems/">Problems</a></nav></div>
+<h1 class="hide">Pond Watch: parts</h1>
+<div class="wrap columns work"><div class="main">
+<section><h2>The monitor</h2><ul class="parts"><li data-part="board" data-low="5" data-high="9" data-counts><input type="checkbox" id="p-board" aria-label="I have it: ESP32 DevKit V1 board">
+<div class="what"><label for="p-board">ESP32 DevKit V1 board</label><p>Any board with an ESP32-WROOM-32 and 30 or 38 pins. Avoid the ESP32-C3 and S2, their pins differ. A board from a broken Wi-Fi plug will not work: too few pins.</p><p class="or">Or: NodeMCU-32S: same pins, printed as P4 or IO4 instead of D4.</p></div>
+<span class="num"><span class="price data">$5 to $9</span><span class="qty data">1</span></span></li>
+<li data-part="probes" data-low="2" data-high="6" data-counts><input type="checkbox" id="p-probes" aria-label="I have it: DS18B20 waterproof temperature probe">
+<div class="what"><label for="p-probes">DS18B20 waterproof temperature probe</label><p>Steel tip, three wires, 1 m cable or longer. Most cheap ones are copies. Copies are fine here if both probes agree within 1 degree in the same cup of water.</p><p class="or">Or: one probe also works. You lose the layer warning.</p><p class="or">Or: a bare DS18B20 chip sealed in a pen tube with epoxy glue.</p></div>
+<span class="num"><span class="price data">$2 to $6</span><span class="qty data">2</span></span></li>
+<li data-part="clock" data-low="2" data-high="4" data-counts><input type="checkbox" id="p-clock" aria-label="I have it: DS3231 clock module">
+<div class="what"><label for="p-clock">DS3231 clock module</label><p>With a coin cell holder. We power it from 3.3 V so it does not try to charge the coin cell.</p><p class="or">Or: no clock: the pump then runs all the time, which is safe but uses more power.</p></div>
+<span class="num"><span class="price data">$2 to $4</span><span class="qty data">1</span></span></li>
+<li data-part="relay" data-low="1" data-high="3" data-counts><input type="checkbox" id="p-relay" aria-label="I have it: 5 V relay module, 1 channel">
+<div class="what"><label for="p-relay">5 V relay module, 1 channel</label><p>Look for a small jumper marked H and L, and screw terminals marked NO, COM, NC.</p><p class="or">Or: a 2 channel module: leave one side empty.</p><p class="or">Or: a 5 V relay from an old voltage stabiliser, with a BC547 transistor and a diode.</p></div>
+<span class="num"><span class="price data">$1 to $3</span><span class="qty data">1</span></span></li>
+<li data-part="buck" data-low="1" data-high="2" data-counts><input type="checkbox" id="p-buck" aria-label="I have it: LM2596 step-down module">
+<div class="what"><label for="p-buck">LM2596 step-down module</label><p>The kind with a small brass screw. You set it to 5 V before you connect anything.</p><p class="or">Or: a car phone charger, opened up: it already gives 5 V.</p></div>
+<span class="num"><span class="price data">$1 to $2</span><span class="qty data">1</span></span></li>
+<li data-part="float" data-low="1" data-high="3" data-counts><input type="checkbox" id="p-float" aria-label="I have it: Float switch">
+<div class="what"><label for="p-float">Float switch</label><p>Two wires, no electronics. Used in water tanks.</p><p class="or">Or: a magnet in a small bottle that floats next to a reed switch.</p></div>
+<span class="num"><span class="price data">$1 to $3</span><span class="qty data">1</span></span></li>
+<li data-part="buzzer" data-low="0.5" data-high="1" data-counts><input type="checkbox" id="p-buzzer" aria-label="I have it: Active buzzer module">
+<div class="what"><label for="p-buzzer">Active buzzer module</label><p>Three pins. &quot;Active&quot; means it makes its own tone.</p><p class="or">Or: a buzzer from an old computer, UPS or microwave.</p></div>
+<span class="num"><span class="price data">$0.50 to $1</span><span class="qty data">1</span></span></li>
+<li data-part="resistors" data-low="0.2" data-high="0.5" data-counts><input type="checkbox" id="p-resistors" aria-label="I have it: Resistors: 4.7k, 22k, 100k">
+<div class="what"><label for="p-resistors">Resistors: 4.7k, 22k, 100k</label><p>Quarter watt.</p><p class="or">Or: two 10k side by side make 5k, close enough for 4.7k.</p></div>
+<span class="num"><span class="price data">$0.20 to $0.50</span><span class="qty data">1 each</span></span></li>
+<li data-part="box" data-low="3" data-high="6" data-counts><input type="checkbox" id="p-box" aria-label="I have it: Waterproof junction box, about 150 x 110 x 70 mm">
+<div class="what"><label for="p-box">Waterproof junction box, about 150 x 110 x 70 mm</label><p>From an electrical shop. Add three cable glands, size PG7.</p><p class="or">Or: a food box with a rubber seal. Bring the cables in from below and seal them with silicone.</p></div>
+<span class="num"><span class="price data">$3 to $6</span><span class="qty data">1</span></span></li>
+<li data-part="bits" data-low="2" data-high="4" data-counts><input type="checkbox" id="p-bits" aria-label="I have it: Circuit board with holes, wire, cable ties, solder">
+<div class="what"><label for="p-bits">Circuit board with holes, wire, cable ties, solder</label><p>Old phone chargers and network cable give good wire.</p></div>
+<span class="num"><span class="price data">$2 to $4</span><span class="qty data">1 set</span></span></li>
+<li data-part="pipe" data-low="1" data-high="2" data-counts><input type="checkbox" id="p-pipe" aria-label="I have it: Half inch PVC pipe">
+<div class="what"><label for="p-pipe">Half inch PVC pipe</label><p>Holds the probes in place. Offcuts are fine.</p><p class="or">Or: bamboo, with the probe tied to it.</p></div>
+<span class="num"><span class="price data">$1 to $2</span><span class="qty data">2 m</span></span></li></ul></section>
+<section><h2>Pump and power</h2><p class="muted">Many farms already have a battery or a small solar system. Use what you have.</p><ul class="parts"><li data-part="pump" data-low="10" data-high="25"><input type="checkbox" id="p-pump" aria-label="I have it: 12 V air pump with hose and air stones">
+<div class="what"><label for="p-pump">12 V air pump with hose and air stones</label><p>30 to 60 litres a minute, under 4 A.</p><p class="or">Or: a 12 V bilge pump that throws water in the air also adds oxygen.</p></div>
+<span class="num"><span class="price data">$10 to $25</span><span class="qty data">1</span></span></li>
+<li data-part="battery" data-low="15" data-high="35"><input type="checkbox" id="p-battery" aria-label="I have it: 12 V battery with a charger or solar panel">
+<div class="what"><label for="p-battery">12 V battery with a charger or solar panel</label><p>A 30 W pump for 10 hours uses 300 Wh. A small motorcycle battery cannot do that alone: plan for a panel, a charger or a bigger battery.</p><p class="or">Or: a 12 V 5 A adapter, if your power is steady. Then a power cut stops the pump.</p></div>
+<span class="num"><span class="price data">$15 to $35</span><span class="qty data">1</span></span></li>
+<li data-part="fuse" data-low="0.5" data-high="1.5"><input type="checkbox" id="p-fuse" aria-label="I have it: Fuse holder with 5 A fuse, and a 1N4007 diode">
+<div class="what"><label for="p-fuse">Fuse holder with 5 A fuse, and a 1N4007 diode</label><p>Car parts shops have both the holder and the fuse.</p></div>
+<span class="num"><span class="price data">$0.50 to $1.50</span><span class="qty data">1</span></span></li></ul></section>
+<section><h2>Oxygen sensor, optional</h2><p class="muted">Worth it when one bad night costs more than the sensor.</p><ul class="parts"><li data-part="oxygen" data-low="169" data-high="185"><input type="checkbox" id="p-oxygen" aria-label="I have it: DFRobot dissolved oxygen kit, SEN0237-A">
+<div class="what"><label for="p-oxygen">DFRobot dissolved oxygen kit, SEN0237-A</label><p>You also need its filling liquid: 0.5 mol/L sodium hydroxide. It burns skin and eyes. Wear gloves and glasses.</p><p class="or">Or: borrow a hand meter from the fisheries office and note the readings at dawn.</p></div>
+<span class="num"><span class="price data">$169 to $185</span><span class="qty data">1</span></span></li></ul></section>
+</div><div class="side">
+<section class="box" id="list" data-project="pond-watch" data-name="Pond Watch"><p class="small muted">Still to buy</p><p class="total" aria-live="polite">11 parts, $19 to $41</p><p class="small muted">Tick what you have. This page remembers it on your device.</p><button class="button" type="button" data-copy hidden>Copy shopping list</button></section>
+<section><h3>Prices we saw, December 2026</h3><ul class="prices"><li><a href="https://techshopbd.com/product/esp32-development-board-devkit-v1-usb-type-c">ESP32 DevKit V1</a><b>Tk 680</b><span>TechShopBD, Bangladesh</span></li><li><a href="https://probots.co.in/esp32-wroom-32-nodemcu-38-pin-micro-usb-development-board.html">ESP32 38 pin board</a><b>₹499</b><span>Probots, India</span></li><li><a href="https://www.bdtronics.com/ds18b20-waterproof-digital-temperature-sensor-probe-with-1-meter-cable.html">DS18B20 probe</a><b>Tk 330</b><span>BDTronics, Bangladesh</span></li><li><a href="https://probots.co.in/ds18b20-waterproof-temperature-sensor-for-arduino-raspberry.html">DS18B20 probe</a><b>₹89</b><span>Probots, India</span></li><li><a href="https://store.nerokas.co.ke/index.php">DS18B20 probe</a><b>KSh 600</b><span>Nerokas, Kenya</span></li><li><a href="https://techshopbd.com/product/rtc-eeprom-module-ds3231">DS3231 clock</a><b>Tk 320</b><span>TechShopBD, Bangladesh</span></li><li><a href="https://techshopbd.com/product/2-channel-5v-relay-module">2 channel relay</a><b>Tk 250</b><span>TechShopBD, Bangladesh</span></li></ul><p class="small muted">The dollar prices in the list are our estimates for one piece from a small shop.</p></section>
+</div></div>
+</main>
+<footer class="foot"><div class="wrap"><p>Everything here is free to copy, change and sell, under the MIT licence.</p><p>This page is 56 KB. Pages you open are kept for when you have no internet.</p></div></footer>
+<script src="../../assets/app.a9465b16.js" defer></script>
+</html>

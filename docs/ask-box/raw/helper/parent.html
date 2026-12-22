@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask Box</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f5f7f7;color:#14191b}
+main{max-width:34rem;margin:auto;padding:24px 16px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 8px}
+.c{background:#fff;border:1px solid #dce2e3;border-radius:8px;padding:12px 16px}
+.q{border-top:1px solid #e8ecec;padding:10px 0}.q:first-child{border:0}.q p{margin:0}.q b{font-weight:600}
+.m{color:#556064;font-size:14px;margin:2px 0}.u{color:#a4322a;font-weight:600}
+label{display:block;margin:10px 0 2px}input{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid #c3cccd;border-radius:6px}
+input[type=checkbox]{width:auto;margin-right:8px}
+button{font:inherit;padding:9px 14px;border:1px solid #c3cccd;border-radius:6px;background:#fff;margin:10px 6px 0 0}
+:focus-visible{outline:3px solid #1f6b52;outline-offset:1px}
+</style>
+<main>
+<h1>Ask Box</h1><p class="m" id="top">Loading</p><p class="u" id="problem" role="alert"></p>
+<h2>Questions</h2><div class="c" id="list"></div><button id="del">Delete all</button>
+<h2>Try a question</h2><form class="c" id="try"><label for="t">Type what a child might ask</label><input id="t" autocomplete="off"><button>Ask</button><p id="a" role="status"></p></form>
+<h2>Settings</h2><form class="c" id="set">
+<label><input type="checkbox" id="enabled">The box may answer</label>
+<label for="age">Age of the child</label><input id="age" type="number" min="3" max="17">
+<label for="language">Language of the answers</label><input id="language">
+<label for="quiet_from">Quiet from</label><input id="quiet_from" type="time"><label for="quiet_to">Quiet until</label><input id="quiet_to" type="time">
+<label for="daily_limit">Questions a day</label><input id="daily_limit" type="number" min="0" max="500">
+<label for="keep_days">Days to keep the written questions</label><input id="keep_days" type="number" min="0" max="500">
+<label for="call_for_help">What a child should do when it is serious</label><input id="call_for_help">
+<label for="blocked">Words you want to answer yourself, with commas between</label><input id="blocked">
+<button>Save</button><p id="s" role="status"></p></form>
+</main>
+<script>
+const $ = (i) => document.getElementById(i);
+const post = (p, b) => fetch(p, { method: "POST", headers: { "X-Ask": "1", "Content-Type": "application/json" }, body: JSON.stringify(b) });
+const KIND = { urgent: "Serious. Talk with your child about this.", blocked: "Waiting for you.", answer: "" };
+let first = true;
+function el(t, s, c) { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; return e; }
+async function load() {
+  const s = await (await fetch("/state")).json();
+  $("top").textContent = (s.open ? "Answering now. " : "Not answering now. ") + s.today + " of " + s.settings.daily_limit + " questions today.";
+  $("problem").textContent = s.problem;
+  $("list").replaceChildren(...(s.questions.length ? s.questions.map((q) => {
+    const d = el("div", "", "q");
+    d.append(el("p", q.at.replace("T", " ").slice(0, 16) + (KIND[q.kind] ? " \u00b7 " + KIND[q.kind] : ""), q.kind === "urgent" ? "u" : "m"));
+    const b = el("p", ""); b.append(el("b", q.question || "(not kept)")); d.append(b, el("p", q.answer)); return d;
+  }) : [el("p", "No questions yet.", "m")]));
+  if (first) { first = false; for (const [k, v] of Object.entries(s.settings)) { if (k === "enabled") $(k).checked = v; else $(k).value = Array.isArray(v) ? v.join(", ") : v; } }
+}
+$("try").onsubmit = async (e) => { e.preventDefault(); $("a").textContent = "Thinking"; const r = await post("/try", { question: $("t").value }); $("a").textContent = r.ok ? (await r.json()).answer : await r.text(); };
+$("set").onsubmit = async (e) => { e.preventDefault(); const v = {}; for (const i of $("set").querySelectorAll("input")) v[i.id] = i.type === "checkbox" ? i.checked : i.type === "number" ? +i.value : i.id === "blocked" ? i.value.split(",") : i.value; $("s").textContent = await (await post("/settings", v)).text(); load(); };
+$("del").onclick = async () => { if (confirm("Delete all questions?")) { await post("/delete", {}); load(); } };
+load(); setInterval(load, 15000);
+</script>
+</html>

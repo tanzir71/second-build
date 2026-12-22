@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+# the Ask Box helper keeps its settings, keys and questions here
+projects/ask-box/helper/data/
+projects/ask-box/helper/voices/

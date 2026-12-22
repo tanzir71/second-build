@@ -1,0 +1,25 @@
+name: Problem
+description: Something does not work or is not clear
+title: "Project name: "
+body:
+  - type: input
+    id: step
+    attributes:
+      label: Which step are you at?
+    validations:
+      required: true
+  - type: textarea
+    id: see
+    attributes:
+      label: What do you see?
+      description: Error text, lights, sounds, numbers from the multimeter.
+    validations:
+      required: true
+  - type: textarea
+    id: parts
+    attributes:
+      label: Which board and parts do you have?
+      description: A photo of the wiring helps. Remove keys and passwords from it.
+  - type: markdown
+    attributes:
+      value: "If someone could open a lock or get at data without permission, do not write it here. Use Security, Report a vulnerability, if it is switched on for this repository."

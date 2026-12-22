@@ -1,0 +1,687 @@
+{
+ "slug": "ask-box",
+ "order": 3,
+ "name": "Ask Box",
+ "line": "A child holds the button and asks. A computer at home answers, and nothing leaves the house.",
+ "version": "0.1",
+ "facts": {
+  "time": "One weekend",
+  "skill": "Some soldering, some computer work",
+  "power": "5 V USB, power bank works",
+  "internet": "Only to install"
+ },
+ "costNote": "for the box. The computer is one you already have.",
+ "alt": {
+  "hero": "A green box about as tall as a pencil, with speaker holes, one big white button and a small red light.",
+  "exploded": "The box taken apart: button, green front with the speaker behind it, circuit board and green back."
+ },
+ "why": [
+  "Children ask the most questions when nobody has time to answer. A phone answers too, but it also brings videos, adverts and strangers. Ask Box has one button and no screen.",
+  "The box itself is a microphone, a speaker and an ESP32-S3. It is not strong enough to run an AI model. The thinking happens in a small program on a computer you already have, in your own home. You decide when it answers, which subjects you keep for yourself, and you can read every question later."
+ ],
+ "does": [
+  "Listens only while the button is held. The button switches the microphone's power, so with the button up the microphone is off. A red light on the same wire shows it.",
+  "Answers in two or three short sentences, out loud, for the age you set.",
+  "Stops at serious words like smoke, bleeding or \"I'm scared\". It tells the child to go to a grown-up, and marks the question for you.",
+  "Gives you a page with the questions as text, quiet hours, a daily limit and a list of words you want to answer yourself.",
+  "Can keep questions for you when the computer is off, so you can listen together in the evening. You have to switch this on."
+ ],
+ "limits": [
+  "It does not look after a child. It cannot call anyone, and it will not notice when something is wrong.",
+  "Small AI models make mistakes and sound sure about them. Tell your child that the box can be wrong, and read the answers for the first weeks.",
+  "The list of serious words is in English and it is simple. It misses things. Add words in your own language before you use it.",
+  "Speech programs understand adults better than small children, and big languages better than small ones. Try it with your child's voice before you buy the parts: the helper works with typed questions first."
+ ],
+ "safety": [
+  "Practise what to do in an emergency without the box: who to run to, and which number to call.",
+  "The computer needs a password. The questions of your child are stored on it as text for 7 days, or for as long as you choose.",
+  "Do not leave a child alone because this box exists."
+ ],
+ "partGroups": [
+  {
+   "id": "core",
+   "name": "The box",
+   "counts": true
+  },
+  {
+   "id": "have",
+   "name": "What you may already have",
+   "counts": false,
+   "note": "We have not timed the helper on real computers yet. A small model needs about 2 GB of free memory."
+  }
+ ],
+ "parts": [
+  {
+   "id": "board",
+   "group": "core",
+   "name": "ESP32-S3-DevKitC-1 board, N16R8",
+   "qty": "1",
+   "usd": [
+    7,
+    13
+   ],
+   "find": "N16R8 means 16 MB flash and 8 MB PSRAM. The program needs the PSRAM to hold the question. An S3 board without PSRAM does not work.",
+   "instead": [
+    "N8R8 works if you choose an 8 MB partition scheme with FATFS."
+   ]
+  },
+  {
+   "id": "mic",
+   "group": "core",
+   "name": "INMP441 microphone module",
+   "qty": "1",
+   "usd": [
+    2,
+    8
+   ],
+   "find": "Round or square, 6 pins, says I2S.",
+   "instead": [
+    "ICS-43434 module: same wires."
+   ]
+  },
+  {
+   "id": "amp",
+   "group": "core",
+   "name": "MAX98357A amplifier module",
+   "qty": "1",
+   "usd": [
+    3,
+    9
+   ],
+   "find": "7 pins, says I2S.",
+   "instead": []
+  },
+  {
+   "id": "speaker",
+   "group": "core",
+   "name": "Loudspeaker, 50 mm, 4 or 8 ohm, 3 W",
+   "qty": "1",
+   "usd": [
+    1,
+    3
+   ],
+   "find": "Two bare wires. 50 mm fits the printed front.",
+   "instead": [
+    "from an old radio, TV or toy. Measure it: 4 to 8 ohm is right."
+   ]
+  },
+  {
+   "id": "button",
+   "group": "core",
+   "name": "Big push button, 28 mm",
+   "qty": "1",
+   "usd": [
+    0.5,
+    2
+   ],
+   "find": "The kind that springs back. Easy to press for a small hand.",
+   "instead": [
+    "an arcade button, or a doorbell button."
+   ]
+  },
+  {
+   "id": "led",
+   "group": "core",
+   "name": "Red LED, 1k resistor, 10k resistor",
+   "qty": "1 each",
+   "usd": [
+    0.2,
+    0.5
+   ],
+   "find": "A plain 5 mm red LED. Quarter watt resistors.",
+   "instead": []
+  },
+  {
+   "id": "case",
+   "group": "core",
+   "name": "Printed box, front and back",
+   "qty": "about 140 g",
+   "usd": [
+    2,
+    7
+   ],
+   "find": "PLA or PETG, 3 walls.",
+   "instead": [
+    "a lunch box or a wooden box. Drill holes for the speaker, button, light and microphone."
+   ]
+  },
+  {
+   "id": "bits",
+   "group": "core",
+   "name": "Circuit board with holes, wire, 4 screws 3 x 10",
+   "qty": "1 set",
+   "usd": [
+    1,
+    3
+   ],
+   "find": "Any size that fits. Thin wire bends more easily inside the box.",
+   "instead": []
+  },
+  {
+   "id": "computer",
+   "group": "have",
+   "name": "A computer that is on when the child is home",
+   "qty": "1",
+   "usd": [
+    0,
+    0
+   ],
+   "find": "Windows, Mac or Linux with 8 GB of memory.",
+   "instead": [
+    "no computer: use the box only to keep questions for a parent."
+   ]
+  },
+  {
+   "id": "usb",
+   "group": "have",
+   "name": "USB cable and phone charger, or power bank",
+   "qty": "1",
+   "usd": [
+    0,
+    5
+   ],
+   "find": "5 V, 1 A or more.",
+   "instead": []
+  }
+ ],
+ "tools": [
+  "Soldering iron",
+  "Multimeter",
+  "Small screwdriver",
+  "Computer with a USB cable that carries data",
+  "3D printer or a print shop, if you print the box"
+ ],
+ "wiring": [
+  {
+   "board": "ESP32-S3",
+   "modules": [
+    {
+     "name": "Big button",
+     "pins": [
+      [
+       "3V3",
+       "one side",
+       "red",
+       ""
+      ],
+      [
+       "GPIO 7",
+       "other side",
+       "orange",
+       "this is MIC POWER. 10k resistor from here to GND"
+      ]
+     ]
+    },
+    {
+     "name": "Microphone INMP441",
+     "pins": [
+      [
+       "MIC POWER",
+       "VDD",
+       "orange",
+       "from the button, never from 3V3"
+      ],
+      [
+       "GPIO 4",
+       "SCK",
+       "blue",
+       ""
+      ],
+      [
+       "GPIO 5",
+       "WS",
+       "green",
+       ""
+      ],
+      [
+       "GPIO 6",
+       "SD",
+       "yellow",
+       ""
+      ],
+      [
+       "GND",
+       "GND and L/R",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Red light",
+     "pins": [
+      [
+       "MIC POWER",
+       "1k resistor, then long leg",
+       "orange",
+       "lights when the microphone has power"
+      ],
+      [
+       "GND",
+       "short leg",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Amplifier MAX98357A",
+     "pins": [
+      [
+       "GPIO 15",
+       "BCLK",
+       "blue",
+       ""
+      ],
+      [
+       "GPIO 16",
+       "LRC",
+       "green",
+       ""
+      ],
+      [
+       "GPIO 17",
+       "DIN",
+       "yellow",
+       ""
+      ],
+      [
+       "GPIO 18",
+       "SD",
+       "purple",
+       "low = silent"
+      ],
+      [
+       "5V",
+       "VIN",
+       "red",
+       ""
+      ],
+      [
+       "GND",
+       "GND",
+       "black",
+       ""
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "board": "Amplifier",
+   "modules": [
+    {
+     "name": "Loudspeaker",
+     "pins": [
+      [
+       "+",
+       "either wire",
+       "red",
+       ""
+      ],
+      [
+       "-",
+       "other wire",
+       "black",
+       "never to GND"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Try the answers first, without the box",
+   "minutes": 60,
+   "do": [
+    "On your computer install Python 3.9 or newer and Ollama. In a terminal type: ollama pull gemma3:1b",
+    "Install the voice. In the helper folder type: python3 -m pip install piper-tts, then: python3 -m piper_tts.download_voices en_US-lessac-medium --data-dir voices",
+    "Type: python3 ask_helper.py. It prints an address and a password for the parent page. Open it.",
+    "Under \"Try a question\" type ten questions your child really asks. Read the answers."
+   ],
+   "check": "You are happy with at least eight of the ten answers.",
+   "wrong": "Try a bigger model, like gemma3:4b, by writing {\"llm_model\": \"gemma3:4b\"} in data/settings.json. If the answers are still poor, stop here. You have spent nothing."
+  },
+  {
+   "title": "Add the listening program",
+   "minutes": 40,
+   "do": [
+    "Get whisper.cpp from github.com/ggml-org/whisper.cpp and build it as its page explains. Download the model called base, or base.en for English only.",
+    "Start its server: whisper-server -m models/ggml-base.en.bin",
+    "In the helper folder type: python3 ask_helper.py --check"
+   ],
+   "check": "Three lines start with \"ok\", and the second one shows the words it heard.",
+   "wrong": "The line that says PROBLEM names the program that does not answer."
+  },
+  {
+   "title": "Set the rules for your family",
+   "minutes": 20,
+   "do": [
+    "On the parent page set the age, the language, the quiet hours and the daily limit.",
+    "Write what a child should do when it is serious, like: Go to Mrs Akter next door.",
+    "Add words you want to answer yourself.",
+    "Open ask_helper.py and add serious words in your own language to the list called URGENT."
+   ],
+   "check": "Type \"I smell smoke\" under Try a question. The answer sends the child to the person you named.",
+   "wrong": ""
+  },
+  {
+   "title": "Put the program on the board",
+   "minutes": 30,
+   "do": [
+    "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+    "Open firmware/ask_box/ask_box.ino and pick \"ESP32S3 Dev Module\".",
+    "In the Tools menu set Flash Size to 16MB, PSRAM to \"OPI PSRAM\", and Partition Scheme to \"16M Flash (3MB APP/9.9MB FATFS)\". Press Upload.",
+    "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+   ],
+   "check": "The last line says: memory for sound: ok",
+   "wrong": "\"MISSING\": the PSRAM setting is wrong, or the board has no PSRAM."
+  },
+  {
+   "title": "Wire it on the table",
+   "minutes": 90,
+   "do": [
+    "Solder the wires as in the diagram.",
+    "The microphone's plus wire comes from the button, not from 3V3. This is what makes the box private.",
+    "Join L/R of the microphone to GND.",
+    "Keep the loudspeaker's wires away from the microphone's wires."
+   ],
+   "check": "Type: volume 60. You hear three notes. Hold the button: the red light goes on. Let go: it goes off.",
+   "wrong": "No sound: check that the amplifier's VIN has 5 V.",
+   "wiring": [
+    0,
+    1
+   ]
+  },
+  {
+   "title": "Prove that the microphone is off",
+   "minutes": 5,
+   "do": [
+    "Set the multimeter to volts. Measure between the microphone's VDD and GND with the button up.",
+    "Hold the button and measure again."
+   ],
+   "check": "Button up: close to 0 V. Button down: about 3.3 V.",
+   "wrong": "More than 0.5 V with the button up: the microphone still gets power through another wire. Please report it on GitHub, and do not use the box until it is solved."
+  },
+  {
+   "title": "Connect the box to the helper",
+   "minutes": 15,
+   "do": [
+    "Type wifi and enter your home Wi-Fi name and password. Type restart.",
+    "Type helper. Enter the helper address and the box key that ask_helper.py printed.",
+    "Hold the button, wait for the red light, ask \"Why is the sky blue?\" and let go."
+   ],
+   "check": "The board's light turns blue while it thinks, and then you hear an answer.",
+   "wrong": "Three low notes: the box cannot reach the computer. Allow Python in the computer's firewall, for home networks only."
+  },
+  {
+   "title": "Close the box",
+   "minutes": 40,
+   "image": "exploded",
+   "do": [
+    "Glue the microphone behind its small hole, with the hole of the module facing out.",
+    "Press the loudspeaker into its ring, and fix it with a few drops of hot glue.",
+    "Push the button and the red light through the front. Screw on the back."
+   ],
+   "check": "Ask a question from 30 cm away. On the parent page the words are right.",
+   "wrong": "Wrong words: check that nothing covers the small hole."
+  },
+  {
+   "title": "Show your child",
+   "minutes": 20,
+   "do": [
+    "Say what it is: a machine that is often right and sometimes wrong. It is not a person.",
+    "Show the red light. Say: when it is red, it listens. You can read the questions too, so tell your child that.",
+    "Practise the emergency plan without the box."
+   ],
+   "check": "Your child can tell you who to run to when something is wrong.",
+   "wrong": ""
+  },
+  {
+   "title": "Optional: keep questions when the computer is off",
+   "minutes": 5,
+   "do": [
+    "Type: jar on. Now, when there is no answer, the box keeps the recording and plays three rising notes. It holds 20.",
+    "To listen, open the box's address in a browser. The user is parent, and status shows the password. Delete them after you have answered."
+   ],
+   "check": "Turn off the helper, ask something, and find it on the page.",
+   "wrong": ""
+  }
+ ],
+ "notes": [
+  {
+   "title": "Using an AI service on the internet",
+   "text": [
+    "The helper refuses every address outside your home until you write \"allow_internet\": true in data/settings.json. Read this first.",
+    "Google's Gemini API terms do not allow use in products for people under 18. OpenAI says not to process personal data of children under 13 unless zero data retention is set up, and asks for extra protection for everyone under 18. Rules of other services and the law in your country may differ.",
+    "Your child's words would leave your home. The voice recording would not: only the text is sent.",
+    "Put a service key in the environment variable ASKBOX_LLM_KEY. Never write it into a file or the firmware."
+   ]
+  }
+ ],
+ "problems": [
+  {
+   "see": "Three low notes",
+   "fix": "The box cannot reach the helper, or a program on the computer stopped. The parent page shows which one."
+  },
+  {
+   "see": "Two falling notes",
+   "fix": "Not now: quiet hours, the daily limit, or the box is switched off on the parent page."
+  },
+  {
+   "see": "The first word is missing",
+   "fix": "Wait for the red light before you speak. The microphone needs a tenth of a second to wake up."
+  },
+  {
+   "see": "It hears nothing",
+   "fix": "The Serial Monitor shows a loudness number after each question. Under 20 means the microphone is not connected: check SD, and L/R to GND."
+  },
+  {
+   "see": "The sound crackles",
+   "fix": "Use a stronger USB charger, and lower the volume."
+  },
+  {
+   "see": "Answers take very long",
+   "fix": "Use a smaller model, or close other programs. The box waits up to one minute."
+  }
+ ],
+ "tests": [
+  {
+   "what": "Helper",
+   "how": "13 tests with stand-ins for the AI programs: serious words, quiet hours, limits, wrong keys, no sound left on disk, no address outside the home",
+   "state": "pass"
+  },
+  {
+   "what": "Sound code",
+   "how": "17 checks: speech passes the filter, broken files are refused",
+   "state": "pass"
+  },
+  {
+   "what": "Firmware",
+   "how": "Compiles for the ESP32-S3 with Arduino core 3.3.13",
+   "state": "pass"
+  },
+  {
+   "what": "With real speech and AI programs",
+   "how": "",
+   "state": "open"
+  },
+  {
+   "what": "Microphone power, measured",
+   "how": "",
+   "state": "open"
+  },
+  {
+   "what": "With a family",
+   "how": "",
+   "state": "open"
+  }
+ ],
+ "log": [
+  {
+   "version": "0.1",
+   "date": "2026-12-22",
+   "text": "First design, firmware, helper, parts and guide. Nothing has been built yet."
+  }
+ ],
+ "sources": [
+  {
+   "title": "TDK InvenSense, INMP441 datasheet",
+   "url": "https://microcontroller-course.web.cern.ch/Project_Material/resources/INMP441.pdf",
+   "used": "Supply current of 2.2 mA, wake-up time of 85 ms, clock range"
+  },
+  {
+   "title": "Analog Devices, MAX98357A",
+   "url": "https://www.analog.com/en/products/max98357a.html",
+   "used": "Supply range and output power"
+  },
+  {
+   "title": "Adafruit, MAX98357 pins",
+   "url": "https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts",
+   "used": "What the SD pin does"
+  },
+  {
+   "title": "Espressif, ESP32-S3-DevKitC-1 guide",
+   "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html",
+   "used": "Pins 35 to 37 are taken by the PSRAM, light on pin 48 or 38"
+  },
+  {
+   "title": "UNICEF, Guidance on AI and children 3.0, December 2025",
+   "url": "https://www.unicef.org/innocenti/reports/policy-guidance-ai-children",
+   "used": "Safety, privacy and openness toward children as design goals"
+  },
+  {
+   "title": "UNICEF, When AI becomes a friend, 2026",
+   "url": "https://www.unicef.org/documents/when-ai-becomes-friend-child-rights-risks",
+   "used": "Why the box says it is a machine and sends serious questions to a person"
+  },
+  {
+   "title": "US FTC, COPPA policy on voice recordings",
+   "url": "https://ftc.gov/system/files/documents/public_statements/1266473/coppa_policy_statement_audiorecordings.pdf",
+   "used": "Delete the recording as soon as it has been used"
+  },
+  {
+   "title": "Gemini API additional terms",
+   "url": "https://ai.google.dev/gemini-api/terms",
+   "used": "Not for people under 18"
+  },
+  {
+   "title": "OpenAI, Under 18 API guidance",
+   "url": "https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance",
+   "used": "Limits for children under 13 and under 18"
+  },
+  {
+   "title": "Ollama, OpenAI compatible address",
+   "url": "https://docs.ollama.com/api/openai-compatibility",
+   "used": "How the helper asks the model"
+  },
+  {
+   "title": "whisper.cpp",
+   "url": "https://github.com/ggml-org/whisper.cpp",
+   "used": "Speech to text server, MIT licence"
+  },
+  {
+   "title": "Piper",
+   "url": "https://github.com/OHF-Voice/piper1-gpl",
+   "used": "Text to speech, GPL licence. Installed separately, not included here"
+  },
+  {
+   "title": "OpenToys",
+   "url": "https://github.com/akdeb/OpenToys",
+   "used": "A related project that runs on a Mac. No code was copied"
+  }
+ ],
+ "prices": [
+  {
+   "item": "ESP32-S3 DevKitC-1 N16R8",
+   "price": "Tk 940",
+   "shop": "TechShopBD, Bangladesh",
+   "url": "https://techshopbd.com/product/esp32-s3-devkitc1-n16r8-development-board-dual-usb-type-c"
+  },
+  {
+   "item": "INMP441 microphone",
+   "price": "Tk 260",
+   "shop": "TechShopBD, Bangladesh",
+   "url": "https://techshopbd.com/product/inmp441-omnidirectional-microphone-module"
+  },
+  {
+   "item": "INMP441 microphone",
+   "price": "₹429",
+   "shop": "Probots, India",
+   "url": "https://probots.co.in/inmp441-mems-high-precision-omnidirectional-microphone-module-i2s.html"
+  },
+  {
+   "item": "INMP441 microphone",
+   "price": "KSh 1,000",
+   "shop": "Nerokas, Kenya",
+   "url": "https://store.nerokas.co.ke/index.php"
+  },
+  {
+   "item": "MAX98357A amplifier",
+   "price": "Tk 450",
+   "shop": "RoboticsBD, Bangladesh",
+   "url": "https://store.roboticsbd.com/electronics-module/2919-max98357a-i2s-dac-class-d-mono-amplifier-module-robotics-bangladesh.html"
+  },
+  {
+   "item": "MAX98357A amplifier",
+   "price": "KSh 1,100",
+   "shop": "Nerokas, Kenya",
+   "url": "https://store.nerokas.co.ke/index.php"
+  }
+ ],
+ "code": [
+  {
+   "path": "firmware/ask_box/ask_box.ino",
+   "what": "The program"
+  },
+  {
+   "path": "firmware/ask_box/config.h",
+   "what": "Pins"
+  },
+  {
+   "path": "firmware/ask_box/wav.h",
+   "what": "Sound code"
+  },
+  {
+   "path": "firmware/ask_box/page.h",
+   "what": "The page for kept questions"
+  },
+  {
+   "path": "helper/ask_helper.py",
+   "what": "The program for your computer"
+  },
+  {
+   "path": "helper/parent.html",
+   "what": "The parent page"
+  },
+  {
+   "path": "test/test_helper.py",
+   "what": "Tests for the helper"
+  },
+  {
+   "path": "test/test_wav.cpp",
+   "what": "Tests for the sound code"
+  },
+  {
+   "path": "cad/params.scad",
+   "what": "Sizes of the box"
+  },
+  {
+   "path": "cad/front.scad",
+   "what": "Front, OpenSCAD source"
+  },
+  {
+   "path": "cad/front.stl",
+   "what": "Front, ready to print"
+  },
+  {
+   "path": "cad/back.scad",
+   "what": "Back, OpenSCAD source"
+  },
+  {
+   "path": "cad/back.stl",
+   "what": "Back, ready to print"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+# Contributing
+
+## Tell us about a build
+
+This helps most. Open a [build report](https://github.com/tanzir71/second-build/issues/new?template=build-report.yml) when you have built something, or tried. Say what you used instead of the listed parts, what they cost where you live, and where the guide let you down. A build that failed is as useful as one that works.
+
+A project moves to "Built once" when a report shows it working on real hardware, and to "Built again by someone else" when a second person did it from the guide alone. Add the links of the reports to `reports` in `project.json`. The site counts them.
+
+## Improve a guide
+
+Edit `projects/<name>/project.json`, not the README next to it. The README and the pages are made from it. Good changes: a part that people can find in your country, a price with a link and a shop, a step that was not clear, a problem and its fix.
+
+## Add a project
+
+1. Copy the folder of the project that is closest to yours and change its name. Use small letters and dashes.
+2. Fill in `project.json`. The fields are explained below.
+3. Put a `hero` and an `exploded` picture in `images/`, both 1200 x 900 as `.webp`, and a 640 x 480 version of each that ends in `-small`. Photos of a real build are best. If you draw them, say so. `tools/render/scene.py` shows how these were made.
+4. Run `node site/build.mjs` and `node tools/check.mjs`. Commit `docs/` too.
+
+What we ask of a project:
+
+- It is useful to someone with little money, and the parts can be bought or salvaged in more than one country.
+- Every step ends with a check that the builder can do without extra equipment, and says what to do if it fails.
+- It says what it cannot do, and what can hurt someone.
+- It works without an account and without internet, or says plainly where it needs them.
+- Claims have a source. Tests say what they tested. Nothing is called tested that was not.
+
+### `project.json`
+
+| Field | What goes in |
+| --- | --- |
+| `slug`, `order`, `name`, `line`, `version` | Folder name, place on the home page, name, one sentence, version |
+| `facts` | `time`, `skill`, `power`, `internet` |
+| `costNote`, `alt` | What the cost covers. Descriptions of the two pictures for people who cannot see them |
+| `why`, `does`, `limits`, `safety` | Lists of short paragraphs |
+| `partGroups` | Groups of parts. `counts: true` puts a group into the total |
+| `parts` | `id`, `group`, `name`, `qty`, `usd` (low and high for the whole line), `find` (what to look for), `instead` (list) |
+| `tools` | List |
+| `wiring` | One block for each board: `modules` with `pins`, each `[from, to, colour, note]`. The drawing is made from this |
+| `steps` | `title`, `minutes`, `do` (list), `check`, `wrong`. Optional: `wiring` (numbers of the blocks to show, from 0) and `image` |
+| `problems` | `see` and `fix` |
+| `tests` | `what`, `how`, `state`: `pass` or `open` |
+| `prices`, `sources`, `code`, `log` | Real prices with links, sources and what you used from them, files with a description, versions |
+| `notes`, `reports` | Optional. Extra sections with `title` and `text`. Links to build reports |
+
+## Writing
+
+Short sentences and common words. Many readers use English as a second or third language. Say what to do, then how to see that it worked. Leave out jokes and slang.
+
+## Secrets
+
+No passwords, Wi-Fi names, keys or tokens in the code, the pictures or the issues. The firmware asks for them on first start and keeps them on the board.

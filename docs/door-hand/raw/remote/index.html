@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Door Hand</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f5f7f7;color:#14191b}
+main{max-width:26rem;margin:auto;padding:24px 16px}
+h1{font-size:18px;margin:0 0 16px}
+.c{background:#fff;border:1px solid #dce2e3;border-radius:8px;padding:16px;margin-bottom:16px}
+#state{font-size:22px;font-weight:600;margin:0}#note{color:#556064;margin:4px 0 0}
+button{font:inherit;padding:11px 16px;border:1px solid #c3cccd;border-radius:6px;background:#fff;width:100%;margin-top:8px}
+button.p{background:#1f6b52;border-color:#1f6b52;color:#fff}button:disabled{opacity:.5}
+button:focus-visible,textarea:focus-visible{outline:3px solid #1f6b52;outline-offset:2px}
+textarea{font:14px/1.4 ui-monospace,monospace;width:100%;box-sizing:border-box;height:6rem;padding:8px;border:1px solid #c3cccd;border-radius:6px}
+[hidden]{display:none}
+</style>
+<main>
+<h1>Door Hand</h1>
+<div id="use" hidden>
+  <div class="c"><p id="state" role="status">Not asked yet</p><p id="note">Tap Check to ask the lock.</p></div>
+  <button data-c="state">Check</button>
+  <button data-c="lock" class="p">Lock</button>
+  <button data-c="unlock">Unlock</button>
+  <p><button id="forget">Remove the key from this phone</button></p>
+</div>
+<form id="setup" class="c" hidden>
+  <label for="code">Paste the phone code that the lock printed over USB. Anyone who has this code can open the door.</label>
+  <textarea id="code" autocomplete="off" spellcheck="false"></textarea>
+  <button class="p">Save on this phone</button>
+  <p id="bad" role="alert"></p>
+</form>
+</main>
+<script src="doorhand.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+const WORDS = {
+  "ok locked closed": ["Locked", "The door is shut."], "ok locked open": ["Bolt is out", "The door is open, so it is not locked."],
+  "ok unlocked closed": ["Unlocked", "The door is shut."], "ok unlocked open": ["Unlocked", "The door is open."],
+  "err door-open": ["Not locked", "The door is open. Shut it first."], "err jammed": ["Stuck", "The lock did not turn fully. Check it at the door."],
+  "err not-set-up": ["Not set up", "The turning angles are not saved in the lock yet."], "err unknown": ["Not done", "The lock did not know that command."],
+};
+let cfg = null;
+try { cfg = JSON.parse(localStorage.doorhand || "null"); } catch (e) { cfg = null; }
+const local = location.protocol === "http:";
+function show() { $("use").hidden = !cfg; $("setup").hidden = !!cfg; }
+$("setup").onsubmit = (e) => {
+  e.preventDefault();
+  cfg = DoorHand.readCode($("code").value);
+  if (!cfg) { $("bad").textContent = "That is not a phone code. It starts with DH1."; return; }
+  localStorage.doorhand = JSON.stringify(cfg);
+  $("code").value = "";
+  show();
+};
+$("forget").onclick = () => { if (confirm("Remove the key from this phone?")) { localStorage.removeItem("doorhand"); cfg = null; show(); } };
+document.querySelectorAll("[data-c]").forEach((b) => {
+  b.onclick = async () => {
+    const all = document.querySelectorAll("[data-c]");
+    all.forEach((x) => { x.disabled = true; });
+    $("state").textContent = "Asking the lock";
+    $("note").textContent = "This can take a few seconds.";
+    try {
+      const r = await DoorHand.run(cfg, b.dataset.c, local);
+      const w = WORDS[r] || [r, ""];
+      $("state").textContent = w[0];
+      $("note").textContent = w[1];
+    } catch (e) {
+      $("state").textContent = "No answer";
+      $("note").textContent = e.message + " The state of the lock is not known.";
+    }
+    all.forEach((x) => { x.disabled = false; });
+  };
+});
+show();
+</script>
+</html>

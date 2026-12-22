@@ -1,0 +1,824 @@
+{
+ "slug": "pond-watch",
+ "order": 1,
+ "name": "Pond Watch",
+ "line": "Runs the air pump through the night and warns you before the fish are in trouble.",
+ "version": "0.1",
+ "facts": {
+  "time": "One weekend",
+  "skill": "Some soldering",
+  "power": "12 V battery, solar or adapter",
+  "internet": "Not needed"
+ },
+ "costNote": "for the monitor. Pump and battery are extra.",
+ "alt": {
+  "hero": "An open white box with a small circuit board on a green plate, three cables, a float switch and two temperature probes in green holders.",
+  "exploded": "The same box taken apart: lid, circuit boards, green mounting plate, box, cables and probes."
+ },
+ "why": [
+  "Pond water has the least oxygen just before sunrise. Plants stop making oxygen in the dark, while everything in the pond keeps breathing. This is when fish die, and it is when nobody is watching.",
+  "A real oxygen sensor costs about $169 and needs a new membrane every few months. So the basic Pond Watch does not measure oxygen. It does the cheap things that help most: it runs an air pump in the dangerous hours, watches water temperature and level, and tells you when something is wrong. You can add the oxygen sensor later without changing anything else."
+ ],
+ "does": [
+  "Runs the pump from 22:00 to 08:00. You can change the hours on your phone.",
+  "Keeps the pump running if the board breaks, loses its clock or restarts. The pump is wired so that a dead board means pump on.",
+  "Reads water temperature near the top and near the bottom. A big difference is a warning: wind or heavy rain can mix the layers and drop the oxygen fast.",
+  "Warns you with a buzzer about hot water, low water, a low battery or a broken sensor.",
+  "Shows everything on a page on your phone, over its own Wi-Fi. No internet, no account, no app.",
+  "Keeps 60 days of readings as files you can open in a spreadsheet."
+ ],
+ "limits": [
+  "Without the oxygen sensor it cannot tell you how much oxygen is in the water. Still look at the fish at dawn. Fish gulping air at the top need help now.",
+  "A small 12 V pump is for tanks and small ponds. By our rough estimate, 60 litres of air a minute supports about 50 kg of fish. For a bigger pond, let this board switch a paddle wheel through a contactor that an electrician fits.",
+  "It does not measure pH or ammonia. Cheap pH probes drift and need regular calibration, so a wrong number is likely. Test strips are more honest."
+ ],
+ "safety": [
+  "Keep everything in this guide at 12 V. Mains voltage next to a pond can kill you.",
+  "If you must switch a mains aerator, have an electrician fit a contactor and an earth leakage breaker (RCD).",
+  "Put the 5 A fuse within 15 cm of the battery's plus pole. A short circuit without a fuse can start a fire."
+ ],
+ "partGroups": [
+  {
+   "id": "core",
+   "name": "The monitor",
+   "counts": true
+  },
+  {
+   "id": "pump",
+   "name": "Pump and power",
+   "counts": false,
+   "note": "Many farms already have a battery or a small solar system. Use what you have."
+  },
+  {
+   "id": "extra",
+   "name": "Oxygen sensor, optional",
+   "counts": false,
+   "note": "Worth it when one bad night costs more than the sensor."
+  }
+ ],
+ "parts": [
+  {
+   "id": "board",
+   "group": "core",
+   "name": "ESP32 DevKit V1 board",
+   "qty": "1",
+   "usd": [
+    5,
+    9
+   ],
+   "find": "Any board with an ESP32-WROOM-32 and 30 or 38 pins. Avoid the ESP32-C3 and S2, their pins differ. A board from a broken Wi-Fi plug will not work: too few pins.",
+   "instead": [
+    "NodeMCU-32S: same pins, printed as P4 or IO4 instead of D4."
+   ]
+  },
+  {
+   "id": "probes",
+   "group": "core",
+   "name": "DS18B20 waterproof temperature probe",
+   "qty": "2",
+   "usd": [
+    2,
+    6
+   ],
+   "find": "Steel tip, three wires, 1 m cable or longer. Most cheap ones are copies. Copies are fine here if both probes agree within 1 degree in the same cup of water.",
+   "instead": [
+    "one probe also works. You lose the layer warning.",
+    "a bare DS18B20 chip sealed in a pen tube with epoxy glue."
+   ]
+  },
+  {
+   "id": "clock",
+   "group": "core",
+   "name": "DS3231 clock module",
+   "qty": "1",
+   "usd": [
+    2,
+    4
+   ],
+   "find": "With a coin cell holder. We power it from 3.3 V so it does not try to charge the coin cell.",
+   "instead": [
+    "no clock: the pump then runs all the time, which is safe but uses more power."
+   ]
+  },
+  {
+   "id": "relay",
+   "group": "core",
+   "name": "5 V relay module, 1 channel",
+   "qty": "1",
+   "usd": [
+    1,
+    3
+   ],
+   "find": "Look for a small jumper marked H and L, and screw terminals marked NO, COM, NC.",
+   "instead": [
+    "a 2 channel module: leave one side empty.",
+    "a 5 V relay from an old voltage stabiliser, with a BC547 transistor and a diode."
+   ]
+  },
+  {
+   "id": "buck",
+   "group": "core",
+   "name": "LM2596 step-down module",
+   "qty": "1",
+   "usd": [
+    1,
+    2
+   ],
+   "find": "The kind with a small brass screw. You set it to 5 V before you connect anything.",
+   "instead": [
+    "a car phone charger, opened up: it already gives 5 V."
+   ]
+  },
+  {
+   "id": "float",
+   "group": "core",
+   "name": "Float switch",
+   "qty": "1",
+   "usd": [
+    1,
+    3
+   ],
+   "find": "Two wires, no electronics. Used in water tanks.",
+   "instead": [
+    "a magnet in a small bottle that floats next to a reed switch."
+   ]
+  },
+  {
+   "id": "buzzer",
+   "group": "core",
+   "name": "Active buzzer module",
+   "qty": "1",
+   "usd": [
+    0.5,
+    1
+   ],
+   "find": "Three pins. \"Active\" means it makes its own tone.",
+   "instead": [
+    "a buzzer from an old computer, UPS or microwave."
+   ]
+  },
+  {
+   "id": "resistors",
+   "group": "core",
+   "name": "Resistors: 4.7k, 22k, 100k",
+   "qty": "1 each",
+   "usd": [
+    0.2,
+    0.5
+   ],
+   "find": "Quarter watt.",
+   "instead": [
+    "two 10k side by side make 5k, close enough for 4.7k."
+   ]
+  },
+  {
+   "id": "box",
+   "group": "core",
+   "name": "Waterproof junction box, about 150 x 110 x 70 mm",
+   "qty": "1",
+   "usd": [
+    3,
+    6
+   ],
+   "find": "From an electrical shop. Add three cable glands, size PG7.",
+   "instead": [
+    "a food box with a rubber seal. Bring the cables in from below and seal them with silicone."
+   ]
+  },
+  {
+   "id": "bits",
+   "group": "core",
+   "name": "Circuit board with holes, wire, cable ties, solder",
+   "qty": "1 set",
+   "usd": [
+    2,
+    4
+   ],
+   "find": "Old phone chargers and network cable give good wire.",
+   "instead": []
+  },
+  {
+   "id": "pipe",
+   "group": "core",
+   "name": "Half inch PVC pipe",
+   "qty": "2 m",
+   "usd": [
+    1,
+    2
+   ],
+   "find": "Holds the probes in place. Offcuts are fine.",
+   "instead": [
+    "bamboo, with the probe tied to it."
+   ]
+  },
+  {
+   "id": "pump",
+   "group": "pump",
+   "name": "12 V air pump with hose and air stones",
+   "qty": "1",
+   "usd": [
+    10,
+    25
+   ],
+   "find": "30 to 60 litres a minute, under 4 A.",
+   "instead": [
+    "a 12 V bilge pump that throws water in the air also adds oxygen."
+   ]
+  },
+  {
+   "id": "battery",
+   "group": "pump",
+   "name": "12 V battery with a charger or solar panel",
+   "qty": "1",
+   "usd": [
+    15,
+    35
+   ],
+   "find": "A 30 W pump for 10 hours uses 300 Wh. A small motorcycle battery cannot do that alone: plan for a panel, a charger or a bigger battery.",
+   "instead": [
+    "a 12 V 5 A adapter, if your power is steady. Then a power cut stops the pump."
+   ]
+  },
+  {
+   "id": "fuse",
+   "group": "pump",
+   "name": "Fuse holder with 5 A fuse, and a 1N4007 diode",
+   "qty": "1",
+   "usd": [
+    0.5,
+    1.5
+   ],
+   "find": "Car parts shops have both the holder and the fuse.",
+   "instead": []
+  },
+  {
+   "id": "oxygen",
+   "group": "extra",
+   "name": "DFRobot dissolved oxygen kit, SEN0237-A",
+   "qty": "1",
+   "usd": [
+    169,
+    185
+   ],
+   "find": "You also need its filling liquid: 0.5 mol/L sodium hydroxide. It burns skin and eyes. Wear gloves and glasses.",
+   "instead": [
+    "borrow a hand meter from the fisheries office and note the readings at dawn."
+   ]
+  }
+ ],
+ "tools": [
+  "Soldering iron",
+  "Multimeter",
+  "Drill",
+  "Screwdriver",
+  "Computer with a USB cable that carries data"
+ ],
+ "wiring": [
+  {
+   "board": "ESP32 DevKit",
+   "modules": [
+    {
+     "name": "Temperature probes, both",
+     "pins": [
+      [
+       "GPIO 4",
+       "Data (yellow)",
+       "yellow",
+       "4.7k resistor from here to 3V3"
+      ],
+      [
+       "3V3",
+       "Plus (red)",
+       "red",
+       ""
+      ],
+      [
+       "GND",
+       "Minus (black)",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Clock DS3231",
+     "pins": [
+      [
+       "GPIO 21",
+       "SDA",
+       "blue",
+       ""
+      ],
+      [
+       "GPIO 22",
+       "SCL",
+       "green",
+       ""
+      ],
+      [
+       "3V3",
+       "VCC",
+       "red",
+       "not 5 V"
+      ],
+      [
+       "GND",
+       "GND",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Relay module",
+     "pins": [
+      [
+       "GPIO 26",
+       "IN",
+       "orange",
+       "jumper on H"
+      ],
+      [
+       "VIN 5 V",
+       "VCC",
+       "red",
+       ""
+      ],
+      [
+       "GND",
+       "GND",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Float switch",
+     "pins": [
+      [
+       "GPIO 27",
+       "either wire",
+       "white",
+       ""
+      ],
+      [
+       "GND",
+       "other wire",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Buzzer module",
+     "pins": [
+      [
+       "GPIO 25",
+       "I/O or S",
+       "purple",
+       ""
+      ],
+      [
+       "3V3",
+       "VCC",
+       "red",
+       ""
+      ],
+      [
+       "GND",
+       "GND",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Oxygen board, optional",
+     "pins": [
+      [
+       "GPIO 34",
+       "Signal",
+       "yellow",
+       ""
+      ],
+      [
+       "3V3",
+       "VCC",
+       "red",
+       ""
+      ],
+      [
+       "GND",
+       "GND",
+       "black",
+       ""
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "board": "12 V battery",
+   "modules": [
+    {
+     "name": "Step-down module",
+     "pins": [
+      [
+       "Plus, after fuse",
+       "IN +",
+       "red",
+       ""
+      ],
+      [
+       "Minus",
+       "IN -",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Step-down to ESP32",
+     "pins": [
+      [
+       "OUT + (5 V)",
+       "VIN",
+       "red",
+       "set to 5.0 V first"
+      ],
+      [
+       "OUT -",
+       "GND",
+       "black",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "Relay to pump",
+     "pins": [
+      [
+       "Plus, after fuse",
+       "Relay COM",
+       "red",
+       ""
+      ],
+      [
+       "Relay NC",
+       "Pump +",
+       "red",
+       "NC, so no power to the relay means pump on"
+      ],
+      [
+       "Minus",
+       "Pump -",
+       "black",
+       "diode across, stripe on +"
+      ]
+     ]
+    },
+    {
+     "name": "Battery reading",
+     "pins": [
+      [
+       "Plus, after fuse",
+       "100k to GPIO 35",
+       "white",
+       ""
+      ],
+      [
+       "Minus",
+       "22k to GPIO 35",
+       "white",
+       ""
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Put the program on the board",
+   "minutes": 40,
+   "do": [
+    "Install the Arduino IDE. In Boards Manager add \"esp32 by Espressif\". In Library Manager add \"OneWire\" and \"DallasTemperature\".",
+    "Open firmware/pond_watch/pond_watch.ino.",
+    "In the Tools menu pick the board \"ESP32 Dev Module\" and the partition scheme \"No OTA (2MB APP/2MB SPIFFS)\".",
+    "Connect the board by USB and press Upload. If it says \"Connecting...\" and stops, hold the BOOT button while it tries.",
+    "Open the Serial Monitor at 115200. Press the EN button on the board. Write the Wi-Fi key it prints on a piece of tape. You will stick it on the box."
+   ],
+   "check": "Your phone sees a Wi-Fi network called PondWatch.",
+   "wrong": "No port in the menu: try another USB cable. Many cables only charge."
+  },
+  {
+   "title": "Set the step-down module to 5 V",
+   "minutes": 10,
+   "do": [
+    "Connect only the battery, the fuse and the step-down module. Nothing on the output yet.",
+    "Measure the output with the multimeter. Turn the brass screw to the left until it shows 5.0 V. It can take 10 turns before anything changes."
+   ],
+   "check": "The meter shows between 4.9 and 5.1 V.",
+   "wrong": "Over 5.5 V will destroy the board. Do not go on until this is right."
+  },
+  {
+   "title": "Wire the sensors",
+   "minutes": 60,
+   "do": [
+    "Take the battery off. Power the board by USB for now.",
+    "Solder the wires as in the diagram. Do one module, then test it, then do the next.",
+    "Both temperature probes share the same three points. They need only one 4.7k resistor.",
+    "Open 192.168.4.1 on your phone while it is on the PondWatch Wi-Fi. Enter the key when it asks. The page sets the clock from your phone."
+   ],
+   "check": "The page shows two temperatures and the right time.",
+   "wrong": "No temperature: check the 4.7k resistor first.",
+   "wiring": [
+    0
+   ]
+  },
+  {
+   "title": "Tell it which probe is the top one",
+   "minutes": 5,
+   "do": [
+    "Hold one probe in your hand for one minute. This will be the top probe.",
+    "In the Serial Monitor type: top",
+    "Mark that cable with tape."
+   ],
+   "check": "On the page, \"Water near the top\" goes up when you warm that probe.",
+   "wrong": ""
+  },
+  {
+   "title": "Wire the relay and the pump",
+   "minutes": 40,
+   "do": [
+    "Set the relay module's jumper to H.",
+    "Connect battery plus, after the fuse, to COM. Connect NC to the pump's plus wire. Use thick wire here, 1 mm² or more.",
+    "Put the diode across the pump's two wires with its stripe on the plus side.",
+    "Connect the step-down output to VIN and GND. Unplug the USB cable first.",
+    "Solder the 100k and 22k resistors for the battery reading."
+   ],
+   "check": "With the board running, press \"Off, 2 hours\" on the page: the pump stops. Press \"Automatic\": it goes back to its hours.",
+   "wrong": "Pump does the opposite: you used NO instead of NC, or the jumper is on L.",
+   "wiring": [
+    1
+   ]
+  },
+  {
+   "title": "Test that a dead board keeps the pump on",
+   "minutes": 5,
+   "do": [
+    "Turn the pump off from the page.",
+    "Pull the step-down wire out of VIN, so the board loses power."
+   ],
+   "check": "The pump starts by itself. This is the most important test in this guide.",
+   "wrong": "Pump stays off: move the pump wire from NO to NC. Do not use the box at the pond until this works."
+  },
+  {
+   "title": "Put it in the box",
+   "minutes": 60,
+   "image": "exploded",
+   "do": [
+    "Print mount_plate.stl, or cut plywood of 130 x 90 mm and drill holes for cable ties.",
+    "Tie the modules to the plate. Keep the 12 V wires on one side and the sensor wires on the other.",
+    "Bring every cable in from below through a gland, with a loop hanging lower than the box so water drips off.",
+    "Stick the Wi-Fi key inside the lid. Close the lid with its rubber seal."
+   ],
+   "check": "Spray the closed box with water for a minute, open it, and find it dry.",
+   "wrong": ""
+  },
+  {
+   "title": "Put the probes in the pond",
+   "minutes": 45,
+   "do": [
+    "Print two probe holders, or drill bottle caps that fit the pipe. Push the probes in.",
+    "Fix one pipe so its probe is 20 cm under the surface. Fix the other so its probe is 20 cm above the mud.",
+    "Fix the float switch at the lowest level you accept. If it warns when the water is high, turn it upside down.",
+    "Hang the box on a post in the shade, above the highest flood you remember."
+   ],
+   "check": "Leave it for one night. In the morning the page shows a line for the night and the pump was on before sunrise.",
+   "wrong": ""
+  },
+  {
+   "title": "Optional: alerts on your phone from far away",
+   "minutes": 15,
+   "do": [
+    "This needs Wi-Fi with internet at the pond. Everything else works without it.",
+    "Install the free ntfy app. Make up a long topic name that nobody can guess, like pond-k3m9x2qa7, and subscribe to it.",
+    "Type the same name in \"Phone alert address\" on the Pond Watch page, with your home Wi-Fi name and password."
+   ],
+   "check": "Pull out both temperature probes. After about 30 seconds your phone gets a message.",
+   "wrong": "Anyone who knows the topic name can read the alerts. That is why it has to be long."
+  },
+  {
+   "title": "Optional: add the oxygen sensor",
+   "minutes": 60,
+   "do": [
+    "Fill the probe's cap with the 0.5 mol/L sodium hydroxide, with gloves and glasses on. Wait for a stable reading, up to a day the first time.",
+    "Blow air through a bucket of clean water for 20 minutes with an air stone. Hang the oxygen probe and a temperature probe in it and stir.",
+    "In the Serial Monitor type: oxygen",
+    "On the page set \"Oxygen probe fitted\" to 1.",
+    "Change the liquid every month. Change the membrane cap every 1 to 2 months in muddy water."
+   ],
+   "check": "In the bucket the page shows about 8 mg/L at 27 °C. Now the pump also starts when oxygen falls below 4 mg/L.",
+   "wrong": "The probe can add pump hours, but it can never cancel the hours from 03:00 to 07:00. A dirty probe should not be able to kill your fish."
+  }
+ ],
+ "problems": [
+  {
+   "see": "The board restarts when the pump starts",
+   "fix": "The battery voltage drops. Use thicker wire to the pump, and connect the step-down module directly to the battery, not to the pump wires."
+  },
+  {
+   "see": "Temperature shows \"No reading\"",
+   "fix": "Check the 4.7k resistor, then the probe's red wire. If only one of two probes shows, try each one alone."
+  },
+  {
+   "see": "A temperature is wrong by more than 1 degree",
+   "fix": "Put both probes in a cup of melting ice. Both should show close to 0. Replace the one that does not. Many cheap probes are copies."
+  },
+  {
+   "see": "The clock is wrong after a power cut",
+   "fix": "The coin cell is empty. Until you change it, the pump stays on all the time."
+  },
+  {
+   "see": "The relay clicks, but the pump does not run",
+   "fix": "Check the fuse. Then measure 12 V between NC and battery minus."
+  },
+  {
+   "see": "The relay never switches off",
+   "fix": "Your module needs a low signal. Change RELAY_ACTIVE to LOW in config.h and upload again. Then repeat the dead board test."
+  }
+ ],
+ "tests": [
+  {
+   "what": "Pump rules",
+   "how": "35 checks on a computer: night hours, low oxygen, broken probe, lost clock, a hand setting that runs out",
+   "state": "pass"
+  },
+  {
+   "what": "Firmware",
+   "how": "Compiles for the ESP32 with Arduino core 3.3.13",
+   "state": "pass"
+  },
+  {
+   "what": "Printed parts",
+   "how": "Both 3D files are closed solids",
+   "state": "pass"
+  },
+  {
+   "what": "On a bench with real parts",
+   "how": "",
+   "state": "open"
+  },
+  {
+   "what": "One month at a real pond",
+   "how": "",
+   "state": "open"
+  }
+ ],
+ "log": [
+  {
+   "version": "0.1",
+   "date": "2026-12-22",
+   "text": "First design, firmware, parts and guide. Nothing has been built yet."
+  }
+ ],
+ "sources": [
+  {
+   "title": "University of Florida IFAS, Dissolved Oxygen for Fish Production (FA002)",
+   "url": "https://ask.ifas.ufl.edu/publication/fa002",
+   "used": "Oxygen levels that harm fish, lowest oxygen before daybreak, night timer hours, layers and storms"
+  },
+  {
+   "title": "FAO, Nile tilapia fact sheet",
+   "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_niletilapia.htm",
+   "used": "Temperature limits for tilapia"
+  },
+  {
+   "title": "DFRobot, SEN0237-A manual and sample code",
+   "url": "https://wiki.dfrobot.com/sen0237-a/",
+   "used": "Membrane and liquid changes, calibration, 35 mV per degree correction"
+  },
+  {
+   "title": "DFRobot, SEN0237-A product page, $169.00",
+   "url": "https://www.dfrobot.com/product-1628.html",
+   "used": "Price of the oxygen kit"
+  },
+  {
+   "title": "USGS, DOTABLES oxygen solubility",
+   "url": "https://water.usgs.gov/software/DOTABLES",
+   "used": "How much oxygen water can hold"
+  },
+  {
+   "title": "Bórquez López and others, Sensors 20(21) 6112, 2020",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7662340",
+   "used": "Accuracy of low-cost probes against lab instruments, tested in small tanks"
+  },
+  {
+   "title": "A Low-Cost pH Sensor for Real-Time Monitoring of Aquaculture Systems, Sensors, 2025",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12074378/",
+   "used": "Why ordinary pH probes drift and need regular calibration"
+  },
+  {
+   "title": "CNX Software on Chris Petrich's DS18B20 study",
+   "url": "https://www.cnx-software.com/2020/07/13/fake-ds18b20-temperature-sensors-counterfeit-clones/",
+   "used": "Why most cheap probes are copies and what goes wrong"
+  },
+  {
+   "title": "Arduino Forum, DS3231 modules and coin cells",
+   "url": "https://forum.arduino.cc/t/ds3231-cr2032-vs-lir2032-warning-is-your-module-killing-the-battery/557346",
+   "used": "The charging problem we avoid by using 3.3 V"
+  },
+  {
+   "title": "The Financial Express, BTRC prepares 2G sunset plan by 2029",
+   "url": "https://thefinancialexpress.com.bd/trade/btrc-prepares-2g-sunset-plan-by-2029",
+   "used": "Why there is no SIM800 text message module: 2G is closing"
+  }
+ ],
+ "prices": [
+  {
+   "item": "ESP32 DevKit V1",
+   "price": "Tk 680",
+   "shop": "TechShopBD, Bangladesh",
+   "url": "https://techshopbd.com/product/esp32-development-board-devkit-v1-usb-type-c"
+  },
+  {
+   "item": "ESP32 38 pin board",
+   "price": "₹499",
+   "shop": "Probots, India",
+   "url": "https://probots.co.in/esp32-wroom-32-nodemcu-38-pin-micro-usb-development-board.html"
+  },
+  {
+   "item": "DS18B20 probe",
+   "price": "Tk 330",
+   "shop": "BDTronics, Bangladesh",
+   "url": "https://www.bdtronics.com/ds18b20-waterproof-digital-temperature-sensor-probe-with-1-meter-cable.html"
+  },
+  {
+   "item": "DS18B20 probe",
+   "price": "₹89",
+   "shop": "Probots, India",
+   "url": "https://probots.co.in/ds18b20-waterproof-temperature-sensor-for-arduino-raspberry.html"
+  },
+  {
+   "item": "DS18B20 probe",
+   "price": "KSh 600",
+   "shop": "Nerokas, Kenya",
+   "url": "https://store.nerokas.co.ke/index.php"
+  },
+  {
+   "item": "DS3231 clock",
+   "price": "Tk 320",
+   "shop": "TechShopBD, Bangladesh",
+   "url": "https://techshopbd.com/product/rtc-eeprom-module-ds3231"
+  },
+  {
+   "item": "2 channel relay",
+   "price": "Tk 250",
+   "shop": "TechShopBD, Bangladesh",
+   "url": "https://techshopbd.com/product/2-channel-5v-relay-module"
+  }
+ ],
+ "code": [
+  {
+   "path": "firmware/pond_watch/pond_watch.ino",
+   "what": "The program"
+  },
+  {
+   "path": "firmware/pond_watch/config.h",
+   "what": "Pins and wiring choices"
+  },
+  {
+   "path": "firmware/pond_watch/aerator_logic.h",
+   "what": "When the pump runs"
+  },
+  {
+   "path": "firmware/pond_watch/clock.h",
+   "what": "Reads the clock module"
+  },
+  {
+   "path": "firmware/pond_watch/page.h",
+   "what": "The phone page"
+  },
+  {
+   "path": "test/test_aerator.cpp",
+   "what": "Tests for the pump rules"
+  },
+  {
+   "path": "cad/mount_plate.scad",
+   "what": "Plate, OpenSCAD source"
+  },
+  {
+   "path": "cad/mount_plate.stl",
+   "what": "Plate, ready to print"
+  },
+  {
+   "path": "cad/probe_holder.scad",
+   "what": "Probe holder, OpenSCAD source"
+  },
+  {
+   "path": "cad/probe_holder.stl",
+   "what": "Probe holder, ready to print, two needed"
+  }
+ ]
+}

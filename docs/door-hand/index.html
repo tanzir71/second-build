@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Door Hand. Second Build</title>
+<meta name="description" content="Turns the lock you already have, from a button or from your phone. Your key still works.">
+<meta property="og:title" content="Door Hand. Second Build">
+<meta property="og:description" content="Turns the lock you already have, from a button or from your phone. Your key still works.">
+<meta name="theme-color" content="#F6F8F8">
+<link rel="icon" href="../assets/icon.99e3a5da.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.11e0ddfb.css">
+<body data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap"><a class="brand" href="../"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.75" y="1.75" width="10.5" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="7" width="12" height="12" rx="2" fill="currentColor"/></svg>Second Build</a><nav aria-label="Site"><a href="../#projects">Projects</a><a class="wide" href="../#status">Build status</a><a class="wide" href="../#add">Add a project</a><a href="https://github.com/tanzir71/second-build">GitHub</a></nav></header>
+<main id="main">
+<div class="wrap crumbs"><a href="../#projects">Projects</a><span aria-hidden="true">/</span><b>Door Hand</b></div>
+<div class="tabs"><nav class="wrap" aria-label="Door Hand"><a href="./" aria-current="page">Overview</a><a href="./parts/">Parts <span>12</span></a><a href="./build/">Build <span>10 steps</span></a><a href="./files/">Files <span>19</span></a><a href="./problems/">Problems</a></nav></div>
+<section class="wrap head">
+<figure><img src="../door-hand/hero-small.2d5b5f6d.webp" srcset="../door-hand/hero-small.2d5b5f6d.webp 640w, ../door-hand/hero.b2888131.webp 1200w" sizes="(min-width: 1000px) 704px, 100vw" width="1200" height="900" alt="A green bracket on the inside of a door holds a black servo over a green hand wheel. A small white box with a button sits beside it."><figcaption>Picture from the 3D files, not a photo. Green parts are the ones you make.</figcaption></figure>
+<div class="summary"><div><h1>Door Hand</h1><p class="muted">Turns the lock you already have, from a button or from your phone. Your key still works.</p></div>
+<p class="cost"><strong>$29 to $68</strong><span>for all parts, with printing at home.</span></p>
+<div class="status"><div class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div><span>Tested on a computer</span></div>
+<dl class="facts"><div><dt>Time</dt><dd>Two evenings</dd></div><div><dt>Skill</dt><dd>Some soldering, careful fitting</dd></div><div><dt>Power</dt><dd>5 V adapter, works by hand without</dd></div><div><dt>Internet</dt><dd>Only for use away from home</dd></div></dl>
+<p class="actions"><a class="button" href="build/">Start building</a><a class="button second" href="door-hand-0.1.zip" download>Download all files <span class="soft">114 KB</span></a></p></div></section>
+<div class="band"><div class="wrap columns"><div class="main">
+<section><h2>Why</h2><p>Smart locks are expensive and replace a lock that works. Door Hand sits on the inside of the door and turns the knob of the lock you have. Nothing outside changes, so nobody can see it, and you keep your keys.</p><p>The motor never holds on to the lock. It pushes, then moves back to a resting place where it touches nothing. So a hand inside or a key outside can always turn the lock, also when the power is out or the motor is broken.</p></section>
+<section><h2>What it does</h2><ul class="dash"><li>Locks and unlocks from a button inside, from your phone at home, or from far away.</li><li>Checks that the door is shut before it locks, and checks that the lock really turned.</li><li>Gives every phone its own key. You can remove one phone without changing the others. Up to 4 phones.</li><li>Signs every message. The message server in between cannot open your door, repeat an old command or read what you sent.</li><li>Has a second version for sliding bolts, with a different arm and the same electronics.</li></ul></section>
+<section><h2>What it cannot do</h2><ul class="dash"><li>It fits locks with a turning knob inside that moves a quarter turn, and sliding bolts up to 40 mm. It cannot turn a key that needs one or two full turns.</li><li>A door that has to be pulled or lifted before the lock turns will get stuck. Fix the door first.</li><li>It does not make the door stronger. It is only as strong as the lock you have.</li><li>A phone that can open the door is a key. If you lose the phone, remove its key the same day.</li></ul></section>
+<section id="safety"><h2>Safety</h2><p class="stop">People must be able to get out in a fire, in the dark, without a phone or a key. Turn the wheel by hand with the power off before you use it, and show everyone at home.</p><p class="stop">Never fit the sliding bolt version on the only door. A sliding bolt has no keyhole outside, so if the motor stops you cannot get in.</p><p class="stop">Always carry the metal key. Leave one with a neighbour for the first month.</p><p class="stop">If you rent, or if this is a shared or public building, ask first. Fire rules may not allow it.</p></section>
+
+</div><div class="side">
+<section><h2>Tests</h2><ul class="tests"><li><b>Remote link, lock side</b><span class="pass">Passed</span><p>26 checks: wrong key, old command sent again, changed message, late message, 200,000 random messages. None opened the lock</p></li><li><b>Remote link, phone side</b><span class="pass">Passed</span><p>The phone page's code locked and unlocked a simulated lock through a real Mosquitto server</p></li><li><b>Fork and wheel</b><span class="pass">Passed</span><p>Checked in the 3D files: no contact at rest over the whole quarter turn, 2.9 mm of air</p></li><li><b>Firmware</b><span class="pass">Passed</span><p>Compiles for the ESP32 with Arduino core 3.3.13</p></li><li><b>On a real door</b><span class="open">Open</span><p>Not done yet</p></li><li><b>Review by a security specialist</b><span class="open">Open</span><p>Not done yet</p></li></ul>
+<p class="small"><a href="https://github.com/tanzir71/second-build/issues/new?template=build-report.yml&title=Door%20Hand%3A%20">Built it? Tell us what happened</a></p></section>
+<section><h2>Versions</h2><p class="data">0.1 &nbsp;22 December 2026</p><p class="small muted">First design, firmware, phone page, parts and guide. Nothing has been built yet.</p></section>
+<section><h2>Sources</h2><details><summary>5 sources and what we used</summary><ul class="sources"><li><a href="https://idighardware.com/2023/06/decoded-deadbolts-in-a-means-of-egress/">I Dig Hardware, Decoded: deadbolts in a means of egress</a><span>Exit doors must open from inside without a key, a tool or special knowledge</span></li><li><a href="https://store.roboticsbd.com/motor/2674-dsservo-ds3218-20kg-digital-metal-servo-with-metal-servo-horn-270-degree-robotics-bangladesh.html">RoboticsBD, DS3218 270 degree servo</a><span>Torque 19 kg·cm at 5 V, body size, price</span></li><li><a href="https://hajim.rochester.edu/me/sites/kelley/me240/DS3235-270_datasheet.pdf">DS3235-270 servo datasheet, University of Rochester</a><span>270 degrees for pulses of 500 to 2500 microseconds, about 2 A when blocked, from the bigger model of the same family</span></li><li><a href="https://github.com/vogler/SmartLock">vogler/SmartLock</a><span>Lessons on weak supplies and touch wake-up. No code or files were copied</span></li><li><a href="https://github.com/IChowdhury01/itsMe-Attachable-Smart-Lock">itsMe Attachable Smart Lock, MIT licence</a><span>An earlier clip-on lock with a servo. No code or files were copied</span></li></ul></details></section>
+</div></div></div>
+</main>
+<footer class="foot"><div class="wrap"><p>Everything here is free to copy, change and sell, under the MIT licence.</p><p>This page is 72 KB. Pages you open are kept for when you have no internet.</p></div></footer>
+<script src="../assets/app.a9465b16.js" defer></script>
+</html>

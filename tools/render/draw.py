@@ -1083,6 +1083,122 @@ def air_serial(ex):
     return s.render(eye=(30, -620, 480), target=(8, 24, 28), fov=28)
 
 
+def chat_page(mine_first):
+    im = Image.new("RGB", (640, 1380), "#f6f8f8")
+    d = ImageDraw.Draw(im)
+    d.text((40, 70), "Far Chat", font=font(60, True), fill="#14191b")
+    d.rounded_rectangle((32, 170, 608, 270), 18, fill="#ffffff", outline=LINE, width=4)
+    d.text((60, 196), "1 other board in reach", font=font(40), fill=MUTED)
+    talk = [("Mina", "Power is back", "on our side."), ("Tanu", "Good. Is the", "water still rising?"), ("Mina", "No. It is going", "down now.")]
+    y = 320
+    for i, (who, one, two) in enumerate(talk):
+        mine = (i % 2 == 0) == mine_first
+        wide = max(d.textlength(one, font=font(46)), d.textlength(two, font=font(46))) + 60
+        x = 608 - wide if mine else 32
+        d.rounded_rectangle((x, y, x + wide, y + 236), 30, fill="#14191b" if mine else "#ffffff", outline=None if mine else LINE, width=4)
+        ink = "#ffffff" if mine else "#14191b"
+        d.text((x + 30, y + 22), "You" if mine else who, font=font(36, True), fill=ink)
+        d.text((x + 30, y + 78), one, font=font(46), fill=ink)
+        d.text((x + 30, y + 140), two, font=font(46), fill=ink)
+        y += 270
+    d.rounded_rectangle((32, 1150, 608, 1250), 18, fill="#ffffff", outline=LINE, width=4)
+    d.text((62, 1178), "Message", font=font(44), fill=MUTED)
+    d.rounded_rectangle((32, 1280, 240, 1372), 18, fill="#14191b")
+    d.text((136, 1326), "Send", font=font(46, True), fill="#ffffff", anchor="mm")
+    return im
+
+
+def far_chat(ex):
+    s = Scene()
+    if ex:                                                   # what you buy: two boards
+        for x in (-34, 34):
+            esp32(s, place((x, 4, 8.5), (0, 0, 90)))
+        return s.render(eye=(0, -400, 340), target=(0, 6, 8), fov=17)
+    for xy, turn, bank, bank_turn, ph, mine in (((-176, 8), 172, (-262, 96), 12, (-78, -92), True), ((150, 70), 8, (262, 132), 196, (8, 126), False)):
+        m = place((xy[0], xy[1], 8.5), (0, 0, turn))
+        esp32(s, m, light=rgb("#4f9dff"))
+        usb_cable(s, m, power_bank(s, (bank[0], bank[1], 0), bank_turn))
+        phone(s, ph, -8 if mine else 6, chat_page(mine))
+    arcs(s, (-176, 8), (52, 68, 84), -4, 30)
+    arcs(s, (150, 70), (52, 68, 84), 176, 210)
+    return s.render(eye=(0, -700, 560), target=(0, 30, 10), fov=29)
+
+
+def glow_page():
+    im = Image.new("RGB", (640, 1380), "#f6f8f8")
+    d = ImageDraw.Draw(im)
+    d.text((40, 70), "Glow Strip", font=font(60, True), fill="#14191b")
+    d.rounded_rectangle((32, 180, 608, 470), 18, fill="#ffffff", outline=LINE, width=4)
+    d.text((62, 204), "On", font=font(84, True), fill="#14191b")
+    d.text((62, 310), "30 lights", font=font(40), fill=MUTED)
+    d.rounded_rectangle((62, 372, 200, 446), 12, fill="#14191b")
+    d.text((131, 409), "On", font=font(40, True), fill="#ffffff", anchor="mm")
+    d.rounded_rectangle((220, 372, 358, 446), 12, fill="#ffffff", outline=LINE, width=4)
+    d.text((289, 409), "Off", font=font(40, True), fill="#14191b", anchor="mm")
+    d.text((40, 520), "Colour", font=font(44, True), fill="#14191b")
+    d.rounded_rectangle((32, 590, 608, 920), 18, fill="#ffffff", outline=LINE, width=4)
+    for i, colour in enumerate(("#ff9329", "#ffffff", "#ff2a12", "#ffd400", "#22dd33", "#00c8ff", "#2244ff", "#b040ff")):
+        x, y = 104 + 144 * (i % 4), 672 + 124 * (i // 4)
+        if i == 0:
+            d.ellipse((x - 54, y - 54, x + 54, y + 54), outline="#14191b", width=7)
+        d.ellipse((x - 42, y - 42, x + 42, y + 42), fill=colour, outline=LINE, width=4)
+    d.text((62, 862), "Brightness 40", font=font(36), fill=MUTED)
+    d.text((40, 970), "Wake-up light", font=font(44, True), fill="#14191b")
+    d.rounded_rectangle((32, 1040, 608, 1240), 18, fill="#ffffff", outline=LINE, width=4)
+    d.text((62, 1066), "06:30", font=font(64, True), fill="#14191b")
+    d.text((62, 1156), "Monday to Friday", font=font(40), fill=MUTED)
+    return im
+
+
+def light_strip(s, start, end, n, colours=None, plug=True):
+    """A strip of lights lying flat from `start` to `end`. Returns where the three wires go in, at `start`."""
+    a, b = np.array(start, float), np.array(end, float)
+    turn = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    long = float(np.linalg.norm(b - a))
+    m = place(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0), (0, 0, turn))
+    s.add(trimesh.creation.box(extents=(long, 10, 1.0)), WHITE, at(m, (0, 0, 0.5)))
+    for i in range(n):
+        x = -long / 2 + long * (i + 0.5) / n
+        colour = rgb(colours[i % len(colours)]) if colours else rgb("#e8ecec")
+        if colours:
+            s.add(trimesh.creation.cylinder(radius=9.5, height=0.3, sections=24), colour, at(m, (x, 0, 1.15)), alpha=0.35, shadow=False)
+        s.add(trimesh.creation.box(extents=(5, 5, 1.6)), colour, at(m, (x, 0, 1.8)), shadow=False)
+        s.add(trimesh.creation.box(extents=(1.6, 8.6, 0.25)), rgb("#c9a94a"), at(m, (x + long / n / 2 - 0.9, 0, 1.1)), shadow=False)
+    if not plug:
+        return []
+    s.add(trimesh.creation.box(extents=(11, 9, 6)), WHITE, at(m, (-long / 2 - 30, 0, 3)))                 # the plug on its short tail
+    ends = []
+    for i, colour in enumerate(("red", "green", "white")):
+        y = -2.6 + 2.6 * i
+        s.wire([pt(m, (-long / 2, y, 1.2)), pt(m, (-long / 2 - 12, y, 2.0)), pt(m, (-long / 2 - 25, y, 3))], rgb(WIRE.get(colour, "#f1f3f3")), 1.3)
+        ends.append(pt(m, (-long / 2 - 36, y, 3)))
+    return ends
+
+
+def glow_strip(ex):
+    s = Scene()
+    c = {k: rgb(v) for k, v in WIRE.items()}
+    if ex:
+        esp32(s, place((-88, 4, 8.5), (0, 0, 90)))
+        loose_wires(s, -40, (c["red"], c["green"], c["black"]))
+        light_strip(s, (30, -32), (30, 60), 3)
+        return s.render(eye=(-20, -400, 340), target=(-24, 6, 8), fov=20)
+    m = place((-124, -52, 19), (0, 0, 8))
+    esp32(s, m, light=rgb("#35c46a"))
+    usb_cable(s, m, charger(s, (-222, 34, 0), 20))
+    warm = ("#ffb05a", "#ffa648", "#ff9c3c")
+    ends = light_strip(s, (-34, 96), (236, 132), 9, warm)
+    light_strip(s, (236, 132), (290, 80), 2, warm, plug=False)
+    for k, colour, end in ((14, "red", ends[0]), (12, "green", ends[1]), (13, "black", ends[2])):          # VIN, GPIO 13 and GND: three pins next to each other
+        a = pt(m, (pin_x(k), -12.7, -16.5))
+        s.add(trimesh.creation.box(extents=(2.5, 2.5, 14)), DARK, at(m, (pin_x(k), -12.7, -9.5)), shadow=False)
+        s.add(trimesh.creation.box(extents=(9, 1.6, 1.6)), STEEL, place((end[0] - 4, end[1], end[2]), (0, 0, 7.6)), shadow=False)
+        s.wire(curve(a, (a[0], a[1] - 4, 1.0), (a[0] - 30, a[1] - 26, 1.2), (a[0] - 44, a[1] - 6, 1.4), 10)[:-1]
+               + curve((a[0] - 44, a[1] - 6, 1.4), (a[0] - 70, a[1] + 60, 2), (end[0] - 40, end[1] - 6, end[2]), (end[0] - 8, end[1], end[2]), 18), c[colour], 1.5)
+    phone(s, (118, -44), -12, glow_page())
+    return s.render(eye=(40, -640, 500), target=(20, 26, 20), fov=28)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
@@ -1090,7 +1206,8 @@ SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell
           "luck-miner": luck_miner, "find-tag": find_tag,
           "plant-water": plant_water, "time-switch": time_switch,
           "blue-bridge": blue_bridge, "room-tell": room_tell,
-          "wire-scope": wire_scope, "air-serial": air_serial}
+          "wire-scope": wire_scope, "air-serial": air_serial,
+          "far-chat": far_chat, "glow-strip": glow_strip}
 
 
 def main():

@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-23 projects. None of them needs a soldering iron.
+25 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -34,6 +34,8 @@ The guides are written for places where parts are hard to get, money is short an
 | [Room Tell](projects/room-tell) | Tells you which room your keys or your bag are in. One small board in each room, and no server. | 2 parts | $10 to $18 | Tested on a computer |
 | [Wire Scope](projects/wire-scope) | Shows what up to eight signal wires do, up to a million times a second, on a page on your phone. It reads serial text out of them too. | 3 parts | $5 to $10 | Tested on a computer |
 | [Air Serial](projects/air-serial) | Read and type on another device's serial port from your phone, over Wi-Fi. For a Raspberry Pi with no screen, or a board that sits where no laptop can. | 2 parts | $5 to $9 | Tested on a computer |
+| [Far Chat](projects/far-chat) | Short text messages between two or more boards, with no internet, no SIM card and no router. Each board makes a small Wi-Fi for the phone next to it, and passes on what it hears. | Boards only | $8 to $14 | Tested on a computer |
+| [Glow Strip](projects/glow-strip) | A strip of colour lights that you set from your phone: colour, brightness, a sleep timer and a wake-up light that grows before your alarm. No app and no cloud. | 3 parts | $12 to $24 | Tested on a computer |
 <!-- /projects -->
 
 The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. That list is `site/elsewhere.json`.

@@ -1,0 +1,55 @@
+{
+ "ap": "FarChat-3A7F",
+ "own": 1,
+ "reach": 2,
+ "up": 5400,
+ "hops": 4,
+ "radio": 1,
+ "messages": [
+  {
+   "n": 1,
+   "from": "Karim",
+   "text": "Road is closed at the bridge. Use the school lane.",
+   "ago": 2700,
+   "mine": 0,
+   "passed": 0,
+   "through": 2
+  },
+  {
+   "n": 2,
+   "from": "Mina",
+   "text": "Power is back on our side.",
+   "ago": 900,
+   "mine": 0,
+   "passed": 0,
+   "through": 0
+  },
+  {
+   "n": 3,
+   "from": "Tanu",
+   "text": "Thanks. Is the water still rising?",
+   "ago": 600,
+   "mine": 1,
+   "passed": 2,
+   "through": 0
+  },
+  {
+   "n": 4,
+   "from": "Mina",
+   "text": "না, পানি কমছে।",
+   "ago": 240,
+   "mine": 0,
+   "passed": 0,
+   "through": 0
+  },
+  {
+   "n": 5,
+   "from": "Tanu",
+   "text": "Good. I will come over at five.",
+   "ago": 20,
+   "mine": 1,
+   "passed": 0,
+   "through": 0
+  }
+ ]
+}

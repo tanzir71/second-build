@@ -80,6 +80,15 @@
     "oursNote": "It reads the open sensor formats, not hundreds of kinds. It needs no home server."
   },
   {
+    "name": "Home Assistant Glow",
+    "by": "Klaas Schoute",
+    "what": "Reads the blinking light of an electricity meter and shows the power use of a home in Home Assistant.",
+    "need": "ESP32 and a photodiode board, and a Home Assistant server",
+    "url": "https://github.com/klaasnicolaas/home-assistant-glow",
+    "ours": "meter-eye",
+    "oursNote": "No server at home. The board keeps the count itself, and counts down a prepaid balance."
+  },
+  {
     "name": "Tasmota",
     "by": "Theo Arends and others",
     "what": "Open software for smart plugs and switches, so they work without their maker's cloud.",

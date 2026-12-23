@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-28 projects. None of them needs a soldering iron.
+29 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ The guides are written for places where parts are hard to get, money is short an
 | [Chip Probe](projects/chip-probe) | Puts programs on other chips from your computer, and lets you stop them and look inside. For chips with an SWD port, such as STM32 boards and the Pico. | 2 parts | $8 to $13 | Tested on a computer |
 | [Login Key](projects/login-key) | A second step for logging in to websites, from a Raspberry Pi Pico alone. You press its button after your password. It stops someone far away, not someone who holds the board. | 1 board | $4 to $7 | Tested on a computer |
 | [Ad Stop](projects/ad-stop) | Stops ads and trackers on every phone, TV and computer in your home. One small board answers their name look-ups. | 1 board | $4 to $7 | Tested on a computer |
+| [Meter Eye](projects/meter-eye) | Reads the blinking light on your electricity meter. Shows what your home draws right now, the units of every day, and how long a prepaid balance lasts. | 3 parts | $5 to $11 | Tested on a computer |
 <!-- /projects -->
 
 The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. Under each it shows our own version of the idea, or says why we have none. That list is `site/elsewhere.json`.

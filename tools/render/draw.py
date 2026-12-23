@@ -1432,7 +1432,84 @@ def ad_stop(ex):
     return s.render(eye=(40, -450, 350), target=(12, 34, 12), fov=27)
 
 
-SCENES = {"ad-stop": ad_stop, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
+def meter_screen():
+    im = Image.new("RGB", (640, 250), "#cfd8c8")
+    d = ImageDraw.Draw(im)
+    d.text((604, 112), "412.50", font=font(170, True), fill="#20262a", anchor="rm")
+    d.text((36, 208), "BDT", font=font(54, True), fill="#20262a", anchor="lm")
+    return im
+
+
+def power_meter(s, xyz, turn=0):
+    """A prepaid electricity meter, standing up. Its light has a sensor board taped over it.
+    Returns the three places where the wires end, under the sensor board."""
+    m = place(xyz, (0, 0, turn))
+    s.add(extrude(rect(-56, -27, 56, 27).buffer(4, 8), 168), rgb("#eceff0"), m)
+    s.add(trimesh.creation.box(extents=(124, 68, 44)), rgb("#c5ccd0"), at(m, (0, 0, 22)))               # the cover over the terminals
+    v = np.array([[-36, -14, 0], [36, -14, 0], [36, 14, 0], [-36, 14, 0]], float)
+    s.add(trimesh.creation.box(extents=(78, 1.0, 34)), rgb("#2c3236"), at(m, (-12, -31.3, 134)), shadow=False)
+    s.add(trimesh.Trimesh(v, [[0, 1, 2], [0, 2, 3]], process=False), WHITE, at(m, (-12, -32.0, 134), (90, 0, 0)), shadow=False,
+          uv=np.array([[0, 1], [1, 1], [1, 0], [0, 0]], float), tex=np.asarray(meter_screen().convert("RGB"), float) / 255)
+    for r in range(4):                                                                                    # the keypad
+        for c in range(3):
+            s.add(trimesh.creation.box(extents=(12, 1.4, 8)), rgb("#59636a"), at(m, (-30 + 16 * c, -31.5, 104 - 12 * r)), shadow=False)
+    x = 40
+    s.add(trimesh.creation.box(extents=(14, 1.6, 34)), rgb("#1f3d6b"), at(m, (x, -33.4, 120)))           # the sensor board, face to the meter
+    s.add(trimesh.creation.box(extents=(34, 0.5, 12)), rgb("#30363a"), at(m, (x, -34.5, 130)), shadow=False)   # dark tape over it
+    s.add(trimesh.creation.box(extents=(34, 0.5, 8)), rgb("#30363a"), at(m, (x, -34.5, 111)), shadow=False)
+    ends = []
+    for i in (-1, 0, 1):
+        s.add(trimesh.creation.box(extents=(0.64, 0.64, 7)), rgb("#c9a94a"), at(m, (x + 2.54 * i, -33.4, 99.5)), shadow=False)
+        s.add(trimesh.creation.box(extents=(2.5, 2.5, 14)), DARK, at(m, (x + 2.54 * i, -33.4, 90)), shadow=False)
+        ends.append(pt(m, (x + 2.54 * i, -33.4, 83)))
+    return ends
+
+
+def meter_page():
+    hours = (0.9, 1.0, 0.95, 0.6, 0.25, 0.16, 0.15, 0.15, 0.16, 0.28, 0.46, 0.34, 0.25, 0.24, 0.26, 0.28, 0.44, 0.4, 0.28, 0.3, 0.52, 0.8, 0.62)
+    return phone_page("Meter Eye", ["1,240 W"], "#14191b", ("bars", "The last 24 hours", hours, [OK_GREEN] * len(hours)),
+                      ("rows", "Left on the meter", [("About", "Tk 413"), ("Lasts about", "5 days")]), ("rows", "Today", [("6.30 units", "Tk 54")]))
+
+
+def meter_eye(ex):
+    s = Scene()
+    red, black, yellow = rgb("#c8372d"), rgb("#2b2f31"), rgb("#e0b21c")
+    if ex:                                                   # everything you need, side by side
+        dx = -46
+        esp32(s, place((95 + dx, -10, 8.5), (0, 0, 90)))
+        charger(s, (-104 + dx, -34, 0), -38)
+        s.add(trimesh.creation.box(extents=(17, 10.5, 6.5)), DARK, place((-8 + dx, 42, 3.25), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(4, 6.6, 2.0)), STEEL, place((-8 + dx, 52.5, 3.25), (0, 0, 90)), shadow=False)
+        s.add(trimesh.creation.box(extents=(30, 16, 8)), DARK, place((-8 + dx, -62, 4), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(12, 12, 4.5)), STEEL, place((-8 + dx, -83, 4), (0, 0, 90)), shadow=False)
+        s.wire(curve((-8 + dx, 33, 2.2), (-8 + dx, -10, 2.2), (30 + dx, 10, 2.2), (26 + dx, -20, 2.2)) + curve((26 + dx, -20, 2.2), (22 + dx, -50, 2.2), (-8 + dx, -20, 2.2), (-8 + dx, -47, 2.2))[1:], DARK, 3.6)
+        mx = 108                                             # the sensor board, lying on its back
+        s.add(trimesh.creation.box(extents=(14, 34, 1.6)), rgb("#1f3d6b"), place((mx, -4, 0.8)))
+        s.add(trimesh.creation.cylinder(radius=2.5, height=6, sections=20), rgb("#20262a"), place((mx, 9, 4.6)), shadow=False)      # the part that sees light
+        s.add(trimesh.creation.box(extents=(6.6, 6.6, 4.6)), rgb("#2f6fd0"), place((mx, -2, 3.9)), shadow=False)                    # the screw that sets how much light it takes
+        s.add(trimesh.creation.cylinder(radius=1.6, height=0.6, sections=16), rgb("#c9a94a"), place((mx, -2, 6.5)), shadow=False)
+        for i in (-1, 0, 1):
+            s.add(trimesh.creation.box(extents=(0.64, 7, 0.64)), rgb("#c9a94a"), place((mx + 2.54 * i, -24.5, 1.9)), shadow=False)
+        for i, colour in enumerate((red, black, yellow)):
+            x = 133 + 9 * i
+            for y in (-46, 40):
+                s.add(trimesh.creation.box(extents=(2.5, 14, 2.5)), DARK, place((x, y, 1.25)), shadow=False)
+            s.wire([(x, -39, 1.25), (x, 33, 1.25)], colour, 1.5)
+        return s.render(eye=(0, -520, 470), target=(-4, -6, 8), fov=20.5)
+
+    m = place((-70, -44, 19), (0, 0, 8))
+    esp32(s, m)
+    usb_cable(s, m, charger(s, (-176, 44, 0), 20))
+    ends = power_meter(s, (64, 138, 0), -6)
+    for (k, y, colour, lean), end, dx in zip(((14, -12.7, red, (4, -8)), (13, -12.7, black, (4, -8)), (9, 12.7, yellow, (0, 8))), ends, (-5, 0, 5)):
+        foot = (end[0] + dx, end[1] - 30, 2)                                           # on the table, in front of the meter
+        jumper_leg(s, m, k, y, colour, foot, lean)
+        s.wire(curve(foot, (foot[0], foot[1] + 10, 40), (end[0], end[1] - 8, end[2] - 30), end, 14), colour, 1.5)
+    phone(s, (118, -66), -14, meter_page())
+    return s.render(eye=(26, -590, 450), target=(10, 34, 46), fov=28)
+
+
+SCENES = {"ad-stop": ad_stop, "meter-eye": meter_eye, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,

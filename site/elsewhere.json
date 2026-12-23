@@ -23,7 +23,8 @@
     "what": "Turns a Raspberry Pi Pico into a security key for logging in to websites.",
     "need": "Raspberry Pi Pico",
     "url": "https://www.picokeys.com/",
-    "gap": "No version of ours yet. A login key has to guard a secret, and it needs a board with a USB port of its own. On the boards we use, whoever holds the board can read its memory. We will not call something a security key until that is solved."
+    "ours": "login-key",
+    "oursNote": "The older U2F kind only. Whoever holds the board can copy it."
   },
   {
     "name": "NerdMiner",

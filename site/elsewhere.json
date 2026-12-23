@@ -98,6 +98,15 @@
     "oursNote": "One key: the button a Pico already has. Three presses, set from a browser, for your meetings."
   },
   {
+    "name": "ESP32 BLE Keyboard",
+    "by": "T-vK",
+    "what": "A library that makes an ESP32 a Bluetooth keyboard. People build slide clickers, key pads and camera buttons with it, and write the program themselves.",
+    "need": "One ESP32 board",
+    "url": "https://github.com/T-vK/ESP32-BLE-Keyboard",
+    "ours": "shot-key",
+    "oursNote": "A finished camera button. It waits, takes a row of photos, or one every few seconds. Its rules are checked."
+  },
+  {
     "name": "Tasmota",
     "by": "Theo Arends and others",
     "what": "Open software for smart plugs and switches, so they work without their maker's cloud.",

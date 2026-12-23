@@ -1383,6 +1383,56 @@ def mute_key(ex):
     return s.render(eye=(10, -560, 430), target=(22, 62, 58), fov=28)
 
 
+def camera_screen():
+    """A phone's camera, held upright: four people in the picture, and the round button below."""
+    im = Image.new("RGB", (640, 1380), "#101416")
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 150, 640, 1040), fill="#cfe0ea")                                  # the wall behind them
+    d.rectangle((0, 800, 640, 1040), fill="#b7a58c")                                  # the floor
+    d.rounded_rectangle((40, 640, 600, 900), 40, fill="#7d8f9c")                      # a sofa
+    people = ((150, 560, "#3f6a8a", 1.0), (330, 520, "#8a5a3f", 1.08), (500, 570, "#5a7a4a", 0.96), (245, 760, "#6a4f86", 0.8))
+    for x, y, colour, k in people:
+        d.pieslice((x - 100 * k, y + 20 * k, x + 100 * k, y + 250 * k), 180, 360, fill=colour)   # shoulders
+        d.ellipse((x - 50 * k, y - 90 * k, x + 50 * k, y + 10 * k), fill="#e3b796")              # a head
+        d.arc((x - 22 * k, y - 50 * k, x + 22 * k, y - 16 * k), 20, 160, fill="#7a4a34", width=5) # a smile
+    for i, (x, y) in enumerate(((60, 210), (580, 210), (60, 980), (580, 980))):                   # the corners of the frame
+        sx, sy = (1 if i % 2 == 0 else -1), (1 if i < 2 else -1)
+        d.line((x, y, x + 44 * sx, y), fill="#ffffff", width=5)
+        d.line((x, y, x, y + 44 * sy), fill="#ffffff", width=5)
+    d.text((320, 86), "PHOTO", font=font(40, True), fill="#f0c23a", anchor="mm")
+    d.ellipse((230, 1120, 410, 1300), outline="#ffffff", width=10)
+    d.ellipse((250, 1140, 390, 1280), fill="#ffffff")
+    d.rounded_rectangle((70, 1160, 170, 1260), 16, fill="#3a4146")                    # the last photo
+    d.ellipse((480, 1170, 560, 1250), fill="#3a4146")                                 # turn the camera round
+    return im
+
+
+def standing_phone(s, xyz, turn, image, tilt=72):
+    """A phone that stands upright on a small stand and leans back a little. Its screen faces the viewer."""
+    high = 77 * math.sin(math.radians(tilt)) + 4
+    m = place((xyz[0], xyz[1], xyz[2] + high), (tilt, 0, turn))
+    body = extrude(rect(-27, -67, 27, 67).buffer(10, 12), 8.5)
+    body.apply_translation((0, 0, -4.25))
+    s.add(body, DARK, m)
+    s.screen(66, 142, pt(m, (0, 0, 4.4)), image, rot=(tilt, 0, turn))
+    stand = place((xyz[0], xyz[1], xyz[2]), (0, 0, turn))
+    s.add(trimesh.creation.box(extents=(46, 44, 7)), rgb("#3a4146"), at(stand, (0, 14, 3.5)))                    # the foot of the stand
+    s.add(trimesh.creation.box(extents=(46, 5, 9)), rgb("#3a4146"), at(stand, (0, -7, 4.5)))                     # the lip the phone leans on
+    s.add(trimesh.creation.box(extents=(22, 6, 62)), rgb("#3a4146"), at(stand, (0, 30, 30), (-14, 0, 0)))        # the arm behind it
+
+
+def shot_key(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    standing_phone(s, (62, 86, 0), -10, camera_screen())
+    m = place((-104, -58, 8.5), (0, 0, 118))
+    esp32(s, m, light=rgb("#4f9dff"))
+    usb_cable(s, m, power_bank(s, (-150, 70, 0), 8))
+    arcs(s, (-104, -58), (40, 54, 68), 10, 54, rgb("#2f6fd0"))
+    return s.render(eye=(0, -560, 400), target=(-18, 40, 52), fov=27)
+
+
 def voice_board(s, m, front=False, light=None):
     """The small purple voice board, 39 x 26 mm. `m` is the middle of what it lies on; its USB socket is at +x.
     It lies with the button and the light on top. With front=True it lies the other way up: the metal lid and the two sockets on top."""
@@ -1553,7 +1603,7 @@ def meter_eye(ex):
     return s.render(eye=(26, -590, 450), target=(10, 34, 46), fov=28)
 
 
-SCENES = {"ad-stop": ad_stop, "meter-eye": meter_eye, "mute-key": mute_key, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
+SCENES = {"ad-stop": ad_stop, "meter-eye": meter_eye, "mute-key": mute_key, "shot-key": shot_key, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,

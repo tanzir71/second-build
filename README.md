@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-30 projects. None of them needs a soldering iron.
+31 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -41,6 +41,7 @@ The guides are written for places where parts are hard to get, money is short an
 | [Ad Stop](projects/ad-stop) | Stops ads and trackers on every phone, TV and computer in your home. One small board answers their name look-ups. | 1 board | $4 to $7 | Tested on a computer |
 | [Meter Eye](projects/meter-eye) | Reads the blinking light on your electricity meter. Shows what your home draws right now, the units of every day, and how long a prepaid balance lasts. | 3 parts | $5 to $11 | Tested on a computer |
 | [Mute Key](projects/mute-key) | A button on your desk for meetings. One press mutes your microphone, two presses switch the camera, and a hold lets you talk. A Raspberry Pi Pico alone. | 1 board | $4 to $7 | Tested on a computer |
+| [Shot Key](projects/shot-key) | A wireless camera button for your phone. One press: a photo. A long press: ten seconds to walk into the picture, then three photos. | 1 board | $4 to $7 | Tested on a computer |
 <!-- /projects -->
 
 The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. Under each it shows our own version of the idea, or says why we have none. That list is `site/elsewhere.json`.

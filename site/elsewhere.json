@@ -139,7 +139,7 @@
     "need": "An ESP32-S3 board with sound",
     "url": "https://github.com/78/xiaozhi-esp32",
     "ours": "ask-box",
-    "oursNote": "For a child's questions. A computer at home answers, so nothing leaves the house."
+    "oursNote": "On the same small board. For a child's questions. A computer at home answers, so nothing leaves the house."
   },
   {
     "name": "Cheap Yellow Display",

@@ -13,7 +13,7 @@ The guides are written for places where parts are hard to get, money is short an
 | --- | --- | --- | --- | --- |
 | [Pond Watch](projects/pond-watch) | Runs the air pump through the night and warns you before the fish are in trouble. | 16 parts | $25 to $54 | Tested on a computer |
 | [Door Hand](projects/door-hand) | Slides the bolt you already have on the inside of your door, from a button or from your phone. Your hand still works it. | 14 parts | $31 to $67 | Tested on a computer |
-| [Ask Box](projects/ask-box) | A child holds the button and asks. A computer at home answers, and nothing leaves the house. | 11 parts | $18 to $49 | Tested on a computer |
+| [Ask Box](projects/ask-box) | A child holds the button and asks. A computer at home answers, and nothing leaves the house. | 1 board | $11 to $15 | Tested on a computer |
 | [Power Log](projects/power-log) | Writes down every power cut: when the power went and for how long. One board on a phone charger. | 1 board | $4 to $7 | Tested on a computer |
 | [Call Bell](projects/call-bell) | Press a button at the gate or by a bed, and a bell rings in another room. Two boards that talk by radio, with no Wi-Fi and no wire between them. | 3 parts | $9 to $18 | Tested on a computer |
 | [Net Log](projects/net-log) | Writes down every time your internet stops: when, for how long, and whether the Wi-Fi or the line was at fault. | 1 board | $4 to $7 | Tested on a computer |

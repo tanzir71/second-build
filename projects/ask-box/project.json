@@ -4,51 +4,60 @@
  "featured": true,
  "name": "Ask Box",
  "line": "A child holds the button and asks. A computer at home answers, and nothing leaves the house.",
- "version": "0.2",
+ "version": "0.3",
  "topics": [
   "Children",
   "ESP32",
   "Voice",
-  "Runs at home"
+  "Runs at home",
+  "One board"
  ],
  "noSolder": true,
  "facts": {
-  "time": "One weekend",
-  "skill": "No soldering. Some computer work",
-  "power": "5 V USB, power bank works",
+  "time": "One afternoon",
+  "skill": "No soldering and no wires. Some computer work",
+  "power": "5 V USB, a phone charger or a power bank",
   "internet": "Only to install"
  },
- "costNote": "for the box. The computer is one you already have.",
+ "costNote": "for the board with its speaker. The computer is one you already have.",
  "alt": {
-  "hero": "A green box about as tall as a pencil, with speaker holes, one big white button and a small red light.",
-  "exploded": "The box taken apart: button, green front with the speaker behind it, circuit board and green back."
+  "hero": "A small purple board with a red light, a small speaker on a short wire and a power bank, next to a laptop that shows a child's questions as text.",
+  "exploded": "What you need: a USB cable, the small purple board, and its speaker with a white plug."
  },
  "why": [
   "Children ask the most questions when nobody has time to answer. A phone answers too, but it also brings videos, adverts and strangers. Ask Box has one button and no screen.",
-  "The box itself is a microphone, a speaker and an ESP32-S3. It is not strong enough to run an AI model. The thinking happens in a small program on a computer you already have, in your own home. You decide when it answers, which subjects you keep for yourself, and you can read every question later."
+  "The box is one small board, sold in Dhaka for about Tk 1,350 with its speaker. The microphone, the amplifier, the button and the light are already on it. The speaker plugs in. Nothing is wired and nothing is soldered.",
+  "Shops sell this board with a voice program called XiaoZhi on it. That program works through servers on the internet. You replace it with this one. The board is not strong enough to run an AI model, so the thinking happens in a small program on a computer you already have, in your own home. You decide when it answers, which subjects you keep for yourself, and you can read every question later."
  ],
  "does": [
-  "Listens only while the button is held. The button switches the microphone's power, so with the button up the microphone is off. A red light on the same wire shows it.",
+  "Listens only while the button is held. The light on the board is red for exactly that time.",
+  "Gives the microphone its clock signal only while the button is held. A microphone of this kind can send nothing without it.",
   "Answers in two or three short sentences, out loud, for the age you set.",
   "Stops at serious words like smoke, bleeding or \"I'm scared\". It tells the child to go to a grown-up, and marks the question for you.",
   "Gives you a page with the questions as text, quiet hours, a daily limit and a list of words you want to answer yourself.",
-  "Can keep questions for you when the computer is off, so you can listen together in the evening. You have to switch this on."
+  "Can keep questions for you when the computer is off, so you can listen together in the evening. You have to switch this on.",
+  "Gets louder and quieter with the two small buttons on its edge."
  ],
  "limits": [
   "It does not look after a child. It cannot call anyone, and it will not notice when something is wrong.",
   "Small AI models make mistakes and sound sure about them. Tell your child that the box can be wrong, and read the answers for the first weeks.",
   "The list of serious words is in English and it is simple. It misses things. Add words in your own language before you use it.",
-  "Speech programs understand adults better than small children, and big languages better than small ones. Try it with your child's voice before you buy the parts: the helper works with typed questions first."
+  "Speech programs understand adults better than small children, and big languages better than small ones. Try it with your child's voice before you buy the board: the helper works with typed questions first.",
+  "The microphone always has power. Version 0.2 cut its power with the button; this board cannot do that. What keeps it silent is the program, so you trust the program and not a wire. The program is short and open: read record() in ask_box.ino.",
+  "Nobody here has held this board. Its pin numbers come from three public reports by people who have it. A fourth person wrote that the microphone did not answer on these pins.",
+  "It is a bare board with a small speaker on a wire. It has no case."
  ],
  "safety": [
   "Practise what to do in an emergency without the box: who to run to, and which number to call.",
   "The computer needs a password. The questions of your child are stored on it as text for 7 days, or for as long as you choose.",
-  "Do not leave a child alone because this box exists."
+  "Do not leave a child alone because this box exists.",
+  "The board and its speaker are small. Keep them away from children under three.",
+  "The white socket is for the speaker. Never plug a battery into it."
  ],
  "partGroups": [
   {
    "id": "core",
-   "name": "The box",
+   "name": "To buy",
    "counts": true
   },
   {
@@ -62,149 +71,17 @@
   {
    "id": "board",
    "group": "core",
-   "name": "ESP32-S3-DevKitC-1 board, N16R8",
+   "name": "ESP32-S3 voice board with its small speaker (XH-S3E-AI)",
    "qty": "1",
    "usd": [
-    7,
-    13
+    11,
+    15
    ],
-   "find": "N16R8 means 16 MB flash and 8 MB PSRAM. The program needs the PSRAM to hold the question. An S3 board without PSRAM does not work. It is sold with its pins on.",
+   "find": "Shops call it \"Mini ESP32-S3 AI voice development board\" or \"XiaoZhi AI voice kit\". It is purple, 39 by 26 mm, and XH-S3E-AI_V1.0 is printed on its back. The microphone, the amplifier, the buttons and the light are on it. The speaker comes in the same bag and has a small white plug: check that the shop's picture shows it. Some kits add a small screen. This project does not use it.",
    "instead": [
-    "N8R8 works if you choose an 8 MB partition scheme with FATFS."
+    "another ESP32-S3 board that has an I2S microphone and an I2S amplifier on it, and 8 MB of PSRAM. Change the pin numbers in config.h. A board with a sound chip such as ES8311 does not work with this program.",
+    "separate parts on jumper wires, as in version 0.2. The notes say where to find that guide."
    ]
-  },
-  {
-   "id": "mic",
-   "group": "core",
-   "name": "INMP441 microphone module, with its pins fitted",
-   "qty": "1",
-   "usd": [
-    2,
-    8
-   ],
-   "find": "Round or square, 6 pins, says I2S. Buy the kind sold with the pins already on it. Online, sellers call that option soldered or welded. If a shop only has loose pins, ask them to fit the pins: most shops do it while you wait.",
-   "instead": [
-    "ICS-43434 module: same wires."
-   ]
-  },
-  {
-   "id": "amp",
-   "group": "core",
-   "name": "MAX98357A amplifier module, with its pins and its screw block fitted",
-   "qty": "1",
-   "usd": [
-    3,
-    9
-   ],
-   "find": "7 pins, says I2S, and a small green block with two screws for the loudspeaker. Buy it with both already on it.",
-   "instead": []
-  },
-  {
-   "id": "speaker",
-   "group": "core",
-   "name": "Loudspeaker, 50 mm, 4 or 8 ohm, 3 W",
-   "qty": "1",
-   "usd": [
-    1,
-    3
-   ],
-   "find": "With two wires already on it. 50 mm fits the printed front.",
-   "instead": [
-    "from an old radio, TV or toy, if its two wires are still on it. Measure it: 4 to 8 ohm is right."
-   ]
-  },
-  {
-   "id": "button",
-   "group": "core",
-   "name": "Big push button, 28 mm",
-   "qty": "1",
-   "usd": [
-    0.5,
-    2
-   ],
-   "find": "The kind that springs back. Easy to press for a small hand. Most have two flat tabs at the back.",
-   "instead": [
-    "a button that is sold with wires on it.",
-    "a doorbell button with two screws. It needs a bigger hole."
-   ]
-  },
-  {
-   "id": "led",
-   "group": "core",
-   "name": "Red LED 5 mm, 1k resistor, 10k resistor",
-   "qty": "1 each",
-   "usd": [
-    0.2,
-    0.5
-   ],
-   "find": "A plain 5 mm red LED. Quarter watt resistors. Their legs are clamped in lever connectors.",
-   "instead": []
-  },
-  {
-   "id": "case",
-   "group": "core",
-   "name": "Printed box, front and back",
-   "qty": "about 140 g",
-   "usd": [
-    2,
-    7
-   ],
-   "find": "PLA or PETG, 3 walls.",
-   "instead": [
-    "a lunch box or a wooden box. Drill holes for the speaker, button, light and microphone."
-   ]
-  },
-  {
-   "id": "plugs",
-   "group": "core",
-   "name": "Push-on terminals for the button's tabs, with 15 cm of wire each",
-   "qty": "2",
-   "usd": [
-    0.2,
-    1
-   ],
-   "find": "Flat sockets that slide onto the two tabs, 4.8 mm wide on most buttons. Sold with wire on them, or bare: then squeeze each one onto a stripped wire with pliers.",
-   "instead": [
-    "two jumper wires with a crocodile clip. Wrap the clips in tape so they cannot touch."
-   ]
-  },
-  {
-   "id": "levers",
-   "group": "core",
-   "name": "Lever connectors with 5 holes",
-   "qty": "4",
-   "usd": [
-    0.8,
-    2
-   ],
-   "find": "Small blocks with orange levers. Lift a lever, push the wire or the leg in, close it, then pull gently.",
-   "instead": [
-    "a screw terminal strip from an electrical shop."
-   ]
-  },
-  {
-   "id": "jumpers",
-   "group": "core",
-   "name": "Jumper wires, 20 cm: one pack socket to socket, one pack socket to pin",
-   "qty": "2 packs, 15 used",
-   "usd": [
-    1,
-    2.5
-   ],
-   "find": "Socket to socket goes from the board's pins to a module's pins. Socket to pin goes from a pin into a lever connector.",
-   "instead": []
-  },
-  {
-   "id": "screws",
-   "group": "core",
-   "name": "Screws 3 x 10 mm, and tape",
-   "qty": "4",
-   "usd": [
-    0.2,
-    0.5
-   ],
-   "find": "The screws close the box. The tape covers the bare legs of the resistors.",
-   "instead": []
   },
   {
    "id": "computer",
@@ -221,187 +98,34 @@
    ]
   },
   {
-   "id": "usb",
+   "id": "cable",
    "group": "have",
-   "name": "USB cable and phone charger, or power bank",
+   "name": "USB-C cable that carries data",
+   "qty": "1",
+   "usd": [
+    0,
+    2
+   ],
+   "find": "The board has a USB-C socket. The cable has to carry data to put the program on. Many cables only charge.",
+   "instead": []
+  },
+  {
+   "id": "power",
+   "group": "have",
+   "name": "Phone charger or power bank, 5 V",
    "qty": "1",
    "usd": [
     0,
     5
    ],
-   "find": "5 V, 1 A or more.",
+   "find": "Any one. With a power bank a child can carry the box around.",
    "instead": []
   }
  ],
  "tools": [
-  "Small screwdriver",
-  "Pliers",
-  "Multimeter",
-  "Computer with a USB cable that carries data",
-  "3D printer or a print shop, if you print the box"
+  "A computer with the Arduino IDE, once, to put the program on the board"
  ],
- "wiring": [
-  {
-   "board": "ESP32-S3",
-   "modules": [
-    {
-     "name": "Big button",
-     "pins": [
-      [
-       "3V3",
-       "first wire",
-       "red",
-       "join the two in lever block 1"
-      ],
-      [
-       "GPIO 7",
-       "second wire",
-       "orange",
-       "join the two in lever block 2. This point is MIC POWER"
-      ]
-     ]
-    },
-    {
-     "name": "Microphone INMP441",
-     "pins": [
-      [
-       "MIC POWER",
-       "VDD",
-       "orange",
-       "from lever block 2, never from 3V3"
-      ],
-      [
-       "GPIO 4",
-       "SCK",
-       "blue",
-       ""
-      ],
-      [
-       "GPIO 5",
-       "WS",
-       "green",
-       ""
-      ],
-      [
-       "GPIO 6",
-       "SD",
-       "yellow",
-       ""
-      ],
-      [
-       "GND",
-       "GND and L/R",
-       "black",
-       "two wires from lever block 4"
-      ]
-     ]
-    },
-    {
-     "name": "Red light",
-     "pins": [
-      [
-       "MIC POWER",
-       "1k resistor",
-       "orange",
-       "one leg in lever block 2, the other in block 3"
-      ],
-      [
-       "1k resistor",
-       "long leg of the LED",
-       "orange",
-       "both in lever block 3. It lights when the microphone has power"
-      ],
-      [
-       "GND",
-       "short leg of the LED",
-       "black",
-       "in lever block 4"
-      ]
-     ]
-    },
-    {
-     "name": "10k resistor",
-     "pins": [
-      [
-       "MIC POWER",
-       "one leg",
-       "orange",
-       "in lever block 2"
-      ],
-      [
-       "GND",
-       "other leg",
-       "black",
-       "in lever block 4. It pulls MIC POWER to zero when the button is up"
-      ]
-     ]
-    },
-    {
-     "name": "Amplifier MAX98357A",
-     "pins": [
-      [
-       "GPIO 15",
-       "BCLK",
-       "blue",
-       ""
-      ],
-      [
-       "GPIO 16",
-       "LRC",
-       "green",
-       ""
-      ],
-      [
-       "GPIO 17",
-       "DIN",
-       "yellow",
-       ""
-      ],
-      [
-       "GPIO 18",
-       "SD",
-       "purple",
-       "low = silent"
-      ],
-      [
-       "5V",
-       "VIN",
-       "red",
-       ""
-      ],
-      [
-       "GND",
-       "GND",
-       "black",
-       ""
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "board": "Amplifier",
-   "modules": [
-    {
-     "name": "Loudspeaker",
-     "pins": [
-      [
-       "+",
-       "either wire",
-       "red",
-       "under a screw of the green block"
-      ],
-      [
-       "-",
-       "other wire",
-       "black",
-       "under the other screw. Never to GND"
-      ]
-     ]
-    }
-   ]
-  }
- ],
+ "wiring": [],
  "steps": [
   {
    "title": "Try the answers first, without the box",
@@ -439,46 +163,29 @@
    "wrong": ""
   },
   {
+   "title": "Plug in the speaker",
+   "minutes": 5,
+   "image": "exploded",
+   "do": [
+    "Look at the side of the board with the big metal lid. Next to the USB socket there is one white socket with two pins.",
+    "Push the speaker's white plug into it. It goes in one way only. Do not force it.",
+    "The microphone is the tiny metal box on the same side. Never cover it with tape."
+   ],
+   "check": "The plug sits flat in the socket and does not fall out when you lift the speaker by its wire.",
+   "wrong": "Your board has two white sockets, or none: it is another board. Do not guess. Ask the shop which socket is for the speaker."
+  },
+  {
    "title": "Put the program on the board",
    "minutes": 30,
    "do": [
     "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
-    "Open firmware/ask_box/ask_box.ino and pick \"ESP32S3 Dev Module\".",
-    "In the Tools menu set Flash Size to 16MB, PSRAM to \"OPI PSRAM\", and Partition Scheme to \"16M Flash (3MB APP/9.9MB FATFS)\". Press Upload.",
-    "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+    "Plug the board into the computer. Open firmware/ask_box/ask_box.ino and pick \"ESP32S3 Dev Module\".",
+    "In the Tools menu set USB CDC On Boot to \"Enabled\", Flash Size to 16MB, PSRAM to \"OPI PSRAM\", and Partition Scheme to \"16M Flash (3MB APP/9.9MB FATFS)\". Press Upload. This replaces the program the board came with.",
+    "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status",
+    "Type: sound"
    ],
-   "check": "The last line says: memory for sound: ok",
-   "wrong": "\"MISSING\": the PSRAM setting is wrong, or the board has no PSRAM."
-  },
-  {
-   "title": "Wire it on the table",
-   "minutes": 60,
-   "do": [
-    "Nothing is soldered. Push the socket of a jumper wire onto a pin. To join wires, lift a lever of a lever block, push the pin or the bare leg in and close it. Pull gently to check.",
-    "Slide the two push-on terminals onto the button's tabs.",
-    "Block 1: a wire from 3V3 and the button's first wire.",
-    "Block 2 is MIC POWER: the button's second wire, a wire to GPIO 7, a wire to the microphone's VDD, one leg of the 1k resistor and one leg of the 10k resistor.",
-    "Block 3: the other leg of the 1k resistor and the long leg of the LED.",
-    "Block 4 is GND: a wire to a GND pin of the board, the short leg of the LED, the other leg of the 10k resistor, and two wires to the microphone, for GND and L/R.",
-    "The microphone's plus wire comes from the button, not from 3V3. This is what makes the box private.",
-    "Wire the amplifier as in the table. Put the loudspeaker's two wires under the screws of its green block, and keep them away from the microphone's wires."
-   ],
-   "check": "Type: volume 60. You hear three notes. Hold the button: the red light goes on. Let go: it goes off.",
-   "wrong": "No sound: check that the amplifier's VIN has 5 V.",
-   "wiring": [
-    0,
-    1
-   ]
-  },
-  {
-   "title": "Prove that the microphone is off",
-   "minutes": 5,
-   "do": [
-    "Set the multimeter to volts. Measure between the microphone's VDD and GND with the button up.",
-    "Hold the button and measure again."
-   ],
-   "check": "Button up: close to 0 V. Button down: about 3.3 V.",
-   "wrong": "More than 0.5 V with the button up: the microphone still gets power through another wire. Please report it on GitHub, and do not use the box until it is solved."
+   "check": "The last line of status says: memory for sound: ok. After sound you hear three notes.",
+   "wrong": "Upload fails: hold IO0, press RST once, let go of IO0 and press Upload again. \"MISSING\": the PSRAM setting is wrong. No notes: push the speaker's plug in fully, type volume 100, then sound."
   },
   {
    "title": "Connect the box to the helper",
@@ -486,30 +193,29 @@
    "do": [
     "Type wifi and enter your home Wi-Fi name and password. Type restart.",
     "Type helper. Enter the helper address and the box key that ask_helper.py printed.",
-    "Hold the button, wait for the red light, ask \"Why is the sky blue?\" and let go."
+    "Hold the button marked IO0. Wait for the red light, ask \"Why is the sky blue?\" and let go."
    ],
-   "check": "The board's light turns blue while it thinks, and then you hear an answer.",
+   "check": "The light turns blue while it thinks, and then you hear an answer.",
    "wrong": "Three low notes: the box cannot reach the computer. Allow Python in the computer's firewall, for home networks only."
   },
   {
-   "title": "Close the box",
-   "minutes": 40,
-   "image": "exploded",
+   "title": "Give it a place",
+   "minutes": 10,
    "do": [
-    "Wrap the bare legs of the two resistors and of the LED with tape, so they cannot touch anything.",
-    "Glue the microphone behind its small hole, with the hole of the module facing out.",
-    "Press the loudspeaker into its ring, and fix it with a few drops of hot glue.",
-    "Push the button and the red light through the front. Screw on the back."
+    "Plug the board into a charger near where your child plays, or into a power bank.",
+    "Let it rest on its two sockets, with the button and the light on top. The microphone is underneath and needs that gap.",
+    "To carry it, hold the board on a power bank with a rubber band. Keep the microphone and the speaker free.",
+    "Any small box you have at home makes a case. Cut a hole for the cable, and leave the button within reach."
    ],
    "check": "Ask a question from 30 cm away. On the parent page the words are right.",
-   "wrong": "Wrong words: check that nothing covers the small hole."
+   "wrong": "Wrong words: something covers the microphone, or the speaker lies on top of it."
   },
   {
    "title": "Show your child",
    "minutes": 20,
    "do": [
     "Say what it is: a machine that is often right and sometimes wrong. It is not a person.",
-    "Show the red light. Say: when it is red, it listens. You can read the questions too, so tell your child that.",
+    "Show the button and the red light. Say: when it is red, it listens. You can read the questions too, so tell your child that.",
     "Practise the emergency plan without the box."
    ],
    "check": "Your child can tell you who to run to when something is wrong.",
@@ -535,6 +241,20 @@
     "Your child's words would leave your home. The voice recording would not: only the text is sent.",
     "Put a service key in the environment variable ASKBOX_LLM_KEY. Never write it into a file or the firmware."
    ]
+  },
+  {
+   "title": "If you cannot find this board",
+   "text": [
+    "Version 0.2 used seven separate parts on jumper wires and a printed box: an ESP32-S3 DevKitC-1, an INMP441 microphone, a MAX98357A amplifier, a speaker, a big button and a red light. Its button cut the power of the microphone.",
+    "That guide, its program and the files for the box are in the history of this folder: github.com/tanzir71/second-build/tree/fff5313/projects/ask-box"
+   ]
+  },
+  {
+   "title": "The white socket",
+   "text": [
+    "One of the three reports calls the white socket a battery socket. We think that is a mistake. The pictures show the amplifier chip right behind it and no chip for charging, and the speaker's plug is the only thing in the bag that fits.",
+    "If the speaker gets warm or hums as soon as the board has power, unplug it and tell us on GitHub."
+   ]
   }
  ],
  "problems": [
@@ -552,23 +272,35 @@
   },
   {
    "see": "It hears nothing",
-   "fix": "The Serial Monitor shows a loudness number after each question. Under 20 means the microphone is not connected: check SD, and L/R to GND."
+   "fix": "The Serial Monitor shows a loudness number after each question. Under 20 means nothing came from the microphone. Tell us on GitHub what is printed on the back of your board: one person wrote that the microphone did not answer on these pins."
+  },
+  {
+   "see": "No sound at all",
+   "fix": "Push the speaker's plug in fully. Type volume 100, then sound."
   },
   {
    "see": "The sound crackles",
-   "fix": "Use a stronger USB charger, and lower the volume."
+   "fix": "Use a stronger USB charger, and make it quieter with the small button."
   },
   {
    "see": "Answers take very long",
    "fix": "Use a smaller model, or close other programs. The box waits up to one minute."
   },
   {
-   "see": "The shop only has the microphone or the amplifier with loose pins",
-   "fix": "Ask the shop to fit the pins. Most electronics shops do it while you wait. Online, pick the option called soldered or welded."
+   "see": "The board seems dead after you plugged it in",
+   "fix": "You held the IO0 button while it got power. That puts the board in upload mode. Unplug it, and plug it in again without touching a button."
   },
   {
-   "see": "The red light stays off when you hold the button",
-   "fix": "A leg is loose in a lever block, or the LED is the wrong way round. Its long leg goes to the 1k resistor."
+   "see": "The light is green while it listens",
+   "fix": "Some lights take their colours in another order. Set LIGHT_RED_AND_GREEN_SWAPPED to 1 in config.h and upload again."
+  },
+  {
+   "see": "The Serial Monitor stays empty",
+   "fix": "In the Tools menu set USB CDC On Boot to \"Enabled\" and upload again."
+  },
+  {
+   "see": "The power bank switches off after a minute",
+   "fix": "The board takes so little power that some power banks think nothing is plugged in. Use a phone charger, or a power bank made for small devices."
   }
  ],
  "tests": [
@@ -583,17 +315,27 @@
    "state": "pass"
   },
   {
-   "what": "Firmware",
-   "how": "Compiles for the ESP32-S3 with Arduino core 3.3.13",
+   "what": "The firmware compiles",
+   "how": "For the ESP32-S3 with 16 MB flash and OPI PSRAM, with version 2.0.17 of the esp32 core",
    "state": "pass"
   },
   {
-   "what": "With real speech and AI programs",
+   "what": "With version 3 of the esp32 core",
    "how": "",
    "state": "open"
   },
   {
-   "what": "Microphone power, measured",
+   "what": "On the real board: pins, speaker socket, light, buttons",
+   "how": "",
+   "state": "open"
+  },
+  {
+   "what": "The microphone sends nothing with the button up, measured",
+   "how": "",
+   "state": "open"
+  },
+  {
+   "what": "With real speech and AI programs",
    "how": "",
    "state": "open"
   },
@@ -604,6 +346,11 @@
   }
  ],
  "log": [
+  {
+   "version": "0.3",
+   "date": "2026-12-23",
+   "text": "One part to buy now: a small ESP32-S3 voice board that has the microphone, the amplifier, the button and the light on it, with a speaker that plugs in. The seven separate parts and the printed box of version 0.2 are gone. The button no longer cuts the microphone's power: the program runs the microphone's clock only while the button is held. The program compiles for the board. Nobody has run it on one."
+  },
   {
    "version": "0.2",
    "date": "2026-12-23",
@@ -617,24 +364,34 @@
  ],
  "sources": [
   {
+   "title": "RoboticsBD, Mini ESP32-S3 AI voice development board",
+   "url": "https://store.roboticsbd.com/electronics-module/3934-mini-esp32-s3-ai-voice-development-board-robotics-bangladesh.html",
+   "used": "What is in the bag, and the price in Dhaka"
+  },
+  {
+   "title": "xiaozhi-esp32, pull request 2194",
+   "url": "https://github.com/78/xiaozhi-esp32/pull/2194",
+   "used": "Pin numbers of the XH-S3E-AI board and photos of both sides, by someone who has it"
+  },
+  {
+   "title": "Zephyr, pull request 111880",
+   "url": "https://github.com/zephyrproject-rtos/zephyr/pull/111880",
+   "used": "The same pin numbers, checked on a board by another person"
+  },
+  {
+   "title": "xiaozhi-esp32, issue 2206",
+   "url": "https://github.com/78/xiaozhi-esp32/issues/2206",
+   "used": "A third person for whom these pins work, the amplifier's switch on pin 17, and one person whose microphone did not answer"
+  },
+  {
+   "title": "XiaoZhi",
+   "url": "https://github.com/78/xiaozhi-esp32",
+   "used": "The program the board is sold with. No code was copied"
+  },
+  {
    "title": "TDK InvenSense, INMP441 datasheet",
    "url": "https://microcontroller-course.web.cern.ch/Project_Material/resources/INMP441.pdf",
-   "used": "Supply current of 2.2 mA, wake-up time of 85 ms, clock range"
-  },
-  {
-   "title": "Analog Devices, MAX98357A",
-   "url": "https://www.analog.com/en/products/max98357a.html",
-   "used": "Supply range and output power"
-  },
-  {
-   "title": "Adafruit, MAX98357 pins",
-   "url": "https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts",
-   "used": "What the SD pin does"
-  },
-  {
-   "title": "Espressif, ESP32-S3-DevKitC-1 guide",
-   "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html",
-   "used": "Pins 35 to 37 are taken by the PSRAM, light on pin 48 or 38"
+   "used": "A microphone of this kind: it sends data only on the clock it is given, and wakes up in 85 ms. We do not know the exact microphone on the board"
   },
   {
    "title": "UNICEF, Guidance on AI and children 3.0, December 2025",
@@ -684,58 +441,10 @@
  ],
  "prices": [
   {
-   "item": "ESP32-S3 DevKitC-1 N16R8",
-   "price": "Tk 940",
-   "shop": "TechShopBD, Bangladesh",
-   "url": "https://techshopbd.com/product/esp32-s3-devkitc1-n16r8-development-board-dual-usb-type-c"
-  },
-  {
-   "item": "INMP441 microphone",
-   "price": "Tk 260",
-   "shop": "TechShopBD, Bangladesh",
-   "url": "https://techshopbd.com/product/inmp441-omnidirectional-microphone-module"
-  },
-  {
-   "item": "INMP441 microphone",
-   "price": "₹429",
-   "shop": "Probots, India",
-   "url": "https://probots.co.in/inmp441-mems-high-precision-omnidirectional-microphone-module-i2s.html"
-  },
-  {
-   "item": "INMP441 microphone",
-   "price": "KSh 1,000",
-   "shop": "Nerokas, Kenya",
-   "url": "https://store.nerokas.co.ke/index.php"
-  },
-  {
-   "item": "MAX98357A amplifier",
-   "price": "Tk 450",
+   "item": "Mini ESP32-S3 AI voice board, with speaker",
+   "price": "Tk 1,350",
    "shop": "RoboticsBD, Bangladesh",
-   "url": "https://store.roboticsbd.com/electronics-module/2919-max98357a-i2s-dac-class-d-mono-amplifier-module-robotics-bangladesh.html"
-  },
-  {
-   "item": "MAX98357A amplifier",
-   "price": "KSh 1,100",
-   "shop": "Nerokas, Kenya",
-   "url": "https://store.nerokas.co.ke/index.php"
-  },
-  {
-   "item": "Lever connector",
-   "price": "Tk 25",
-   "shop": "RoboticsBD, Bangladesh",
-   "url": "https://store.roboticsbd.com/home-automation-robotics-bangladesh/1775-224-wago-221-compatible-electrical-connectors-wire-block-clamp-terminal-robotics-bangladesh.html"
-  },
-  {
-   "item": "Jumper wires, socket to pin, 20 pieces",
-   "price": "Tk 55",
-   "shop": "RoboticsBD, Bangladesh",
-   "url": "https://store.roboticsbd.com/cables-wire/2640-male-to-female-jumper-wires-20-pcs-20cm-robotics-bangladesh.html"
-  },
-  {
-   "item": "Jumper wires, socket to socket, 40 pieces",
-   "price": "Tk 160",
-   "shop": "Othoba, Bangladesh",
-   "url": "https://othoba.com/20-pcs-male-to-male-male-to-female-female-to-female-jumper-wire-connection-wire-for-breadboard-20-cm-254mm-40pcs-female-female-robotronicsbd-970583"
+   "url": "https://store.roboticsbd.com/electronics-module/3934-mini-esp32-s3-ai-voice-development-board-robotics-bangladesh.html"
   }
  ],
  "code": [
@@ -745,7 +454,7 @@
   },
   {
    "path": "firmware/ask_box/config.h",
-   "what": "Pins"
+   "what": "Settings, and the board's own pins"
   },
   {
    "path": "firmware/ask_box/wav.h",
@@ -770,26 +479,6 @@
   {
    "path": "test/test_wav.cpp",
    "what": "Tests for the sound code"
-  },
-  {
-   "path": "cad/params.scad",
-   "what": "Sizes of the box"
-  },
-  {
-   "path": "cad/front.scad",
-   "what": "Front, OpenSCAD source"
-  },
-  {
-   "path": "cad/front.stl",
-   "what": "Front, ready to print"
-  },
-  {
-   "path": "cad/back.scad",
-   "what": "Back, OpenSCAD source"
-  },
-  {
-   "path": "cad/back.stl",
-   "what": "Back, ready to print"
   }
  ]
 }

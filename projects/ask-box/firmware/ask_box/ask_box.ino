@@ -1,19 +1,21 @@
 /*
   Ask Box: a child holds the button, asks a question, and hears an answer.
-  Board: ESP32-S3-DevKitC-1 N16R8 ("ESP32S3 Dev Module"). Core: esp32 3.3 by Espressif. No extra libraries.
-  Tools menu: Flash 16MB, PSRAM "OPI PSRAM", Partition "16M Flash (3MB APP/9.9MB FATFS)".
-  MIT licence. Compiled, and the sound code is tested. NOT YET TESTED ON A REAL BOX.
+  Board: the small purple ESP32-S3 voice board marked XH-S3E-AI_V1.0, with its speaker plugged in.
+  Pick "ESP32S3 Dev Module". Core: esp32 by Espressif, version 2.0.17. No extra libraries.
+  Tools menu: USB CDC On Boot "Enabled", Flash Size 16MB, PSRAM "OPI PSRAM", Partition "16M Flash (3MB APP/9.9MB FATFS)".
+  MIT licence. Compiled, and the sound code is tested. NOT YET TESTED ON A REAL BOARD.
 
   The answers come from the helper program on a computer at home (see ../../helper).
   This box holds no AI key and never talks to the internet.
 */
-#include <ESP_I2S.h>
 #include <FFat.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <driver/i2s.h>
 #include <esp_random.h>
+#include <initializer_list>
 
 #include "config.h"
 #include "page.h"
@@ -27,30 +29,57 @@ String pin, helperUrl, helperKey;
 bool jarOn = false;
 int volume = 60;
 
-enum Light { OFF, THINKING, SAVED, PROBLEM };
+// Red: it listens. Blue: it thinks. Green: kept for a parent. Orange: something is wrong.
+enum Light { OFF, LISTENING, THINKING, SAVED, PROBLEM };
 void light(Light l) {
-  static const uint8_t c[][3] = {{0, 0, 0}, {0, 0, 24}, {0, 20, 0}, {24, 6, 0}};
-  rgbLedWrite(PIN_RGB, c[l][0], c[l][1], c[l][2]);
+  static const uint8_t c[][3] = {{0, 0, 0}, {40, 0, 0}, {0, 0, 24}, {0, 20, 0}, {24, 6, 0}};
+  const uint8_t r = c[l][LIGHT_RED_AND_GREEN_SWAPPED ? 1 : 0], g = c[l][LIGHT_RED_AND_GREEN_SWAPPED ? 0 : 1];
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  rgbLedWrite(PIN_RGB, r, g, c[l][2]);
+#else
+  neopixelWrite(PIN_RGB, r, g, c[l][2]);
+#endif
 }
 
-bool pressed() { return digitalRead(PIN_MIC_POWER) == HIGH; }
+bool pressed() { return digitalRead(BTN_TALK) == LOW; }
 
 // ---- loudspeaker -------------------------------------------------------------------
 
-I2SClass amp;
+void ampWrite(const int16_t *pairs, size_t bytes) {
+  size_t done = 0;
+  i2s_write(I2S_NUM_0, pairs, bytes, &done, portMAX_DELAY);
+}
 
 bool ampStart(uint32_t rate) {
-  amp.setPins(PIN_AMP_BCLK, PIN_AMP_LRC, PIN_AMP_DIN);
-  if (!amp.begin(I2S_MODE_STD, rate, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) return false;
-  digitalWrite(PIN_AMP_ON, HIGH);
+  i2s_config_t c = {};
+  c.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX);
+  c.sample_rate = rate;
+  c.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
+  c.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
+  c.communication_format = I2S_COMM_FORMAT_STAND_I2S;
+  c.dma_buf_count = 8;
+  c.dma_buf_len = 256;
+  c.tx_desc_auto_clear = true;                   // silence, not a buzz, when the sound comes in slowly
+  if (i2s_driver_install(I2S_NUM_0, &c, 0, nullptr) != ESP_OK) return false;
+  i2s_pin_config_t p = {};
+  p.mck_io_num = I2S_PIN_NO_CHANGE;
+  p.bck_io_num = AMP_BCLK;
+  p.ws_io_num = AMP_LRC;
+  p.data_out_num = AMP_DIN;
+  p.data_in_num = I2S_PIN_NO_CHANGE;
+  if (i2s_set_pin(I2S_NUM_0, &p) != ESP_OK) {
+    i2s_driver_uninstall(I2S_NUM_0);
+    return false;
+  }
+  digitalWrite(AMP_ON, HIGH);
   return true;
 }
 
 void ampStop() {
   int16_t quiet[256] = {};
-  for (int i = 0; i < 16; i++) amp.write((uint8_t *)quiet, sizeof quiet);
-  digitalWrite(PIN_AMP_ON, LOW);
-  amp.end();
+  for (int i = 0; i < 16; i++) ampWrite(quiet, sizeof quiet);
+  digitalWrite(AMP_ON, LOW);
+  i2s_driver_uninstall(I2S_NUM_0);
 }
 
 void ampSamples(const int16_t *s, size_t n) {   // mono in, both sides out
@@ -58,7 +87,7 @@ void ampSamples(const int16_t *s, size_t n) {   // mono in, both sides out
   while (n) {
     const size_t k = n < 128 ? n : 128;
     for (size_t i = 0; i < k; i++) two[2 * i] = two[2 * i + 1] = (int16_t)((int32_t)s[i] * volume / 100);
-    amp.write((uint8_t *)two, k * 4);
+    ampWrite(two, k * 4);
     s += k;
     n -= k;
   }
@@ -86,26 +115,54 @@ void tuneProblem() { tune({330, 330, 262}); }    // low: something is wrong
 
 // ---- microphone --------------------------------------------------------------------
 
-// Records while the button is held. The button also carries the microphone's power,
-// so with the button up there is no supply for it to listen with.
+// Records while the button is held. The microphone on this board always has power: the button cannot cut it.
+// What this program does instead: the microphone gets its clock only inside this function, and the light is red
+// for exactly that time. With no clock, a microphone of this kind sleeps and sends nothing.
 size_t record() {
-  I2SClass mic;
-  mic.setPins(PIN_MIC_SCK, PIN_MIC_WS, -1, PIN_MIC_SD);
-  if (!mic.begin(I2S_MODE_STD, 48000, I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO, I2S_STD_SLOT_LEFT)) return 0;
+  i2s_config_t c = {};
+  c.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX);
+  c.sample_rate = 48000;
+  c.bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT;
+  c.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;   // both sides. The microphone speaks on one of them
+  c.communication_format = I2S_COMM_FORMAT_STAND_I2S;
+  c.dma_buf_count = 8;
+  c.dma_buf_len = 240;
+  if (i2s_driver_install(I2S_NUM_1, &c, 0, nullptr) != ESP_OK) return 0;
+  i2s_pin_config_t p = {};
+  p.mck_io_num = I2S_PIN_NO_CHANGE;
+  p.bck_io_num = MIC_SCK;
+  p.ws_io_num = MIC_WS;
+  p.data_out_num = I2S_PIN_NO_CHANGE;
+  p.data_in_num = MIC_SD;
+  i2s_set_pin(I2S_NUM_1, &p);
+  light(LISTENING);
   MicFilter filter;
   size_t n = 0;
-  int32_t raw[240];
+  static int32_t raw[480];                       // 240 pairs: one side, then the other
   int skip = 48000 / 10;                         // the microphone needs 85 ms to wake up
+  uint64_t moved[2] = {0, 0};                    // while it wakes up we look which side changes: that one has the microphone
+  int32_t last[2] = {0, 0};
+  int side = 0;
   while (pressed() && n < MAX_SAMPLES) {
-    const size_t got = mic.readBytes((char *)raw, sizeof raw) / 4;
-    for (size_t i = 0; i < got && n < MAX_SAMPLES; i++) {
-      if (skip > 0) { skip--; continue; }
-      if (filter.push(raw[i], &sound[n])) n++;
+    size_t bytes = 0;
+    i2s_read(I2S_NUM_1, raw, sizeof raw, &bytes, pdMS_TO_TICKS(100));
+    const size_t pairs = bytes / 8;
+    for (size_t i = 0; i < pairs && n < MAX_SAMPLES; i++) {
+      if (skip > 0) {
+        for (int k = 0; k < 2; k++) {
+          const int32_t now = raw[2 * i + k] >> 8, d = now - last[k];
+          moved[k] += d < 0 ? (uint32_t)(-(int64_t)d) : (uint32_t)d;
+          last[k] = now;
+        }
+        if (--skip == 0) side = moved[1] > moved[0] ? 1 : 0;
+        continue;
+      }
+      if (filter.push(raw[2 * i + side], &sound[n])) n++;
     }
   }
-  mic.end();
-  // Leave the wires dead, so they cannot feed the microphone through its data pins.
-  for (int p : {PIN_MIC_SCK, PIN_MIC_WS, PIN_MIC_SD}) pinMode(p, INPUT_PULLDOWN);
+  i2s_driver_uninstall(I2S_NUM_1);
+  for (int pin : {MIC_SCK, MIC_WS, MIC_SD}) pinMode(pin, INPUT_PULLDOWN);   // no clock: the microphone sleeps
+  light(OFF);
   return n;
 }
 
@@ -190,7 +247,7 @@ void question() {
   if (n < 16000 * 6 / 10) return;                // a tap, not a question
   if (level < 20) {
     light(PROBLEM);
-    tuneProblem();                               // microphone not connected?
+    tuneProblem();                               // nothing came from the microphone
   } else {
     light(THINKING);
     switch (askHelper(n)) {
@@ -267,6 +324,8 @@ void usbCommand(String line) {
     Serial.printf("wifi %s, address %s\nhelper %s\nkeep questions for a parent: %s, %d kept\nvolume %d\nparent page: user parent, password %s\nmemory for sound: %s\n",
                   WiFi.status() == WL_CONNECTED ? "connected" : "not connected", WiFi.localIP().toString().c_str(), helperUrl.length() ? helperUrl.c_str() : "not set",
                   jarOn ? "yes" : "no", jarCount(), volume, pin.c_str(), sound ? "ok" : "MISSING, set PSRAM to OPI PSRAM");
+  } else if (c == "sound") {
+    tuneSaved();                                 // three notes: the speaker is plugged in and works
   } else if (c == "wifi") {
     prefs.putString("ssid", askUser("Wi-Fi name (empty = make its own Wi-Fi):"));
     prefs.putString("pass", askUser("Wi-Fi password:"));
@@ -289,17 +348,20 @@ void usbCommand(String line) {
   } else if (c == "restart") {
     ESP.restart();
   } else if (c.length()) {
-    Serial.println("status | wifi | helper | jar on | jar off | volume 60 | restart");
+    Serial.println("status | sound | wifi | helper | jar on | jar off | volume 60 | restart");
   }
 }
 
 void setup() {
-  pinMode(PIN_AMP_ON, OUTPUT);
-  digitalWrite(PIN_AMP_ON, LOW);
-  pinMode(PIN_MIC_POWER, INPUT_PULLDOWN);
-  for (int p : {PIN_MIC_SCK, PIN_MIC_WS, PIN_MIC_SD}) pinMode(p, INPUT_PULLDOWN);
+  pinMode(AMP_ON, OUTPUT);
+  digitalWrite(AMP_ON, LOW);
+  for (int p : {BTN_TALK, BTN_LOUDER, BTN_QUIETER}) pinMode(p, INPUT_PULLUP);
+  for (int p : {MIC_SCK, MIC_WS, MIC_SD}) pinMode(p, INPUT_PULLDOWN);
   light(OFF);
   Serial.begin(115200);
+#if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
+  Serial.setTxTimeoutMs(0);                      // on a charger there is no computer to wait for
+#endif
   uint8_t *memory = (uint8_t *)ps_calloc(1, 44 + MAX_SAMPLES * 2);
   if (memory) sound = (int16_t *)(memory + 44);
 
@@ -330,8 +392,19 @@ void setup() {
   if (!sound) Serial.println("No PSRAM found. In the Tools menu set PSRAM to \"OPI PSRAM\".");
 }
 
+// The two small buttons on the edge: louder and quieter, in steps of ten. One short note shows the new loudness.
+void louder(int pin, int step) {
+  if (digitalRead(pin) != LOW) return;
+  volume = constrain(volume + step, 10, 100);
+  prefs.putInt("vol", volume);
+  tune({660});
+  while (digitalRead(pin) == LOW) delay(10);
+}
+
 void loop() {
   server.handleClient();
+  louder(BTN_LOUDER, 10);
+  louder(BTN_QUIETER, -10);
   if (pressed()) {
     delay(20);
     if (pressed()) {

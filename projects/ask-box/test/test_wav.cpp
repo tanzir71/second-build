@@ -1,4 +1,5 @@
 // g++ -std=c++17 test_wav.cpp -o /tmp/t && /tmp/t
+#define _USE_MATH_DEFINES   // for M_PI with Microsoft's compiler
 #include <cstdio>
 #include <vector>
 #include "../firmware/ask_box/wav.h"

@@ -1339,7 +1339,88 @@ def login_key(ex):
     return s.render(eye=(10, -560, 430), target=(0, 62, 44), fov=28)
 
 
-SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
+def voice_board(s, m, front=False, light=None):
+    """The small purple voice board, 39 x 26 mm. `m` is the middle of what it lies on; its USB socket is at +x.
+    It lies with the button and the light on top. With front=True it lies the other way up: the metal lid and the two sockets on top."""
+    purple = rgb("#5a2d82")
+    part = lambda size, xyz, color, **kw: s.add(trimesh.creation.box(extents=size), color, at(m, xyz), **kw)
+    if front:
+        part((39, 26, 1.6), (0, 0, 0.8), purple)
+        part((25.5, 18, 0.8), (-6.8, 1.5, 2.0), DARK, shadow=False)                    # the radio and its aerial
+        part((17.6, 15.8, 2.4), (-3.5, 1.5, 3.6), STEEL, shadow=False)                 # its metal lid
+        part((7.4, 9, 3.2), (16.6, 3.2, 3.2), STEEL)                                   # USB socket
+        part((6, 7.5, 5), (15, -8.6, 4.1), WHITE)                                      # the white socket for the speaker
+        part((3.4, 3.6, 2.2), (15, -11.2, 3.6), DARK, shadow=False)                    # its opening, at the edge
+        part((3.2, 2.4, 1.0), (-5, -10.6, 2.1), rgb("#d9c9a0"), shadow=False)          # microphone
+        return pt(m, (15, -13.5, 3.6))
+    up = 5.0                                                                           # it rests on its sockets
+    part((39, 26, 1.6), (0, 0, up + 0.8), purple)
+    part((7.4, 9, 3.2), (16.6, -3.2, up - 1.6), STEEL)                                 # USB socket, underneath
+    part((6, 7.5, 5), (15, 8.6, 2.5), WHITE)                                           # speaker socket, underneath
+    part((17.6, 15.8, 2.4), (-3.5, -1.5, up - 1.2), STEEL, shadow=False)
+    top = up + 1.6
+    part((20.4, 2.5, 8.5), (-3.3, -11.2, top + 4.25), rgb("#101314"))                  # the row of eight holes
+    part((4.4, 3.4, 1.5), (15.5, -8.6, top + 0.75), STEEL, shadow=False)               # the button to hold
+    s.add(trimesh.creation.cylinder(radius=1.1, height=0.9, sections=18), rgb("#101314"), at(m, (15.5, -8.6, top + 1.9)), shadow=False)
+    part((4.4, 3.4, 1.5), (15.5, 9, top + 0.75), STEEL, shadow=False)                  # reset
+    s.add(trimesh.creation.cylinder(radius=1.1, height=0.9, sections=18), rgb("#101314"), at(m, (15.5, 9, top + 1.9)), shadow=False)
+    part((3.4, 3.4, 1.4), (10.4, -8.6, top + 0.7), light if light is not None else WHITE, shadow=False)   # the light
+    part((5, 4, 1.4), (1.6, 8.6, top + 0.7), rgb("#101314"), shadow=False)             # amplifier
+    part((3.4, 2, 1.6), (-9.4, 1.5, top + 0.8), rgb("#d98a2b"), shadow=False)          # a capacitor
+    for y in (-12.4, 12.4):                                                            # louder and quieter, on the edge
+        part((3.6, 1.8, 1.6), (-16.5, y, top + 0.8), rgb("#e9ecec"), shadow=False)
+    return pt(m, (15, 13.5, 2.5))
+
+
+def small_speaker(s, xyz, turn, plug):
+    """The speaker that comes with the voice board: a small black box on a red and a black wire. `plug` is where its plug ends."""
+    m = place(xyz, (0, 0, turn))
+    s.add(extrude(rect(-11, -8, 11, 8).buffer(2.5, 6), 6.5), rgb("#17191a"), m)
+    s.add(trimesh.creation.box(extents=(14, 4, 0.5)), rgb("#2c3033"), at(m, (0, 0, 6.6)), shadow=False)      # where the sound comes out
+    a = pt(m, (13.5, 0, 2))
+    s.add(trimesh.creation.box(extents=(5.5, 6.5, 4)), WHITE, place((plug[0], plug[1], plug[2]), (0, 0, 0)), shadow=False)
+    mid = ((a[0] + plug[0]) / 2, (a[1] + plug[1]) / 2)
+    for k, colour in ((-0.9, rgb(WIRE["red"])), (0.9, rgb(WIRE["black"]))):
+        s.wire(curve((a[0], a[1] + k, 1.2), (a[0] + 30, a[1] + k - 26, 1.2), (mid[0] - 34 + k, mid[1] + 30, 1.2), (plug[0] + k, plug[1], 1.6), 22), colour, 1.3)
+
+
+def ask_screen():
+    """The parent's page on the computer at home: the questions as text."""
+    im = Image.new("RGB", (944, 608), "#eef1f2")
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 944, 62), fill="#e0e5e6")
+    d.text((30, 14), "Ask Box, for parents", font=font(28), fill=MUTED)
+    rows = (("16:42", "Why is the sky blue?", "Answered"), ("16:47", "Do fish sleep?", "Answered"), ("17:05", "I smell smoke", "Sent to a grown-up"))
+    for i, (when, text, state) in enumerate(rows):
+        y = 96 + 164 * i
+        d.rounded_rectangle((40, y, 904, y + 140), 18, fill="#ffffff", outline=LINE, width=3)
+        d.text((70, y + 22), text, font=font(40, True), fill="#14191b")
+        d.text((70, y + 82), when, font=font(28), fill=MUTED)
+        d.text((874, y + 82), state, font=font(28, True), fill=BAD_RED if i == 2 else OK_GREEN, anchor="ra")
+    return im
+
+
+def ask_box(ex):
+    s = Scene()
+    if ex:                                                   # the one thing to buy, with its speaker, and a cable from a drawer
+        voice_board(s, place((22, 26, 0), (0, 0, 90)), front=True)
+        small_speaker(s, (58, -34, 0), 200, (22, -52, 2))
+        s.add(trimesh.creation.box(extents=(17, 10.5, 6.5)), DARK, place((-46, 42, 3.25), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(4, 6.6, 2.0)), STEEL, place((-46, 52.5, 3.25), (0, 0, 90)), shadow=False)
+        s.add(trimesh.creation.box(extents=(30, 16, 8)), DARK, place((-46, -52, 4), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(12, 12, 4.5)), STEEL, place((-46, -73, 4), (0, 0, 90)), shadow=False)
+        s.wire(curve((-46, 33, 2.2), (-46, -10, 2.2), (-80, 10, 2.2), (-76, -16, 2.2)) + curve((-76, -16, 2.2), (-72, -44, 2.2), (-46, -14, 2.2), (-46, -37, 2.2))[1:], DARK, 3.6)
+        return s.render(eye=(0, -400, 340), target=(0, -8, 6), fov=15.5)
+    laptop(s, (66, 104, 0), -8, ask_screen())
+    m = place((-104, -58, 0), (0, 0, 118))
+    socket = voice_board(s, m, light=rgb("#ff3b30"))
+    plug_and_cable(s, m, (16.6, -3.2, 3.4), power_bank(s, (-168, 74, 0), 10))
+    small_speaker(s, (-178, -96, 0), -24, (socket[0] - 3, socket[1] - 1, 2.5))
+    arcs(s, (-104, -58), (38, 52, 66), 12, 58, rgb("#2f6fd0"))
+    return s.render(eye=(10, -560, 430), target=(0, 62, 44), fov=28)
+
+
+SCENES = {"ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,

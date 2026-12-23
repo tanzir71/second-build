@@ -277,7 +277,7 @@ for (const p of projects) {
 <p class="big made">${range(p.cost)}</p><p class="small muted">${esc(p.costNote)}</p>
 <p class="big">${p.builds}</p><p class="small muted">${p.builds === 1 ? "build" : "builds"} reported so far</p>
 <p class="big">${esc(p.facts.time)}</p><p class="small muted">to build it</p>
-<p class="stack">${p.app ? `<a class="button big" href="app/">${esc(p.app.label)}${ic("open")}</a><a class="button second big" href="build/">Read the steps</a>` : `<a class="button big" href="build/">Start building</a>`}<a class="button second big" href="parts/">${ic("list")}Parts list <span class="soft data">${plural(p.parts.length, "part")}</span></a><a class="button second big" href="${zipName}" download>${ic("download")}Download all files <span class="soft data">${kb(pack.length)}</span></a></p>
+<p class="stack"><a class="button big" href="build/">Start building</a>${p.app ? `<a class="button second big" href="app/" target="_blank" rel="noopener">${esc(p.app.label)}${ic("open")}</a>` : ""}<a class="button second big" href="parts/">${ic("list")}Parts list <span class="soft data">${plural(p.parts.length, "part")}</span></a><a class="button second big" href="${zipName}" download>${ic("download")}Download all files <span class="soft data">${kb(pack.length)}</span></a></p>
 <p class="note">${ic("clock")}<span>${stageNote}</span></p></div></div></div></section>
 <div class="band ground"><div class="wrap columns"><div class="main">
 <section class="box" id="need"><header class="boxhead">${ic("list")}<h2>What you need</h2><span class="aside">${plural(p.core.length, "part")}, ${range(p.cost)}</span></header>
@@ -325,6 +325,7 @@ ${pageHead(p, "Build", "Do the steps in order. Each one ends with a check, so yo
 ${p.steps.map((s, i) => `<li id="step-${i + 1}" data-minutes="${s.minutes}"><span class="n data" aria-hidden="true">${i + 1}</span><details${i ? "" : " open"}><summary><h2>${esc(s.title)}</h2><span class="min">${ic("clock")}${short(s.minutes)}</span><span class="pill pass donepill">${ic("check", 12)}Done</span>${ic("down")}</summary>
 <div class="step"><ol class="do">${s.do.map((d) => `<li>${linkify(d)}</li>`).join("")}</ol>
 ${(s.wiring || []).map((w) => wires(p.wiring[w])).join("")}
+${s.app && p.app ? `<p class="applink"><a class="button" href="../app/" target="_blank" rel="noopener">${esc(p.app.label)}${ic("open")}</a><span class="small muted">It opens in a new tab.</span></p>` : ""}
 ${s.image ? `<figure>${picture(p, s.image, up, "(min-width: 1000px) 700px, 100vw")}<figcaption><span>${caption}</span></figcaption></figure>` : ""}
 <div class="check"><b>${ic("done")}Check before you go on</b><p>${linkify(s.check)}</p></div>${s.wrong ? `<p class="wrong small">${ic("warn")}<span>If it goes wrong: ${linkify(s.wrong)}</span></p>` : ""}
 <p class="markrow"><label class="button second mark"><input type="checkbox" aria-label="Step ${i + 1} is done: ${esc(s.title)}">${ic("check")}<span class="off">Mark this step done</span><span class="on">Done. Undo</span></label><span class="small muted" data-hint hidden>The next step opens by itself.</span></p></div></details></li>`).join("\n")}
@@ -390,6 +391,7 @@ function projectReadme(p) {
   p.steps.forEach((s, i) => {
     out.push(`### ${i + 1}. ${s.title}`, "", `About ${s.minutes} minutes.`, "", ...s.do.map((d, k) => `${k + 1}. ${d}`), "");
     if (s.image) out.push(`![${p.alt[s.image]}](images/${s.image}.webp)`, "");
+    if (s.app && p.app) out.push(`The page is [${p.app.path}/index.html](${p.app.path}/index.html) in this folder. The project's page on the site has a button that opens it.`, "");
     out.push(`**Check:** ${s.check}`, "");
     if (s.wrong) out.push(s.wrong, "");
   });

@@ -89,6 +89,15 @@
     "oursNote": "No server at home. The board keeps the count itself, and counts down a prepaid balance."
   },
   {
+    "name": "QMK Firmware",
+    "by": "The QMK community",
+    "what": "Open firmware for keyboards and small key pads. Any key can send any shortcut, and do one thing on a tap and another on a hold.",
+    "need": "A keyboard or key pad it supports",
+    "url": "https://qmk.fm/",
+    "ours": "mute-key",
+    "oursNote": "One key: the button a Pico already has. Three presses, set from a browser, for your meetings."
+  },
+  {
     "name": "Tasmota",
     "by": "Theo Arends and others",
     "what": "Open software for smart plugs and switches, so they work without their maker's cloud.",

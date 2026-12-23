@@ -1,0 +1,54 @@
+> status
+Mute Key 0.1
+one: alt+a
+two: alt+v
+long: hold space
+light: flash
+ready
+> sets
+set zoom | Zoom on Windows or Linux | alt+a | alt+v | hold space
+set zoom-mac | Zoom on a Mac | cmd+shift+a | cmd+shift+v | hold space
+set meet | Google Meet on Windows, Linux or a Chromebook | ctrl+d | ctrl+e | hold space
+set meet-mac | Google Meet on a Mac | cmd+d | cmd+e | hold space
+set teams | Microsoft Teams on Windows | ctrl+shift+m | ctrl+shift+o | hold ctrl+space
+set teams-mac | Microsoft Teams on a Mac | cmd+shift+m | cmd+shift+o | hold option+space
+set discord | Discord on Windows or Linux | ctrl+shift+m | ctrl+shift+d | nothing
+set discord-mac | Discord on a Mac | cmd+shift+m | cmd+shift+d | nothing
+set music | Music: play or pause, the next song, sound off | play | next | mute
+set own | Keys no keyboard has, for a program where you pick the shortcut | f13 | f14 | hold f15
+ready
+> keys
+keys: a to z, 0 to 9, f1 to f24, enter, esc, backspace, tab, space, minus, equals, comma, period, slash, printscreen, scrolllock, pause, insert, home, pageup, delete, end, pagedown, right, left, down, up
+in front of a key: ctrl, shift, alt, win (cmd on a Mac), and rctrl, rshift, ralt, rwin for the right side
+media keys: mute volup voldown play next prev stop
+ready
+> use meet
+ok use: meet
+Mute Key 0.1
+one: ctrl+d
+two: ctrl+e
+long: hold space
+light: flash
+ready
+> one Cmd+Shift+A
+ok one: win+shift+a
+ready
+> two nothing
+ok two: nothing
+ready
+> long hold f15
+ok long: hold f15
+ready
+> status
+Mute Key 0.1
+one: win+shift+a
+two: nothing
+long: hold f15
+light: flash
+ready
+> one a+b
+error: One key only, with ctrl, shift, alt or win in front of it.
+ready
+> light remember
+ok light: remember
+ready

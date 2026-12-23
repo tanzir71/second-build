@@ -470,3 +470,4 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-conten
   .band { border: 0; background: none; }
   .check, .wires, figure, .parts li, .steps > li { break-inside: avoid; }
 }
+.applink { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 4px; }

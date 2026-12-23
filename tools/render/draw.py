@@ -1339,6 +1339,50 @@ def login_key(ex):
     return s.render(eye=(10, -560, 430), target=(0, 62, 44), fov=28)
 
 
+def meeting_screen():
+    """A meeting with four people. The one at the bottom right is you, with the microphone off."""
+    im = Image.new("RGB", (944, 608), "#1b2124")
+    d = ImageDraw.Draw(im)
+    tiles = ((24, 20, 462, 258, "#3f6a8a"), (482, 20, 920, 258, "#8a5a3f"), (24, 276, 462, 514, "#5a7a4a"), (482, 276, 920, 514, "#6a4f86"))
+    for i, (x0, y0, x1, y1, colour) in enumerate(tiles):
+        d.rounded_rectangle((x0, y0, x1, y1), 14, fill="#2b3236")
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        d.ellipse((cx - 44, cy - 78, cx + 44, cy + 10), fill=colour)                       # a head
+        d.pieslice((cx - 96, cy + 22, cx + 96, cy + 214), 180, 360, fill=colour)           # shoulders
+        if i == 3:
+            d.rounded_rectangle((x0 + 3, y0 + 3, x1 - 3, y1 - 3), 12, outline="#e0b21c", width=6)
+            d.rounded_rectangle((x0 + 18, y1 - 58, x0 + 236, y1 - 16), 21, fill="#a4322a")
+            d.text((x0 + 127, y1 - 37), "You are muted", font=font(24, True), fill="#ffffff", anchor="mm")
+    for i, colour in enumerate(("#a4322a", "#3a4146", "#3a4146")):                            # microphone, camera, hand
+        x = 388 + 84 * i
+        d.ellipse((x - 30, 530, x + 30, 590), fill=colour)
+    d.rounded_rectangle((398 - 9, 543, 398 + 9, 569), 9, fill="#ffffff")                    # the microphone, crossed out
+    d.arc((398 - 16, 548, 398 + 16, 578), 0, 180, fill="#ffffff", width=4)
+    d.line((376, 540, 420, 584), fill="#ffffff", width=6)
+    d.rounded_rectangle((458, 548, 480, 572), 4, fill="#ffffff")                            # the camera
+    d.polygon(((480, 560), (492, 550), (492, 570)), fill="#ffffff")
+    d.rounded_rectangle((650, 536, 760, 584), 24, fill="#a4322a")
+    d.text((705, 560), "Leave", font=font(24, True), fill="#ffffff", anchor="mm")
+    return im
+
+
+def mute_key(ex):
+    s = Scene()
+    if ex:                                                   # the one thing to buy, and the cable from a drawer
+        pico(s, place((34, 0, 0), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(17, 10.5, 6.5)), DARK, place((-40, 42, 3.25), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(4, 6.6, 2.0)), STEEL, place((-40, 52.5, 3.25), (0, 0, 90)), shadow=False)
+        s.add(trimesh.creation.box(extents=(30, 16, 8)), DARK, place((-40, -52, 4), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(12, 12, 4.5)), STEEL, place((-40, -73, 4), (0, 0, 90)), shadow=False)
+        s.wire(curve((-40, 33, 2.2), (-40, -10, 2.2), (-74, 10, 2.2), (-70, -16, 2.2)) + curve((-70, -16, 2.2), (-66, -44, 2.2), (-40, -14, 2.2), (-40, -37, 2.2))[1:], DARK, 3.6)
+        return s.render(eye=(0, -400, 340), target=(-10, -8, 6), fov=14.5)
+    laptop(s, (-20, 100, 0), 8, meeting_screen())
+    m = place((150, -58, 0), (0, 0, 104))
+    pico(s, m, ring=True)
+    plug_and_cable(s, m, (23, 0, 2.6), (112, 96, 5))
+    return s.render(eye=(10, -560, 430), target=(22, 62, 58), fov=28)
+
+
 def voice_board(s, m, front=False, light=None):
     """The small purple voice board, 39 x 26 mm. `m` is the middle of what it lies on; its USB socket is at +x.
     It lies with the button and the light on top. With front=True it lies the other way up: the metal lid and the two sockets on top."""
@@ -1509,7 +1553,7 @@ def meter_eye(ex):
     return s.render(eye=(26, -590, 450), target=(10, 34, 46), fov=28)
 
 
-SCENES = {"ad-stop": ad_stop, "meter-eye": meter_eye, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
+SCENES = {"ad-stop": ad_stop, "meter-eye": meter_eye, "mute-key": mute_key, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,

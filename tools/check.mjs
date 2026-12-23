@@ -52,7 +52,9 @@ for (const dir of readdirSync(at("projects"))) {
     check(s.do.length && s.check && s.minutes > 0, say(`step "${s.title}" needs "do", "check" and "minutes"`));
     for (const w of s.wiring || []) { check(p.wiring[w], say(`step "${s.title}" shows a wiring block that is not there`)); shown.add(w); }
     if (s.image) check(p.alt[s.image], say(`picture ${s.image} has no description`));
+    if (s.app) check(p.app, say(`step "${s.title}" shows the button of a page the project does not have`));
   }
+  if (p.app) check(p.app.label && existsSync(at("projects", dir, p.app.path, "index.html")), say(`"app" needs a label and a folder with index.html`));
   p.wiring.forEach((b, i) => {
     check(shown.has(i), say(`wiring block "${b.board}" is in no step`));
     for (const m of b.modules) for (const pin of m.pins) check(COLOURS.includes(pin[2]), say(`wire colour ${pin[2]} is not known`));

@@ -61,7 +61,17 @@
   // the projects at the top of the home page: arrows, dots, and a slow change by itself
   const car = $("[data-car]");
   if (car) {
-    const track = $(".track", car), slides = $$(".slide", car), dots = $$("[data-go]", car), pause = $("[data-pause]", car);
+    // The six projects were picked by chance before the page was drawn. Here they get their numbers and their dots.
+    const track = $(".track", car), slides = $$(".slide", car).filter((s) => !s.hidden), pause = $("[data-pause]", car);
+    const dots = slides.map((s, i) => {
+      const nth = $("[data-nth]", s), dot = document.createElement("button");
+      if (nth) nth.textContent = `Project ${i + 1} of ${slides.length}. `;
+      dot.type = "button";
+      dot.setAttribute("aria-label", $("strong", s).textContent);
+      if (!i) dot.setAttribute("aria-current", "true");
+      $(".dots", car).append(dot);
+      return dot;
+    });
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let at = 0, timer = 0, playing = false;
     const left = (i) => slides[i].offsetLeft - slides[0].offsetLeft;

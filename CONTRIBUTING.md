@@ -47,7 +47,7 @@ What we ask of a project:
 | `topics`, `caption` | Optional. A few words shown on the picture, and the line under it. Say there if the picture is drawn |
 | `noSolder` | Has to be `true`: nothing is soldered |
 | `offline` | Optional. `true` when it works with no internet. It becomes a filter on the home page |
-| `featured` | Optional. `true` puts the project among the ones that take turns at the top of the home page. The first six by `order` are shown |
+| `featured` | Optional. The top of the home page shows six projects, picked by chance from all of them on every visit. `true` puts the project among the six that a browser with scripts turned off shows |
 | `app` | Optional, for a project that is a web page itself: `{ "path": "app", "label": "Open the page" }`. The folder is copied to the site and gets a button |
 
 ## Point to a project by someone else

@@ -61,8 +61,12 @@ for (const p of projects) {
   const all = Object.values(bytes).reduce((s, n) => s + n, 0);
   p.langs = Object.entries(bytes).sort((a, b) => b[1] - a[1]).map(([name, n]) => [name, Math.round((n / all) * 1000) / 10]);
 }
-// The home page opens with a few projects that take turns. "featured": true puts a project among them.
-const slides = ((f) => (f.length >= 3 ? f : projects).slice(0, 6))(projects.filter((p) => p.featured));
+// The home page opens with six projects that take turns. Every visit gets another six, picked by chance from all of them.
+// A browser with scripts turned off shows the same six each time: the ones with "featured": true come first.
+const SHOWN = 6;
+const slides = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+// This runs before the page is drawn, so nobody sees the six change. It shuffles the list, keeps six, and lets the first picture load at once.
+const SHUFFLE = `<script>(()=>{const t=document.currentScript.previousElementSibling,a=[...t.children];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}a.forEach((s,i)=>{if(i<${SHOWN}){s.hidden=false;t.append(s)}else s.remove()});const m=t.querySelector("img");m.loading="eager";m.fetchPriority="high"})()</script>`;
 const anyBuilt = projects.some((p) => p.stage > 2);
 
 // ---------- shared pieces ----------
@@ -185,7 +189,7 @@ const words = (p) => esc([p.name, p.line, ...(p.topics || [])].join(" ").toLower
 const card = (p, more = "") => `<a class="card" href="${p.slug}/" data-tags="${p.tags.join(" ")}" data-text="${words(p)}"${more}><span class="shot">${picture(p, "hero", "", "(min-width: 1240px) 230px, (min-width: 1000px) 24vw, (min-width: 640px) 32vw, 48vw")}<span class="pill onpic">${esc(p.needs)}</span></span>
 <span class="body"><strong>${esc(p.name)}</strong><span class="line">${esc(p.line)}</span>
 <span class="facts">${bar(p.stage)}<span class="hide">Stage ${p.stage} of 4: ${STAGES[p.stage - 1]}. </span><b>${range(p.cost)}</b><span class="when">${esc(p.facts.time.split(",")[0])}</span></span></span></a>`;
-const slide = (p, i) => `<li class="slide"><a class="feature" href="${p.slug}/">${picture(p, "hero", "", "(min-width: 900px) 560px, 100vw", i === 0)}<span class="body"><span class="label"><span class="hide">Project ${i + 1} of ${slides.length}. </span>${esc(p.needs)} · no soldering</span><strong>${esc(p.name)}</strong><span class="line">${esc(p.line)}</span>${bar(p.stage)}
+const slide = (p, i) => `<li class="slide"${i < SHOWN ? "" : " hidden"}><a class="feature" href="${p.slug}/">${picture(p, "hero", "", "(min-width: 900px) 560px, 100vw", false)}<span class="body"><span class="label"><span class="hide" data-nth>Project ${Math.min(i, SHOWN - 1) + 1} of ${Math.min(SHOWN, slides.length)}. </span>${esc(p.needs)} · no soldering</span><strong>${esc(p.name)}</strong><span class="line">${esc(p.line)}</span>${bar(p.stage)}
 <span class="meta"><span>${STAGES[p.stage - 1]} · ${range(p.cost)} · ${esc(p.facts.time)}</span><span class="go">See the project${ic("right")}</span></span></span></a></li>`;
 const inGrid = [...projects].sort((a, b) => b.stage - a.stage || a.order - b.order);
 const tile = `<a class="card tile" href="#add" data-tile><span>${ic("cube", 24)}<strong>Add a project</strong><span class="line">One folder with the parts, the steps, your code and four pictures.</span></span></a>`;
@@ -211,8 +215,8 @@ page("index.html", {
 <p class="lead">Every project has its parts list, build steps, code and tests. None of them needs a soldering iron. Each one also shows how far it has really got, from a first design to a build that a second person repeated.</p>
 <p class="actions"><a class="button big" href="#projects">Browse the projects${ic("down")}</a><a class="button second big" href="#add">Add a project</a></p></div>
 <div class="car" data-car role="group" aria-roledescription="carousel" aria-label="Projects to start with"><ul class="track">
-${slides.map(slide).join("\n")}</ul>
-<div class="carnav" hidden><button type="button" class="carbtn" data-prev aria-label="The project before">${ic("left")}</button><span class="dots">${slides.map((p, i) => `<button type="button" data-go="${i}" aria-label="${esc(p.name)}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</span>
+${slides.map(slide).join("\n")}</ul>${SHUFFLE}
+<div class="carnav" hidden><button type="button" class="carbtn" data-prev aria-label="The project before">${ic("left")}</button><span class="dots"></span>
 <button type="button" class="carbtn" data-pause aria-label="Stop the projects from changing"><span class="playing">${ic("pause")}</span><span class="paused">${ic("play")}</span></button><button type="button" class="carbtn" data-next aria-label="The next project">${ic("right")}</button></div></div></div></section>
 <section class="stats" aria-label="In numbers"><dl class="wrap"><div><dt>${plural(projects.length, "project").split(" ")[1]}</dt><dd class="made">${projects.length}</dd></div><div><dt>need only the board</dt><dd>${tagged("bare")}</dd></div><div><dt>for the cheapest build</dt><dd>${usd(Math.min(...projects.map((p) => p.cost[0])))}</dd></div><div><dt>built on real hardware so far</dt><dd>${projects.filter((p) => p.stage > 2).length}</dd></div></dl></section>
 <section class="band ground" id="projects"><div class="wrap"><div class="sechead"><div><h2>Projects</h2><p class="muted small">Nothing here needs soldering. The ones closest to finished come first.</p></div>

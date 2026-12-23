@@ -8,7 +8,7 @@ Drawn by a program, not a photo.
 
 **Build status: tested on a computer.** Nobody has built it on real hardware yet.
 
-Cost: $10 to $18 for two boards and one key tag. The cables and chargers are in a drawer. Time: half an hour for the first board, ten minutes for each more. Version 0.1. No soldering.
+Cost: $10 to $18 for two boards and one key tag. The cables and chargers are in a drawer. Time: half an hour, then ten minutes for each board after the first. Version 0.1. No soldering.
 
 ## Why
 

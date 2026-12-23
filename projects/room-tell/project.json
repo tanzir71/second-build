@@ -13,7 +13,7 @@
   "noSolder": true,
   "caption": "Drawn by a program, not a photo.",
   "facts": {
-    "time": "Half an hour for the first board, ten minutes for each more",
+    "time": "Half an hour, then ten minutes for each board after the first",
     "skill": "No soldering and no wires. You put a program on a board",
     "power": "A phone charger in each room",
     "internet": "Home Wi-Fi. No internet needed"

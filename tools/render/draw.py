@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-from shapely.geometry import box as rect
+from shapely.geometry import Point, box as rect
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "projects" / "door-hand" / "cad"))
@@ -1199,6 +1199,146 @@ def glow_strip(ex):
     return s.render(eye=(40, -640, 500), target=(20, 26, 20), fov=28)
 
 
+# ---------------------------------------------------------------- Chip Probe, Login Key
+def s3_pin(k):
+    return -26.67 + 2.54 * k          # 22 pins in a row, 2.54 mm apart
+
+
+def esp32s3(s, m, light=None):
+    """An ESP32-S3 DevKitC-1 board. `m` is the middle of its underside; its two USB sockets are at +x."""
+    part = lambda size, xyz, color, **kw: s.add(trimesh.creation.box(extents=size), color, at(m, xyz), **kw)
+    part((63, 25.4, 1.6), (0, 0, 0.8), DARK)
+    part((6, 18, 0.5), (-28, 0, 1.85), rgb("#3a4146"), shadow=False)       # aerial
+    part((18, 18, 3.1), (-15.5, 0, 3.15), STEEL)                           # the radio, under its metal lid
+    for y in (-6.4, 6.4):
+        part((7.4, 9, 3.2), (28, y, 3.2), STEEL)                           # the two USB sockets
+    for y in (-10.2, 10.2):                                                # the two buttons
+        part((4.2, 3.4, 1.5), (17, y, 2.35), STEEL, shadow=False)
+        s.add(trimesh.creation.cylinder(radius=1.0, height=0.8, sections=16), rgb("#101314"), at(m, (17, y, 3.4)), shadow=False)
+    part((5, 5, 1.2), (8, -4, 2.2), rgb("#101314"), shadow=False)          # USB chip
+    part((3.2, 3.2, 1.3), (3.5, 6, 2.25), light if light is not None else WHITE, shadow=False)   # the coloured light
+    for y in (-11.43, 11.43):
+        part((56, 2.5, 2.5), (0, y, -1.25), rgb("#101314"), shadow=False)
+        for k in range(22):
+            part((0.64, 0.64, 6), (s3_pin(k), y, -5.5), rgb("#c9a94a"), shadow=False)
+            part((1.3, 1.3, 0.5), (s3_pin(k), y, 1.85), STEEL, shadow=False)
+
+
+def plug_and_cable(s, m, xyz, to, colour=None):
+    """A USB plug in the socket at `xyz` of the part at `m`, and its cable to the point `to` on the ground."""
+    colour = DARK if colour is None else colour
+    x, y, z = xyz
+    s.add(trimesh.creation.box(extents=(17, 10.5, 6.5)), colour, at(m, (x + 12.5, y, z)))
+    s.add(trimesh.creation.box(extents=(4, 6.6, 2.0)), STEEL, at(m, (x + 4, y, z)), shadow=False)
+    a = pt(m, (x + 21, y, z))
+    s.wire(curve(a, pt(m, (x + 70, y, 2.2)), (to[0] + (a[0] - to[0]) * 0.3, to[1] - 60, 2.2), to), colour, 3.6)
+
+
+def jumper_from(s, m, x, y, colour, to, lean=(0, 0)):
+    """A jumper wire pushed onto the pin at (x, y) of a board, from below, and running to `to`."""
+    s.add(trimesh.creation.box(extents=(2.5, 2.5, 14)), DARK, at(m, (x, y, -9.5)), shadow=False)
+    a = pt(m, (x, y, -16.5))
+    down = (a[0] + lean[0], a[1] + lean[1], 1.0)
+    s.wire(curve(a, (a[0], a[1], 1.0), down, down, 5)[:-1] + curve(down, (down[0] + lean[0] * 3, down[1] + lean[1] * 3, 1.0),
+                                                                  (to[0], to[1] - 26, 1.2), to, 14), colour, 1.5)
+
+
+def blue_pill(s, m):
+    """The board under test: a small blue STM32 board with four debug pins sticking out of one end."""
+    s.add(trimesh.creation.box(extents=(53, 22.5, 1.6)), rgb("#1f4fa8"), at(m, (26.5, 0, 3.2)))
+    s.add(trimesh.creation.box(extents=(7, 7, 1.4)), DARK, at(m, (26, 0, 4.7), (0, 0, 45)), shadow=False)
+    s.add(trimesh.creation.box(extents=(7.5, 6, 2.6)), STEEL, at(m, (50, 0, 5.3)), shadow=False)          # its own USB socket
+    for y in (-3, 3):
+        s.add(trimesh.creation.box(extents=(5, 2.4, 3)), rgb("#e0b21c"), at(m, (40, y, 5.5)), shadow=False)
+    s.add(trimesh.creation.box(extents=(3.4, 3.4, 1.6)), STEEL, at(m, (12, 6, 4.8)), shadow=False)
+    return side_pins(s, m, 4, [1, 1, 1, None])
+
+
+def pico(s, m, ring=False):
+    """A Raspberry Pi Pico with no pins fitted. `m` is the middle of its underside; the USB socket is at +x."""
+    part = lambda size, xyz, color, **kw: s.add(trimesh.creation.box(extents=size), color, at(m, xyz), **kw)
+    part((51, 21, 1.0), (0, 0, 0.5), rgb("#1f7a4c"))
+    part((7.6, 5.6, 2.6), (23, 0, 2.3), STEEL)                              # USB socket
+    part((7, 7, 0.9), (-3, 0, 1.45), DARK, shadow=False)                    # the chip
+    part((5, 4, 0.8), (8, 3.5, 1.4), DARK, shadow=False)                    # its memory
+    part((4.4, 3.4, 1.4), (12.5, -5, 1.7), STEEL, shadow=False)             # the button
+    s.add(trimesh.creation.cylinder(radius=1.2, height=0.8, sections=18), WHITE, at(m, (12.5, -5, 2.7)), shadow=False)
+    part((1.6, 0.9, 0.6), (19, -7.5, 1.3), rgb("#35c46a"), shadow=False)    # its light
+    for y in (-9.6, 9.6):
+        for k in range(20):
+            s.add(trimesh.creation.cylinder(radius=0.75, height=0.15, sections=10), rgb("#c9a94a"), at(m, (-24.13 + 2.54 * k, y, 1.08)), shadow=False)
+    if ring:                                                                # where to press
+        outer = Point(0, 0).buffer(5.2, 24).difference(Point(0, 0).buffer(4.0, 24))
+        s.add(extrude(outer, 0.5), rgb("#35c46a"), at(m, (12.5, -5, 3.3)), shadow=False)
+
+
+def window(lines, title, dark=True):
+    im = Image.new("RGB", (944, 608), "#14191b" if dark else "#ffffff")
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 944, 62), fill="#2b3236" if dark else "#e7ebec")
+    d.text((30, 14), title, font=font(28), fill="#c3ccce" if dark else MUTED)
+    for i, (text, colour) in enumerate(lines):
+        d.text((30, 96 + 62 * i), text, font=font(32), fill=colour)
+    return im
+
+
+def probe_screen():
+    grey, green = "#c3ccce", "#62d98b"
+    return window((("$ openocd -f interface/cmsis-dap.cfg", "#ffffff"), ("        -f target/stm32f1x.cfg", "#ffffff"),
+                   ("Info : CMSIS-DAP: SWD supported", grey), ("Info : SWD DPIDR 0x1ba01477", grey),
+                   ("Info : flash size = 64 KiB", grey), ("** Programming Finished **", green), ("** Verified OK **", green)), "Terminal")
+
+
+def login_screen():
+    im = Image.new("RGB", (944, 608), "#eef1f2")
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 944, 62), fill="#e0e5e6")
+    d.rounded_rectangle((150, 14, 800, 50), 18, fill="#ffffff")
+    d.text((176, 18), "example.org / sign in", font=font(24), fill=MUTED)
+    d.rounded_rectangle((212, 110, 732, 560), 22, fill="#ffffff", outline=LINE, width=3)
+    d.text((472, 170), "One more step", font=font(46, True), fill="#14191b", anchor="mm")
+    d.text((472, 236), "Use your security key", font=font(32), fill=MUTED, anchor="mm")
+    d.ellipse((412, 290, 532, 410), outline=OK_GREEN, width=10)
+    d.ellipse((452, 330, 492, 370), fill=OK_GREEN)
+    d.text((472, 470), "Press the button on the key", font=font(30, True), fill="#14191b", anchor="mm")
+    return im
+
+
+def chip_probe(ex):
+    s = Scene()
+    c = {k: rgb(v) for k, v in WIRE.items()}
+    if ex:                                                   # the two things to buy
+        esp32s3(s, place((-52, 4, 8.5), (0, 0, 90)))
+        loose_wires(s, 8, (c["black"], c["yellow"], c["green"], c["orange"], c["blue"]))
+        return s.render(eye=(0, -400, 340), target=(2, 8, 8), fov=16)
+    laptop(s, (62, 100, 0), -8, probe_screen())
+    m = place((-128, -34, 19), (0, 0, 74))
+    esp32s3(s, m, light=rgb("#35c46a"))
+    plug_and_cable(s, m, (28, 6.4, 3.2), (-68, 92, 5))
+    ends = blue_pill(s, place((-44, -104, 0), (0, 0, 6)))
+    jumper_from(s, m, s3_pin(21), -11.43, c["black"], ends[3 - 3], (6, -6))      # GND
+    jumper_from(s, m, s3_pin(3), -11.43, c["yellow"], ends[1], (6, -4))          # the clock
+    jumper_from(s, m, s3_pin(4), -11.43, c["green"], ends[2], (6, -4))           # the data
+    return s.render(eye=(10, -560, 430), target=(0, 62, 44), fov=28)
+
+
+def login_key(ex):
+    s = Scene()
+    if ex:                                                   # the one thing to buy, and the cable from a drawer
+        pico(s, place((34, 0, 0), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(17, 10.5, 6.5)), DARK, place((-40, 42, 3.25), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(4, 6.6, 2.0)), STEEL, place((-40, 52.5, 3.25), (0, 0, 90)), shadow=False)
+        s.add(trimesh.creation.box(extents=(30, 16, 8)), DARK, place((-40, -52, 4), (0, 0, 90)))
+        s.add(trimesh.creation.box(extents=(12, 12, 4.5)), STEEL, place((-40, -73, 4), (0, 0, 90)), shadow=False)
+        s.wire(curve((-40, 33, 2.2), (-40, -10, 2.2), (-74, 10, 2.2), (-70, -16, 2.2)) + curve((-70, -16, 2.2), (-66, -44, 2.2), (-40, -14, 2.2), (-40, -37, 2.2))[1:], DARK, 3.6)
+        return s.render(eye=(0, -400, 340), target=(-10, -8, 6), fov=14.5)
+    laptop(s, (60, 100, 0), -8, login_screen())
+    m = place((-112, -44, 0), (0, 0, 66))
+    pico(s, m, ring=True)
+    plug_and_cable(s, m, (23, 0, 2.6), (-70, 96, 5))
+    return s.render(eye=(10, -560, 430), target=(0, 62, 44), fov=28)
+
+
 SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
@@ -1207,7 +1347,8 @@ SCENES = {"door-hand": door_hand, "power-log": power_log, "call-bell": call_bell
           "plant-water": plant_water, "time-switch": time_switch,
           "blue-bridge": blue_bridge, "room-tell": room_tell,
           "wire-scope": wire_scope, "air-serial": air_serial,
-          "far-chat": far_chat, "glow-strip": glow_strip}
+          "far-chat": far_chat, "glow-strip": glow_strip,
+          "chip-probe": chip_probe, "login-key": login_key}
 
 
 def main():

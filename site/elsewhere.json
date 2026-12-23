@@ -128,7 +128,8 @@
     "what": "A debugger for other boards, made from a second Pico.",
     "need": "Raspberry Pi Pico",
     "url": "https://github.com/raspberrypi/debugprobe",
-    "gap": "No version of ours yet. It needs a board with a USB port of its own, such as a Pico or an ESP32-S3. We have not set up the tools for those boards."
+    "ours": "chip-probe",
+    "oursNote": "On an ESP32-S3 board. SWD only, and slower."
   },
   {
     "name": "XiaoZhi",

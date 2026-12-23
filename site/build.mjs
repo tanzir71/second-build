@@ -193,7 +193,15 @@ const chip = (id, label, n, more = "") => (id !== "all" && (!n || n === projects
 const tagged = (t) => projects.filter((p) => p.tags.includes(t)).length;
 // Projects by other people. They are not ours and not tested by us: the page says so, and every link leaves the site.
 const elsewhere = JSON.parse(read("site/elsewhere.json"));
-const other = (e) => `<li><a href="${esc(e.url)}" rel="noopener"><b>${esc(e.name)}${ic("out", 14)}</b><span class="small muted">${esc(e.what)}</span><span class="small need">${ic("cube", 14)}${esc(e.need)}<span class="by">by ${esc(e.by)}</span></span></a></li>`;
+// A tile for a project by other people. Under it: our own version of the idea, or why there is none.
+const other = (e) => {
+  const mine = e.ours && projects.find((p) => p.slug === e.ours);
+  const below = mine
+    ? `<a class="ours" href="${mine.slug}/"><span class="small"><span class="made">${ic("wrench", 14)}Our own version</span> <b>${esc(mine.name)}</b>${ic("right", 14)}</span><span class="small muted">${esc(e.oursNote || mine.line)}</span></a>`
+    : `<p class="gap small muted"><b>${esc(e.gap.split(". ")[0])}.</b> ${esc(e.gap.split(". ").slice(1).join(". "))}</p>`;      // the first sentence stands out
+  return `<li><a class="them" href="${esc(e.url)}" rel="noopener"><b>${esc(e.name)}${ic("out", 14)}</b><span class="small muted">${esc(e.what)}</span><span class="small need">${ic("cube", 14)}${esc(e.need)}<span class="by">by ${esc(e.by)}</span></span></a>${below}</li>`;
+};
+const ourVersions = new Set(elsewhere.filter((e) => e.ours).map((e) => e.ours)).size;
 
 page("index.html", {
   title: "Second Build: small machines for real problems", up: "",
@@ -212,7 +220,7 @@ ${slides.map(slide).join("\n")}</ul>
 <div class="cards">
 ${inGrid.map((p) => card(p)).join("\n")}
 ${tile}</div><p class="none muted" hidden>No project matches. <button type="button" class="linkish" data-clear>Show all projects</button></p></div></section>
-<section class="band" id="elsewhere"><div class="wrap"><div class="sechead"><div><h2>Good projects by other people</h2><p class="muted small">${elsewhere.length} projects with the same idea: a ready-made board, and the software does the work. They are not ours and we have not built them. Each link goes to the makers' own page.</p></div></div>
+<section class="band" id="elsewhere"><div class="wrap"><div class="sechead"><div><h2>Good projects by other people, and our own versions</h2><p class="muted small">${elsewhere.length} projects with the same idea: a ready-made board, and the software does the work. For ${elsewhere.filter((e) => e.ours).length} of them we wrote a version of our own, ${ourVersions} projects in all. They are in this list of plans, free, with their code and their tests, and they do less than the originals. Each tile says how. We have not built the originals. Each name goes to the makers' own page.</p></div></div>
 <ul class="others">${elsewhere.map(other).join("\n")}</ul></div></section>
 <section class="band ground"><div class="wrap"><h2>How a project gets finished</h2><p class="muted">A design is not finished until someone else has built it. Every project shows its stage.</p>
 <ol class="ladder">${STAGES.map((s, i) => `<li>${bar(i + 1)}<span class="small muted">Stage ${i + 1}</span><b>${s}</b><p class="small muted">${STAGE_TEXT[i]}</p></li>`).join("")}</ol></div></section>

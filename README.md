@@ -38,7 +38,7 @@ The guides are written for places where parts are hard to get, money is short an
 | [Glow Strip](projects/glow-strip) | A strip of colour lights that you set from your phone: colour, brightness, a sleep timer and a wake-up light that grows before your alarm. No app and no cloud. | 3 parts | $12 to $24 | Tested on a computer |
 <!-- /projects -->
 
-The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. That list is `site/elsewhere.json`.
+The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. Under each it shows our own version of the idea, or says why we have none. That list is `site/elsewhere.json`.
 
 ## Read this first
 

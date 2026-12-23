@@ -52,7 +52,7 @@ What we ask of a project:
 
 ## Point to a project by someone else
 
-The home page has a list of good projects that are not ours. To add one, add an entry to `site/elsewhere.json`: its name, who made it, one line on what it does, what to buy, and the address of its own page. Only projects that run on a ready-made board, and none whose main use is to attack other people's devices or networks.
+The home page has a list of good projects that are not ours. To add one, add an entry to `site/elsewhere.json`: its name, who made it, one line on what it does, what to buy, and the address of its own page. Under each tile the site shows our own version of the idea, so also give either `ours` (the folder name of our project) with `oursNote` (one line on how ours differs), or `gap` (one sentence on why we have none). Only projects that run on a ready-made board, and none whose main use is to attack other people's devices or networks.
 
 ## Writing
 

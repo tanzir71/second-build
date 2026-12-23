@@ -4,118 +4,147 @@
     "by": "Secure Mobile Networking Lab",
     "what": "Makes your own tag that Apple's Find My network can find. No tracker to buy.",
     "need": "ESP32 or micro:bit, and a Mac",
-    "url": "https://github.com/seemoo-lab/openhaystack"
+    "url": "https://github.com/seemoo-lab/openhaystack",
+    "ours": "find-tag",
+    "oursNote": "The tag is built. Reading its reports still needs a free program by other people."
   },
   {
     "name": "Macless Haystack",
     "by": "dchristl",
     "what": "The same kind of tag, set up without a Mac.",
     "need": "ESP32 or an nRF5 board",
-    "url": "https://github.com/dchristl/macless-haystack"
+    "url": "https://github.com/dchristl/macless-haystack",
+    "ours": "find-tag",
+    "oursNote": "The tag is built. Reading its reports still needs a free program by other people."
   },
   {
     "name": "PicoKeys",
     "by": "Pol Henarejos",
     "what": "Turns a Raspberry Pi Pico into a security key for logging in to websites.",
     "need": "Raspberry Pi Pico",
-    "url": "https://www.picokeys.com/"
+    "url": "https://www.picokeys.com/",
+    "gap": "No version of ours yet. A login key has to guard a secret, and it needs a board with a USB port of its own. On the boards we use, whoever holds the board can read its memory. We will not call something a security key until that is solved."
   },
   {
     "name": "NerdMiner",
     "by": "BitMaker",
     "what": "A solo Bitcoin miner as a lottery ticket. It will almost surely never win, and it shows how mining works.",
     "need": "ESP32",
-    "url": "https://github.com/BitMaker-hub/NerdMiner_v2"
+    "url": "https://github.com/BitMaker-hub/NerdMiner_v2",
+    "ours": "luck-miner",
+    "oursNote": "The same lottery ticket. The page shows the true odds next to the count."
   },
   {
     "name": "ESP32 NAT Router",
     "by": "martin-ger",
     "what": "A Wi-Fi repeater: it joins your Wi-Fi and makes a second one further out.",
     "need": "ESP32",
-    "url": "https://github.com/martin-ger/esp32_nat_router"
+    "url": "https://github.com/martin-ger/esp32_nat_router",
+    "gap": "No version of ours yet. Everything here is built and checked with version 2 of the ESP32 software, and that has the passing on of network traffic switched off. Version 3 has it switched on. We have not moved to it."
   },
   {
     "name": "ESPHome Bluetooth proxy",
     "by": "ESPHome",
     "what": "Lets Home Assistant reach Bluetooth devices in rooms far from its own radio.",
     "need": "ESP32",
-    "url": "https://esphome.io/components/bluetooth_proxy/"
+    "url": "https://esphome.io/components/bluetooth_proxy/",
+    "ours": "blue-bridge",
+    "oursNote": "It passes on what sensors send. It does not connect to devices."
   },
   {
     "name": "ESPresense",
     "by": "ESPresense",
     "what": "Tells a smart home which room a phone or a watch is in.",
     "need": "One ESP32 per room",
-    "url": "https://espresense.com/"
+    "url": "https://espresense.com/",
+    "ours": "room-tell",
+    "oursNote": "It names the nearest room, with no server. It does not measure distance."
   },
   {
     "name": "OpenMQTTGateway",
     "by": "1technophile",
     "what": "Listens for Bluetooth sensors and passes their readings on to your smart home.",
     "need": "ESP32",
-    "url": "https://docs.openmqttgateway.com/"
+    "url": "https://docs.openmqttgateway.com/",
+    "ours": "blue-bridge",
+    "oursNote": "It reads the open sensor formats, not hundreds of kinds. It needs no home server."
   },
   {
     "name": "Tasmota",
     "by": "Theo Arends and others",
     "what": "Open software for smart plugs and switches, so they work without their maker's cloud.",
     "need": "A plug or switch with an ESP chip",
-    "url": "https://tasmota.github.io/docs/"
+    "url": "https://tasmota.github.io/docs/",
+    "ours": "time-switch",
+    "oursNote": "A relay and a week of times, for low voltage. It does not go inside a bought plug."
   },
   {
     "name": "WLED",
     "by": "Aircoookie and others",
     "what": "Runs strips of coloured lights from your phone, with a long list of effects.",
     "need": "ESP32 and a light strip",
-    "url": "https://kno.wled.ge/"
+    "url": "https://kno.wled.ge/",
+    "ours": "glow-strip",
+    "oursNote": "One colour, three moving looks, a sleep timer and a wake-up light. Far fewer effects."
   },
   {
     "name": "Meshtastic",
     "by": "Meshtastic",
     "what": "Text messages over kilometres with no phone network, passed on from radio to radio.",
     "need": "A ready-made LoRa board",
-    "url": "https://meshtastic.org/"
+    "url": "https://meshtastic.org/",
+    "ours": "far-chat",
+    "oursNote": "On plain ESP32 boards with their Wi-Fi radio. The reach is much shorter."
   },
   {
     "name": "TinyGS",
     "by": "TinyGS",
     "what": "A ground station that hears small satellites, as part of a worldwide network of them.",
     "need": "A ready-made LoRa board",
-    "url": "https://tinygs.com/"
+    "url": "https://tinygs.com/",
+    "gap": "No version of ours. Its worth is the worldwide network of stations, and it needs a LoRa radio board. There is nothing for us to remake."
   },
   {
     "name": "sigrok-pico",
     "by": "pico-coder",
     "what": "A logic analyser and a simple oscilloscope for finding faults in other circuits.",
     "need": "Raspberry Pi Pico",
-    "url": "https://github.com/pico-coder/sigrok-pico"
+    "url": "https://github.com/pico-coder/sigrok-pico",
+    "ours": "wire-scope",
+    "oursNote": "Eight wires, on and off only, shown on a phone. It does not measure voltage."
   },
   {
     "name": "Pico UART bridge",
     "by": "Noltari",
     "what": "A USB to serial adapter with two ports, for talking to other boards.",
     "need": "Raspberry Pi Pico",
-    "url": "https://github.com/Noltari/pico-uart-bridge"
+    "url": "https://github.com/Noltari/pico-uart-bridge",
+    "ours": "air-serial",
+    "oursNote": "One port, over Wi-Fi in place of a USB cable."
   },
   {
     "name": "Debug Probe",
     "by": "Raspberry Pi",
     "what": "A debugger for other boards, made from a second Pico.",
     "need": "Raspberry Pi Pico",
-    "url": "https://github.com/raspberrypi/debugprobe"
+    "url": "https://github.com/raspberrypi/debugprobe",
+    "gap": "No version of ours yet. It needs a board with a USB port of its own, such as a Pico or an ESP32-S3. We have not set up the tools for those boards."
   },
   {
     "name": "XiaoZhi",
     "by": "78",
     "what": "A voice assistant you talk to, on small boards with a microphone and a speaker.",
     "need": "An ESP32-S3 board with sound",
-    "url": "https://github.com/78/xiaozhi-esp32"
+    "url": "https://github.com/78/xiaozhi-esp32",
+    "ours": "ask-box",
+    "oursNote": "For a child's questions. A computer at home answers, so nothing leaves the house."
   },
   {
     "name": "Cheap Yellow Display",
     "by": "Brian Lough and others",
     "what": "A collection of projects for the low-cost ESP32 board that has a touch screen built in.",
     "need": "ESP32 board with a screen",
-    "url": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display"
+    "url": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display",
+    "gap": "No version of ours. It is a collection for one board with a screen, not one project. None of our projects uses a screen so far."
   }
 ]

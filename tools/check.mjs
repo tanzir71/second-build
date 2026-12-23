@@ -20,6 +20,14 @@ const COLOURS = ["red", "black", "yellow", "blue", "green", "orange", "purple", 
   for (const e of others) {
     for (const f of ["name", "by", "what", "need", "url"]) check(typeof e[f] === "string" && e[f].trim().length > 0, `site/elsewhere.json: "${e.name}" has no "${f}"`);
     check(/^https:\/\//.test(e.url || ""), `site/elsewhere.json: "${e.name}" needs an https address`);
+    // under each: our own version of the idea and how it differs, or one sentence on why there is none
+    if (e.ours !== undefined) {
+      check(typeof e.ours === "string" && existsSync(at("projects", e.ours, "project.json")), `site/elsewhere.json: "${e.name}" names "${e.ours}" as our version, and there is no such project`);
+      check(typeof e.oursNote === "string" && e.oursNote.trim().length > 0, `site/elsewhere.json: "${e.name}" has no "oursNote": how our version differs`);
+      check(e.gap === undefined, `site/elsewhere.json: "${e.name}" has both "ours" and "gap"`);
+    } else {
+      check(typeof e.gap === "string" && e.gap.split(". ").length > 1, `site/elsewhere.json: "${e.name}" needs "ours" or "gap": our own version, or two sentences or more on why there is none`);
+    }
   }
   check(new Set(others.map((e) => e.url)).size === others.length, "site/elsewhere.json: one address is there twice");
 }

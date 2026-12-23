@@ -151,11 +151,20 @@ input:checked { background: var(--made) url("data:image/svg+xml,%3Csvg xmlns='ht
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; color: var(--ink); }
 .others { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.others a { display: grid; gap: 4px; height: 100%; align-content: start; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
-.others a:hover { border-color: var(--line-strong); text-decoration: none; }
+.others li { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.others li:hover { border-color: var(--line-strong); }
+.others a { display: grid; gap: 4px; align-content: start; padding: 12px 14px; color: var(--ink); }
+.others a.them { flex: 1; }
+.others a:hover { text-decoration: none; }
 .others a:hover b { text-decoration: underline; text-decoration-thickness: 1px; }
-.others b { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.others b svg { color: var(--muted); flex: none; }
+.others .them > b { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.others .them > b svg { color: var(--muted); flex: none; }
+.others .ours { background: var(--made-soft); border-top: 1px solid var(--made-line); padding: 10px 14px; }
+.others .ours > span:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.others .ours .made { display: inline-flex; align-items: center; gap: 5px; color: var(--made-strong); font-weight: 600; }
+.others .ours svg:last-child { margin-left: auto; color: var(--made-strong); }
+.others .gap { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--ground); }
+.others .gap b { color: var(--ink); }
 .others .need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-weight: 600; }
 .others .need svg { color: var(--made); flex: none; }
 .others .by { margin-left: auto; font-weight: 400; color: var(--muted); }

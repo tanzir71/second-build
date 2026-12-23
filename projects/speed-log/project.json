@@ -1,0 +1,373 @@
+{
+  "slug": "speed-log",
+  "order": 33,
+  "name": "Speed Log",
+  "line": "Measures your internet speed every half hour, day and night, and shows the hours when it is slow.",
+  "version": "0.1",
+  "topics": [
+    "Internet",
+    "ESP32",
+    "Web page",
+    "Home network"
+  ],
+  "noSolder": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "Half an hour",
+    "skill": "No soldering and no wires. You put a program on a board",
+    "power": "Any phone charger",
+    "internet": "Home Wi-Fi. That is what it measures"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "A small ESP32 board on a short USB cable that runs to a white phone charger. Behind it a home router. A phone shows a page that says 4.1 Mbit/s in red, with a bar for each hour of the day. The bars for four hours in the evening are short and red.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "\"The internet is slow in the evening\" is easy to say and hard to show. The provider asks you to run a speed test, you run one at noon, and it is fine.",
+    "One test says nothing about a day. A row of tests does: every half hour, also at night, also when nobody is at home. After a few days you see which hours are slow, and by how much.",
+    "Programs for this exist, but they need a computer that is always on. This is one small board in a charger. Net Log, its sister, writes down when the internet is gone. Speed Log writes down when it is there but slow."
+  ],
+  "does": [
+    "Downloads up to one megabyte of a test file every 30 minutes, on four connections at once, and writes down how fast it came.",
+    "Keeps the last 336 tests. That is one week. They are still there after a power cut.",
+    "Knows what is usual for your line: the middle speed of the last week. A test below half of that is called slow.",
+    "Shows every test of the last 24 hours, and the middle speed for each hour of the day over the last week. Slow ones are red.",
+    "Lists the slow tests and the failed ones, with the reason: no Wi-Fi, no answer, or it stopped in the middle.",
+    "Its page opens on any phone or computer on your Wi-Fi. No app and no account.",
+    "Saves every test as a file that a spreadsheet can open. Send that to your provider.",
+    "Tells you when a number is the board's own limit and not your line."
+  ],
+  "limits": [
+    "It cannot measure a fast line in full. The maker of the chip gives 20 Mbit/s for downloads over the air, and this program will often reach less. If you pay for 50, it cannot show you 50. It can show you that the evening is much slower than the morning.",
+    "The further away the test server is, the lower the board's limit. The page shows the limit and says \"or more\" when a test comes close to it.",
+    "It measures the download only, not the upload.",
+    "It measures over Wi-Fi. A bad Wi-Fi spot looks like a slow line. Put the board close to the router.",
+    "It uses data: up to 48 MB a day, about 1.5 GB a month. If you pay for each gigabyte, test less often.",
+    "If somebody at home is watching a film during a test, the test gets what is left. One slow test means little. The same hour slow on five days means something.",
+    "The page does not answer while a test runs, for up to ten seconds.",
+    "The test file comes from Cloudflare, a company we have nothing to do with. If they change it, you set another address in config.h.",
+    "Anyone on your Wi-Fi can read the list. Nobody can change it from the page.",
+    "The page is in English only so far.",
+    "Nobody has run it on a real board yet."
+  ],
+  "safety": [
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name.",
+    "The test server sees the internet address of your home, like every website you open. The board sends it nothing else."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone to open the page"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "Open firmware/speed_log/speed_log.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\". The small light on the board blinks slowly.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\" and gives the address of its page. The small light stops blinking.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Run the first test",
+      "minutes": 3,
+      "do": [
+        "In the Serial Monitor type: test",
+        "Wait up to ten seconds. The light on the board is on while it tests."
+      ],
+      "check": "It says \"Test:\" and a speed in Mbit/s, and how fast the server answered.",
+      "wrong": "It says \"Test failed: the test server did not answer\": open any website on your phone, on the same Wi-Fi. If that works, your network blocks the test server. Set another one in config.h. The guide says how."
+    },
+    {
+      "title": "Open its page",
+      "minutes": 2,
+      "image": "hero",
+      "do": [
+        "On a phone on the same Wi-Fi, open the address that status shows. On many phones http://speedlog.local works too."
+      ],
+      "check": "The page shows the speed of the test you just ran.",
+      "wrong": "The page does not open: the phone is on mobile data or on a guest Wi-Fi. Join the same Wi-Fi as the board."
+    },
+    {
+      "title": "Put it where it stays",
+      "minutes": 5,
+      "do": [
+        "Plug the board into a charger in the same room as the router. Put it in a small plastic box, so its pins touch nothing.",
+        "Leave it for a day. After four hours it knows what is usual. After a day the picture \"By hour of the day\" is full, and after a week you can trust it.",
+        "Press \"Save every test as a file\" before you call your provider."
+      ],
+      "check": "After a day the page shows 48 tests in the last 24 hours.",
+      "wrong": "There are far fewer than 48: the board loses the Wi-Fi or its power. The list of failed tests says which times. Move it closer to the router."
+    }
+  ],
+  "problems": [
+    {
+      "see": "The speed is much lower than on your phone",
+      "fix": "That is expected on a fast line. The board has a small radio and little memory. Compare the board with itself: the evening with the morning."
+    },
+    {
+      "see": "It says \"or more\" behind the speed",
+      "fix": "The test came close to what the board can measure to that server. Your line is that fast, or faster. In config.h, CONNECTIONS 6 moves the limit up a little."
+    },
+    {
+      "see": "Every test is slow, day and night",
+      "fix": "The board is too far from the router. Move it to the same room for a day and compare."
+    },
+    {
+      "see": "It never says \"slow\", although the internet feels slow",
+      "fix": "Slow means below half of the usual. If your line is slow all week, that is the usual. Or the slow part is still faster than the board can measure."
+    },
+    {
+      "see": "Tests fail with \"The test server sent no file\"",
+      "fix": "Something answers in the server's place, often a login page of the Wi-Fi, or the address in config.h is a wrong one. The address has to work with http, without the s."
+    },
+    {
+      "see": "Tests fail with \"It stopped in the middle\"",
+      "fix": "The line went dead during the test, or it was too slow to measure anything. If it happens at the same hour every day, write it down for your provider."
+    },
+    {
+      "see": "It uses too much data",
+      "fix": "In config.h set TEST_EVERY_MINUTES to 60, or TEST_BYTES to 500000. Either one halves it."
+    },
+    {
+      "see": "The light blinks and never stops",
+      "fix": "The board has no Wi-Fi name yet, or it has never joined. Send status over USB to see which."
+    },
+    {
+      "see": "The times are off by hours",
+      "fix": "The page shows your phone's own time zone. Check the phone's clock."
+    },
+    {
+      "see": "speedlog.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "A test may be running: wait ten seconds. If it stays, the phone and the board are not on the same Wi-Fi, or the board has no power."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The rules: how speed is measured, and what is called slow",
+      "how": "312 checks on a computer. A pretend network delivers files at known speeds, from 64 kbit/s to 40 Mbit/s, and 600 lines picked at random. The measured speed was within 2 % of the true one, give or take one look of the board. Also: a line that dies in the middle, a wrong answer from the server, a full list, a power cut, and the clock running over. Five rules were broken on purpose, and the checks noticed each time",
+      "state": "pass"
+    },
+    {
+      "what": "The same test against the real server, from a computer",
+      "how": "test/try_speed.cpp sends the board's request and reads the answer with the board's rules. On 23 December 2026 it measured 22 to 25 Mbit/s with four connections",
+      "state": "pass"
+    },
+    {
+      "what": "The limit that the page shows",
+      "how": "From a computer that takes in as little at a time as the board does, to a server 180 ms away: 0.23, 0.92 and 1.35 Mbit/s with one, four and six connections. The rule says 0.25, 1.0 and 1.5. On a computer only. A real board also has its radio to slow it down",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: a normal test, a slow one, one at the limit, two kinds of failed ones, the first day, no tests at all, no clock, a board that does not answer, the saved file, and no sideways scrolling",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board: how fast it can measure at the most",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "A week next to a real router, compared with a computer on a cable",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Cloudflare, the speed test module",
+      "url": "https://github.com/cloudflare/speedtest",
+      "used": "The address of the test file. Cloudflare's own speed test page uses the same one"
+    },
+    {
+      "title": "Espressif, ESP32 Wi-Fi throughput",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-guides/wifi.html",
+      "used": "What the maker of the chip measured: 20 Mbit/s for a download over the air"
+    },
+    {
+      "title": "RFC 7323, TCP Extensions for High Performance",
+      "url": "https://www.rfc-editor.org/rfc/rfc7323",
+      "used": "Why a small intake and a far server make a slow connection"
+    },
+    {
+      "title": "Alex Justesen, Speedtest Tracker",
+      "url": "https://github.com/alexjustesen/speedtest-tracker",
+      "used": "The best known program that does this on a computer. We took the idea, not the code"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "How a test works",
+      "text": [
+        "The board opens four connections to the test server and asks for 250,000 bytes on each. The time starts when the last of the four begins to deliver, and stops when the first is done. So it only counts the time in which all four are busy.",
+        "A test never takes more than ten seconds. On a slow line it stops with less than a megabyte. If nothing comes for four seconds, the test counts as failed.",
+        "The speed is in Mbit/s, millions of bits a second. That is the number in your contract. Eight bits are one byte, so 8 Mbit/s is one megabyte a second.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "What the board cannot measure",
+      "text": [
+        "The board takes in 5,760 bytes on one connection. Then the server has to wait until the board says it got them. That trip there and back takes time, and in that time nothing comes.",
+        "So the most it can measure is: connections, times 5,760 bytes, divided by the time of one trip. With four connections and a server 10 milliseconds away that is 18 Mbit/s. With a server 60 milliseconds away it is 3.",
+        "The board measures the trip in every test. When a test comes within a fifth of that limit, the page says \"or more\"."
+      ]
+    },
+    {
+      "title": "Another test server",
+      "text": [
+        "In config.h, TEST_HOST is the name of the server and TEST_PATH is the file on it. If the path ends with an equals sign, the board adds the number of bytes it wants. If not, it asks for the first part of the file.",
+        "The file has to be larger than TEST_BYTES and has to come over http. Pick a server near you, and one that offers its files for tests. Some providers have one: ask yours."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick speed-log. It shows a made-up week with a few slow hours every day."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/speed_log/speed_log.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/speed_log/config.h",
+      "what": "How often it tests, how much it downloads, and from where"
+    },
+    {
+      "path": "firmware/speed_log/speed_logic.h",
+      "what": "The rules: how the speed is measured, and what is slow"
+    },
+    {
+      "path": "firmware/speed_log/page.h",
+      "what": "The page, packed for the board"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page itself"
+    },
+    {
+      "path": "test/test_speed.cpp",
+      "what": "312 checks of the rules"
+    },
+    {
+      "path": "test/try_speed.cpp",
+      "what": "The same test from a computer, against the real server"
+    },
+    {
+      "path": "test/make_state.cpp",
+      "what": "Makes the made-up week for the pretend board"
+    }
+  ]
+}

@@ -503,6 +503,23 @@ def net_log(ex):
     return s.render(eye=(40, -450, 350), target=(12, 34, 12), fov=27)
 
 
+def speed_page():
+    hours = (0.95, 0.98, 1, 0.97, 0.96, 0.99, 0.94, 0.97, 0.93, 0.95, 0.9, 0.92, 0.95, 0.94, 0.96, 0.93, 0.9, 0.88, 0.8, 0.34, 0.27, 0.3, 0.38, 0.86)
+    return phone_page("Speed Log", ["4.1 Mbit/s"], BAD_RED,
+                      ("bars", "By hour of the day", hours, [BAD_RED if h < 0.5 else OK_GREEN for h in hours]),
+                      ("rows", "Slow and failed tests", [("Wed 21:40", "4.1 Mbit/s"), ("Wed 21:10", "3.7 Mbit/s"), ("Tue 22:10", "4.6 Mbit/s")]))
+
+
+def speed_log(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, light="#4f9dff")
+    router(s, (104, 150, 0), -10)
+    phone(s, (62, -22), -14, speed_page())
+    return s.render(eye=(40, -450, 350), target=(12, 34, 12), fov=27)
+
+
 def site_watch(ex):
     if ex:
         return three_things()
@@ -1603,7 +1620,7 @@ def meter_eye(ex):
     return s.render(eye=(26, -590, 450), target=(10, 34, 46), fov=28)
 
 
-SCENES = {"ad-stop": ad_stop, "meter-eye": meter_eye, "mute-key": mute_key, "shot-key": shot_key, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
+SCENES = {"ad-stop": ad_stop, "meter-eye": meter_eye, "mute-key": mute_key, "shot-key": shot_key, "speed-log": speed_log, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,

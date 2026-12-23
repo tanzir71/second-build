@@ -45,6 +45,15 @@
     "oursNote": "On one ESP32 board. One big list, your own list and a pause button. No charts and no DNS over TCP."
   },
   {
+    "name": "Speedtest Tracker",
+    "by": "Alex Justesen",
+    "what": "Runs a speed test on a timer and keeps the results, with charts and messages when the line is slow. It measures fast lines in full.",
+    "need": "A computer that is always on",
+    "url": "https://github.com/alexjustesen/speedtest-tracker",
+    "ours": "speed-log",
+    "oursNote": "One small board in a charger, no computer. It shows which hours are slow. It cannot measure a fast line in full."
+  },
+  {
     "name": "ESP32 NAT Router",
     "by": "martin-ger",
     "what": "A Wi-Fi repeater: it joins your Wi-Fi and makes a second one further out.",

@@ -7,7 +7,7 @@ The guides are written for places where parts are hard to get, money is short an
 **The site: [tanzir71.github.io/second-build](https://tanzir71.github.io/second-build/)**
 
 <!-- projects -->
-27 projects. None of them needs a soldering iron.
+28 projects. None of them needs a soldering iron.
 
 | Project | What it does | You need | Parts, estimate | Build status |
 | --- | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ The guides are written for places where parts are hard to get, money is short an
 | [Glow Strip](projects/glow-strip) | A strip of colour lights that you set from your phone: colour, brightness, a sleep timer and a wake-up light that grows before your alarm. No app and no cloud. | 3 parts | $12 to $24 | Tested on a computer |
 | [Chip Probe](projects/chip-probe) | Puts programs on other chips from your computer, and lets you stop them and look inside. For chips with an SWD port, such as STM32 boards and the Pico. | 2 parts | $8 to $13 | Tested on a computer |
 | [Login Key](projects/login-key) | A second step for logging in to websites, from a Raspberry Pi Pico alone. You press its button after your password. It stops someone far away, not someone who holds the board. | 1 board | $4 to $7 | Tested on a computer |
+| [Ad Stop](projects/ad-stop) | Stops ads and trackers on every phone, TV and computer in your home. One small board answers their name look-ups. | 1 board | $4 to $7 | Tested on a computer |
 <!-- /projects -->
 
 The site also lists good projects by other people that work the same way, such as OpenHaystack and PicoKeys. Under each it shows our own version of the idea, or says why we have none. That list is `site/elsewhere.json`.

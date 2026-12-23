@@ -1,0 +1,493 @@
+{
+  "slug": "ad-stop",
+  "order": 29,
+  "name": "Ad Stop",
+  "line": "Stops ads and trackers on every phone, TV and computer in your home. One small board answers their name look-ups.",
+  "version": "0.1",
+  "topics": [
+    "Ad blocker",
+    "ESP32",
+    "Web page",
+    "Home network",
+    "DNS"
+  ],
+  "noSolder": true,
+  "caption": "Drawn by a program, not a photo.",
+  "facts": {
+    "time": "One hour",
+    "skill": "No soldering and no wires. You put a program on a board and change one setting in your router",
+    "power": "Any phone charger, always on",
+    "internet": "Needed, over home Wi-Fi"
+  },
+  "costNote": "for the board. The cable and the charger are in a drawer.",
+  "alt": {
+    "hero": "A small ESP32 board on a short USB cable that runs to a white phone charger. Behind it stands a Wi-Fi router. A phone shows a page that says: Stopping ads, with a bar for each of the last hours and a list of stopped names with an Allow button next to each.",
+    "exploded": "The three things you need, side by side: a phone charger, a short USB cable and an ESP32 board."
+  },
+  "why": [
+    "Ads and trackers are not only in a browser. They are in phone apps, on a smart TV and in games, where you cannot add a blocker.",
+    "Before a device opens anything, it asks: what is the number of this name? Whoever answers that question can say \"nowhere\" for the names of advertising services. This is how Pi-hole works. Pi-hole needs a Raspberry Pi, a memory card and some Linux.",
+    "Ad Stop does the same on one ESP32 board for Tk 480. It is smaller than Pi-hole and can do less. It does the one thing that matters: it answers names, and it stops the ones on a list."
+  ],
+  "does": [
+    "Answers the name look-ups (DNS) of every device that you point at it. You can point one phone at it, or the whole home through the router.",
+    "Stops names on three lists. A short list of 137 well-known advertising and tracking services is inside the program. A big public list of about 92,000 names is fetched by the board. Your own list is typed on the page.",
+    "Fetches the big list again every week. The old one works until the new one is complete, so a power cut in the middle does no harm.",
+    "A name that you allow always passes, whatever the lists say.",
+    "Pauses for 5 or 30 minutes from the page, for the moment a site does not work.",
+    "Shows how many questions it got and how many it stopped, for each of the last 24 hours.",
+    "\"Try a name\" says what happens to a name, and which list is the reason.",
+    "Shows the last 30 stopped and the last 30 passed names, with a button next to each to allow it or to stop it. This needs the key, and you can switch it off.",
+    "Passes every other question to a DNS service and hands the answer back. It has two services and moves to the second when the first loses three questions in a row.",
+    "Tells Firefox and iPhones to keep using it. They ask for three special names to find out whether they may go round the DNS server of a home.",
+    "Changes need a six-digit key that the board shows only over USB."
+  ],
+  "limits": [
+    "Ads inside YouTube, Facebook and Instagram stay. They come from the same names as the videos and the posts, so a name list cannot tell them apart.",
+    "An app or a device that brings its own encrypted DNS goes round it. Examples: a browser with \"secure DNS\" set to a company, Android with a name typed under \"Private DNS\", and some smart TVs.",
+    "When the board is off, the devices that use it cannot look up any name. It looks as if the internet is down. Step 6 says how to go back.",
+    "It answers over IPv4 only. If your provider gives your home IPv6, your router may hand out a second DNS server of its own, and devices may use that one.",
+    "The DNS service you choose sees which names your home asks for, as your provider does now. The questions are not encrypted on the way.",
+    "It keeps no answers. Every question goes out to the service, so a look-up takes as long as the service takes, plus the hop over your Wi-Fi.",
+    "It has no DNS over TCP. An answer longer than 1232 bytes arrives cut off. For a home that is rare.",
+    "It holds 48 questions at a time while it waits for answers. When more come in at once, the oldest is dropped, and the device asks again.",
+    "The big list has room for 134,400 names. From a longer list the rest is left out, and the page says how many.",
+    "On the big list a name counts only exactly as it is written. On the short list and on your own lists, a name covers every name under it.",
+    "When it fetches the list, it does not check who it is talking to. Someone who sits between the board and the internet could hand it a false list. That can stop real sites or let ads through. It cannot send you to a false site, because a stopped name always gets the answer \"nowhere\".",
+    "It believes an answer that comes from the address of the DNS service, to its own port, with the right number out of 65,536. It does not check DNSSEC. Most home routers do the same.",
+    "For a few seconds at the start of a list download, names wait. That is once a week.",
+    "The counts and the last names are in memory. They are gone when the board starts again. The lists and the settings are kept.",
+    "It is not a filter for children and not a shield against harmful sites. It stops the names on the list and nothing else.",
+    "The page is in English only so far.",
+    "Nobody has run it on a real board yet."
+  ],
+  "safety": [
+    "Use a charger and a cable in good condition. The board runs on 5 volts and is safe to touch.",
+    "The board has bare metal pins. Keep it off metal and away from water. A small plastic box with a hole for the cable is enough.",
+    "Your Wi-Fi password is kept inside the board, and it is not hidden there. Before you give the board away, send wifi over USB and type an empty name.",
+    "The key is six digits and the page is not encrypted. It stops family and guests from changing the list by mistake. It is not a lock against someone who attacks your Wi-Fi.",
+    "Every device that uses it depends on it. Try it with one phone for a few days before you put it in the router.",
+    "Tell the people you live with. With the key, the page shows the last names that the home looked up. It does not show which device asked. If they do not want that, untick \"Keep the last names\".",
+    "Use it on your own network only."
+  ],
+  "partGroups": [
+    {
+      "id": "core",
+      "name": "To buy",
+      "counts": true
+    },
+    {
+      "id": "home",
+      "name": "From a drawer",
+      "counts": false,
+      "note": "You have these already."
+    }
+  ],
+  "parts": [
+    {
+      "id": "board",
+      "group": "core",
+      "name": "ESP32 DevKit board, 30 pins",
+      "qty": "1",
+      "usd": [
+        4,
+        7
+      ],
+      "find": "The cheapest ESP32 board with a USB socket. Pins fitted or not: this project uses none of them.",
+      "instead": [
+        "any other board with the plain ESP32 chip, such as the 38 pin one."
+      ]
+    },
+    {
+      "id": "cable",
+      "group": "home",
+      "name": "USB cable that fits the board",
+      "qty": "1",
+      "usd": [
+        0,
+        2
+      ],
+      "find": "Most of these boards take micro USB. It has to carry data for the first step. Many cables only charge.",
+      "instead": []
+    },
+    {
+      "id": "charger",
+      "group": "home",
+      "name": "Phone charger, 5 V",
+      "qty": "1",
+      "usd": [
+        0,
+        3
+      ],
+      "find": "Any old one. The board takes very little.",
+      "instead": [
+        "a USB socket on a power strip or on your router."
+      ]
+    }
+  ],
+  "tools": [
+    "A computer with the Arduino IDE, once, to put the program on the board",
+    "A phone to open the page"
+  ],
+  "wiring": [],
+  "steps": [
+    {
+      "title": "Put the program on the board",
+      "minutes": 15,
+      "image": "exploded",
+      "do": [
+        "Install the Arduino IDE and add \"esp32 by Espressif\" in Boards Manager. No other library is needed.",
+        "In the Tools menu, leave Partition Scheme at \"Default 4MB with spiffs\". The big list is kept in the part called spiffs.",
+        "Open firmware/ad_stop/ad_stop.ino, pick \"ESP32 Dev Module\" and press Upload.",
+        "Open the Serial Monitor at 115200, with line ending \"New Line\". Type: status"
+      ],
+      "check": "It answers \"Wi-Fi: not set\", shows \"key for changes\" with six digits, and says \"short list: 137 names. big list: 0 names\". Write the key down. The small light blinks.",
+      "wrong": "Upload fails: hold the BOOT button on the board while it says Connecting. Try another USB cable: many only charge."
+    },
+    {
+      "title": "Give it your home Wi-Fi",
+      "minutes": 5,
+      "do": [
+        "In the Serial Monitor type: wifi",
+        "Type the name of your Wi-Fi, then its password. The board starts again.",
+        "Type: status"
+      ],
+      "check": "It says \"Wi-Fi: joined\", gives the address of its page, and says \"The DNS server for your devices\" with the same address. Write that address down.",
+      "wrong": "It says \"NOT joined\": check the name and the password. Capital letters matter. The board uses 2.4 GHz Wi-Fi only, not 5 GHz."
+    },
+    {
+      "title": "Wait for the big list",
+      "minutes": 5,
+      "image": "hero",
+      "do": [
+        "The board fetches the list by itself, 20 seconds after it has joined. It takes a minute or two.",
+        "On a phone on the same Wi-Fi, open the address that status shows.",
+        "Look under \"The lists\"."
+      ],
+      "check": "It says \"Big list:\" with about 92,000 names, and \"Short list in the program: 137 names\". The small light on the board is off.",
+      "wrong": "It says \"No answer from the address of the list\": the board had no internet at that moment. Type the key at the bottom of the page and press \"Fetch it now\". If that fails each time, your provider may close that address. Put the address of another list in the box."
+    },
+    {
+      "title": "Try it with one device",
+      "minutes": 10,
+      "do": [
+        "Pick one device and give it the board's address as its only DNS server.",
+        "iPhone: Settings, Wi-Fi, the (i) next to your network, Configure DNS, Manual. Remove the servers that are there and add the board's address.",
+        "Windows: Settings, Network and internet, Wi-Fi, your network, DNS server assignment, Edit, Manual, IPv4. Type the board's address as the preferred DNS.",
+        "Android asks for every number of the network when you do this. It is easier to try with another device, or to go on to step 6.",
+        "Open a news site on that device. Then look at the board's page.",
+        "Under \"Try a name\" type doubleclick.net and press \"What happens to it?\"."
+      ],
+      "check": "The page counts questions, and some of them are stopped. For doubleclick.net it says \"Stopped: it is on the short list in the program.\" The news site still opens, with fewer ads.",
+      "wrong": "Nothing opens on the device: the address is typed wrong, or the device is on another Wi-Fi than the board. Set its DNS back to Automatic and start again. The count stays at zero: the device still uses another DNS server. Switch its Wi-Fi off and on."
+    },
+    {
+      "title": "Give the board a fixed address",
+      "minutes": 10,
+      "do": [
+        "Open the page of your router. Its address and password are often on a sticker under it.",
+        "Look for the list of connected devices and for \"address reservation\" or \"static lease\", often under LAN or DHCP.",
+        "Bind the device called adstop to the address it has now, and save."
+      ],
+      "check": "Switch the router off and on. When the board is back, status shows the same address as before.",
+      "wrong": "Your router has no such setting: the board mostly gets the same address again anyway. When it does not, the top of the board's page says that its address has changed."
+    },
+    {
+      "title": "Give it the whole home",
+      "minutes": 10,
+      "do": [
+        "Use it on one device for a few days first.",
+        "In the router, in the DHCP settings, find \"DNS server\". Put the board's address as the first one and save.",
+        "Leave the second one empty. With a second server the home keeps working when the board is off, but devices use the second one whenever they like, and ads come back. That choice is yours.",
+        "Switch the Wi-Fi off and on, on each device. They learn the new DNS server when they join.",
+        "To go back at any time: take the address out of the router again."
+      ],
+      "check": "The count on the page rises faster, and names from other devices show up under \"The last names\".",
+      "wrong": "The router has no DNS server in its DHCP settings: some routers from providers have none. Set it on each device as in step 4. A DNS setting under Internet or WAN often works too: then the router asks the board for everybody."
+    },
+    {
+      "title": "When a site does not work",
+      "minutes": 5,
+      "do": [
+        "Press \"Pause 5 minutes\" and try the site again. A device may remember a stopped name for one more minute.",
+        "If it works now, press \"Show them\" under \"The last names\" and look at the stopped ones.",
+        "Press Allow next to the name that belongs to the site. Then press \"Stop ads again\".",
+        "Save the page to your phone's home screen."
+      ],
+      "check": "The site works with the board stopping ads again, and the name is under \"You always allow\"."
+    }
+  ],
+  "problems": [
+    {
+      "see": "No site opens on any device",
+      "fix": "The board is off, or it has a new address. Give it power and look at status over USB. To go back at once, take the board's address out of the router's DNS setting, and switch the Wi-Fi off and on, on your device."
+    },
+    {
+      "see": "The page says that the board's address was different before",
+      "fix": "The router gave the board a new address, and your devices still ask the old one. Put the new address in the router, and bind the board to it as in step 5."
+    },
+    {
+      "see": "Ads still show in YouTube or Facebook",
+      "fix": "Those ads come from the same names as the videos and the posts. A name list cannot stop them."
+    },
+    {
+      "see": "Ads still show in a browser",
+      "fix": "Look in the browser's settings for \"secure DNS\" or \"DNS over HTTPS\" and switch it off, or set it to \"use your current provider\". On Android look at \"Private DNS\": Automatic is good, a typed name goes round the board."
+    },
+    {
+      "see": "The count stays at zero",
+      "fix": "No device asks the board. A device learns its DNS server when it joins the Wi-Fi: switch its Wi-Fi off and on."
+    },
+    {
+      "see": "A site or an app does not work",
+      "fix": "See step 7. Shops, banks and links in emails sometimes go through a name that is on the list. Allow that one name."
+    },
+    {
+      "see": "It says \"No big list yet\"",
+      "fix": "The download failed, and the red line says why. The short list works meanwhile. The board tries again every half hour. \"Fetch it now\" tries at once."
+    },
+    {
+      "see": "It says that an address gave only a few names, and that it is not a list",
+      "fix": "The address opens a web page about the list, not the list. Use the address of the raw text file."
+    },
+    {
+      "see": "It says that names of the list did not fit",
+      "fix": "The list is longer than 134,400 names. The first ones are in use. Pick a shorter list."
+    },
+    {
+      "see": "It says \"No room for the big list\"",
+      "fix": "The program was put on the board with another Partition Scheme. Set it to \"Default 4MB with spiffs\" in the Tools menu and upload again."
+    },
+    {
+      "see": "The small light stays on",
+      "fix": "On means that the big list is not at work: it is paused, not there yet, or a new one is coming in. Blinking means no Wi-Fi. Off means all is well."
+    },
+    {
+      "see": "Names are slow for a moment",
+      "fix": "The board is starting to fetch a list. That takes a few seconds, once a week."
+    },
+    {
+      "see": "The numbers are back at zero",
+      "fix": "The board has started again, after a power cut. The counts are in memory. The lists are kept."
+    },
+    {
+      "see": "It says \"Wrong key\"",
+      "fix": "The key is the six digits that status shows over USB. It is made once, on the first start, and does not change."
+    },
+    {
+      "see": "adstop.local does not open",
+      "fix": "Not every phone finds names that end in .local. Use the number that status shows."
+    },
+    {
+      "see": "The page says \"No answer from the board\"",
+      "fix": "The phone and the board are not on the same Wi-Fi, or the board has no power. Many routers have a guest Wi-Fi that keeps devices apart: use the main one for both."
+    }
+  ],
+  "tests": [
+    {
+      "what": "The rules",
+      "how": "547 checks on a computer: reading a question, the answer for a stopped name, the three lists and their order, the public list formats, the store in flash with 92,000 names and a power cut at every point, the waiting questions, the change of service, and a list that comes in pieces",
+      "state": "pass"
+    },
+    {
+      "what": "The same rules with real network packets",
+      "how": "A program for the computer runs the same rules file on a real port. A test plays the two DNS services and asks 226 checks: stopped and passed names, a silent service, answers from the wrong address, and 300 packets of rubbish",
+      "state": "pass"
+    },
+    {
+      "what": "With the real public list",
+      "how": "On 23 December 2026 the list had 91,974 names, counted in two ways. 400 names picked from it were stopped. Eight well-known sites passed. Windows' own look-up tool read the answers the same way. 237 checks",
+      "state": "pass"
+    },
+    {
+      "what": "The firmware compiles",
+      "how": "For ESP32 Dev Module, with version 2.0.17 of the esp32 core. It fills 77 in 100 of the room for a program",
+      "state": "pass"
+    },
+    {
+      "what": "The page, against a pretend board",
+      "how": "In a browser at phone width, with made-up answers from tools/mock.mjs: a day of counts with its bars, the lists, the last names with their buttons, and no sideways scrolling",
+      "state": "pass"
+    },
+    {
+      "what": "On a real board, with one phone",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "Fetching the list on a real board",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "A week as the DNS server of a home",
+      "how": "",
+      "state": "open"
+    },
+    {
+      "what": "With version 3 of the esp32 core",
+      "how": "",
+      "state": "open"
+    }
+  ],
+  "log": [
+    {
+      "version": "0.1",
+      "date": "2026-12-23",
+      "text": "First version: the program for the board, its page, the rules with their checks, and the guide. Nobody has run it on a real board yet."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Pi-hole",
+      "url": "https://pi-hole.net/",
+      "used": "The idea: stop ads for a whole home by answering its name look-ups"
+    },
+    {
+      "title": "Pi-hole, the program",
+      "url": "https://github.com/pi-hole/pi-hole",
+      "used": "What a stopped answer looks like: 0.0.0.0"
+    },
+    {
+      "title": "Steven Black, unified hosts file",
+      "url": "https://github.com/StevenBlack/hosts",
+      "used": "The big list the board fetches. MIT licence"
+    },
+    {
+      "title": "RFC 1035, Domain names",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035",
+      "used": "How a DNS question and its answer are laid out"
+    },
+    {
+      "title": "DNS Flag Day 2020",
+      "url": "https://www.dnsflagday.net/2020/",
+      "used": "Why answers are kept to 1232 bytes"
+    },
+    {
+      "title": "Mozilla, the canary domain",
+      "url": "https://support.mozilla.org/en-US/kb/canary-domain-use-application-dnsnet",
+      "used": "The name Firefox asks for before it goes round a home's DNS server"
+    },
+    {
+      "title": "Apple, prepare your network for iCloud Private Relay",
+      "url": "https://developer.apple.com/support/prepare-your-network-for-icloud-private-relay/",
+      "used": "The two names an iPhone asks for"
+    },
+    {
+      "title": "Espressif, SPI flash API",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/storage/spi_flash.html",
+      "used": "Writing the big list into its part of the flash"
+    },
+    {
+      "title": "Cloudflare, 1.1.1.1",
+      "url": "https://developers.cloudflare.com/1.1.1.1/",
+      "used": "The first DNS service in config.h"
+    },
+    {
+      "title": "Quad9",
+      "url": "https://quad9.net/",
+      "used": "The second DNS service in config.h"
+    },
+    {
+      "title": "Arduino core for the ESP32, Preferences",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/preferences.html",
+      "used": "Saving values that are still there after a power cut"
+    },
+    {
+      "title": "Arduino core for the ESP32, Wi-Fi",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "used": "Joining a Wi-Fi, and making one"
+    }
+  ],
+  "prices": [
+    {
+      "item": "ESP32 DevKit, 30 pins",
+      "price": "Tk 480",
+      "shop": "RoboticsBD, Bangladesh",
+      "url": "https://store.roboticsbd.com/development-boards/948-esp32-esp-32s-30p-nodemcu-development-board-wireless-wifi-robotics-bangladesh.html"
+    }
+  ],
+  "notes": [
+    {
+      "title": "How it decides",
+      "text": [
+        "Three special names come first. Browsers and iPhones ask for them, and the answer \"no such name\" tells them to keep using this DNS server. You can switch this off in config.h.",
+        "While it is paused, every other name passes.",
+        "Then your list of allowed names. A name on it passes, and so does every name under it.",
+        "Then your own list of stopped names, then the short list in the program, then the big list.",
+        "A name on no list goes to the DNS service.",
+        "A stopped name gets \"0.0.0.0\" for an address question, and \"nothing of that kind\" for every other question. The device may remember that for 60 seconds."
+      ]
+    },
+    {
+      "title": "Where the big list lives",
+      "text": [
+        "The board does not keep the names. For each name it keeps a mark of 32 bits in a table in its flash. Where the mark sits comes from the name too. 92,000 names take 360 KB this way, and a look-up reads two or three marks.",
+        "Two names can get the same mark in the same place. Then a name that is not on the list is stopped. In the test, a million other names were tried against the full list and none was taken for a listed one.",
+        "The flash holds two tables. A new list is written into the one that is not in use, and it takes over only when it is complete.",
+        "Prices were read on 23 December 2026, at Tk 124.70 for one US dollar."
+      ]
+    },
+    {
+      "title": "What the board keeps, and what it shows",
+      "text": [
+        "Anyone on your Wi-Fi can open the page. Without the key it shows counts only, never a name.",
+        "With the key it shows the last 30 stopped and the last 30 passed names. It never keeps which device asked.",
+        "Untick \"Keep the last names\" and it keeps none."
+      ]
+    },
+    {
+      "title": "Try the page with no board",
+      "text": [
+        "On a computer with Node, run: node tools/mock.mjs",
+        "Then open http://localhost:8047 and pick ad-stop. It shows a made-up day, with 17 in 100 questions stopped."
+      ]
+    }
+  ],
+  "code": [
+    {
+      "path": "firmware/ad_stop/ad_stop.ino",
+      "what": "The program for the board"
+    },
+    {
+      "path": "firmware/ad_stop/config.h",
+      "what": "The DNS services, the address of the list, and how often it is fetched"
+    },
+    {
+      "path": "firmware/ad_stop/block_logic.h",
+      "what": "The rules: reading a question, the lists, the answers, and the store in flash"
+    },
+    {
+      "path": "firmware/ad_stop/built_in.h",
+      "what": "The short list: 137 advertising and tracking services"
+    },
+    {
+      "path": "firmware/ad_stop/page.h",
+      "what": "The page, packed into the program. Made from page/index.html"
+    },
+    {
+      "path": "page/index.html",
+      "what": "The page a phone sees"
+    },
+    {
+      "path": "test/test_block.cpp",
+      "what": "547 checks of the rules"
+    },
+    {
+      "path": "test/sim_dns.cpp",
+      "what": "The same rules as a program for a computer, on a real network port"
+    },
+    {
+      "path": "test/test_sim.py",
+      "what": "Asks that program real questions, and plays the DNS services"
+    },
+    {
+      "path": "test/state.json",
+      "what": "What the pretend board answers"
+    },
+    {
+      "path": "test/api_mine.json",
+      "what": "The last names of the pretend board"
+    }
+  ]
+}

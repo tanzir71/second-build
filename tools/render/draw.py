@@ -1420,7 +1420,19 @@ def ask_box(ex):
     return s.render(eye=(10, -560, 430), target=(0, 62, 44), fov=28)
 
 
-SCENES = {"ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
+def ad_stop(ex):
+    if ex:
+        return three_things()
+    s = Scene()
+    board_on_charger(s, light=None)
+    router(s, (104, 150, 0), -10)
+    hours = (0.1, 0.04, 0.03, 0.05, 0.2, 0.45, 0.62, 0.7, 0.5, 0.55, 0.8, 0.66, 0.58, 0.6, 0.84, 1.0, 0.92, 0.7, 0.36, 0.14)
+    phone(s, (62, -22), -14, phone_page("Ad Stop", ["Stopping", "ads"], OK_GREEN,
+          ("bars", "Stopped, last 24 hours", hours), ("buttons", "The last names", [("doubleclick.net", "Allow"), ("ads.pubmatic.com", "Allow"), ("graph.facebook.com", "Allow")])))
+    return s.render(eye=(40, -450, 350), target=(12, 34, 12), fov=27)
+
+
+SCENES = {"ad-stop": ad_stop, "ask-box": ask_box, "door-hand": door_hand, "power-log": power_log, "call-bell": call_bell,
           "net-log": net_log, "site-watch": site_watch, "wake-key": wake_key, "air-map": air_map,
           "slide-key": slide_key, "type-key": type_key, "stay-awake": stay_awake,
           "tag-scan": tag_scan, "push-key": push_key, "clip-box": clip_box,

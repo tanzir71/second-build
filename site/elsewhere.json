@@ -36,6 +36,15 @@
     "oursNote": "The same lottery ticket. The page shows the true odds next to the count."
   },
   {
+    "name": "Pi-hole",
+    "by": "Pi-hole",
+    "what": "Stops ads for a whole home. It answers the name look-ups of every device and says nowhere for advertising services.",
+    "need": "Raspberry Pi or any small Linux computer",
+    "url": "https://pi-hole.net/",
+    "ours": "ad-stop",
+    "oursNote": "On one ESP32 board. One big list, your own list and a pause button. No charts and no DNS over TCP."
+  },
+  {
     "name": "ESP32 NAT Router",
     "by": "martin-ger",
     "what": "A Wi-Fi repeater: it joins your Wi-Fi and makes a second one further out.",
